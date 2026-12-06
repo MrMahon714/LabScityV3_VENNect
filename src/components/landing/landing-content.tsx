@@ -118,7 +118,7 @@ export function LandingContent() {
                 Explore Top Content
               </Text>
               <Text size="sm" fw={400}>
-                Discover what&apos;s at the bleeding edge!
+                Discover what’s next in science and who’s doing it. LabScity transforms how researchers connect, find collaborators, and keep up with the latest discoveries.
               </Text>
             </Flex>
 
