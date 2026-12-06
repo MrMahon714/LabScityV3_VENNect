@@ -33,6 +33,7 @@ export async function addPublicationByDoi(
     }
 
     const parsedDoi = doiSchema.parse(doi);
+    console.log("OPENALEX_API_KEY present:", !!process.env.OPENALEX_API_KEY, "length:", process.env.OPENALEX_API_KEY?.length ?? 0);
     const res = await fetch(
   `https://api.openalex.org/works/doi:${parsedDoi}?mailto=noreply@mail.labscity.org&api_key=${process.env.OPENALEX_API_KEY}`
 );
