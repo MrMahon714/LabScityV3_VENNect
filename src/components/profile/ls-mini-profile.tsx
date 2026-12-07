@@ -1,4 +1,4 @@
-import { Text, Box, Avatar, Group, Stack } from "@mantine/core";
+import { Avatar, Box, Group, Stack, Text } from "@mantine/core";
 import Link from "next/link";
 import classes from "./ls-mini-profile.module.css";
 
@@ -37,12 +37,11 @@ export default function LSMiniProfile({
         <Text c="var(--ls-text-strong)" size="md" fw={600} lineClamp={1}>
           {posterName}
         </Text>
-        {
-          posterEmail && 
+        {posterEmail && (
           <Text c="dimmed" size="xs" lineClamp={1}>
             {posterEmail}
           </Text>
-        }
+        )}
       </Stack>
     </Group>
   );

@@ -1,18 +1,28 @@
 import {
-  Box, Button, Group, Modal, Select, Stack, Switch, Text, TextInput, TagsInput, Tooltip,
+  Box,
+  Button,
+  Group,
+  Modal,
+  Select,
+  Stack,
+  Switch,
+  TagsInput,
+  Text,
+  TextInput,
+  Tooltip,
 } from "@mantine/core";
+import { DateInput, MonthPickerInput } from "@mantine/dates";
+import { isNotEmpty, useForm } from "@mantine/form";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useForm, isNotEmpty } from "@mantine/form";
 import { IconBook } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
-import { DateInput, MonthPickerInput } from "@mantine/dates";
 import { OPENALEX_WORK_TYPE_LABELS } from "@/lib/constants/openalex";
+import type { Publication, TagValue } from "@/lib/types/data";
 import type { OpenAlexWorkType } from "@/lib/types/openalex";
-import { Publication, TagValue } from "@/lib/types/data";
 import { updatePublicationSchema } from "@/lib/validations/publication";
+import { LSTagsInput } from "../products/ls-tags-input";
 import { useSearchTags } from "../products/use-products";
 import { useUpdatePublication } from "./use-publications";
-import { LSTagsInput } from "../products/ls-tags-input";
 
 type PublicationFormValues = {
   title: string;
@@ -26,11 +36,19 @@ type PublicationFormValues = {
 };
 
 export default function LSPublicationFormModal({
-  userId, pub, opened, onClose, onClosed
+  userId,
+  pub,
+  opened,
+  onClose,
+  onClosed,
 }: {
-  userId: string, pub?: Publication, opened: boolean, onClose: () => void, onClosed: () => void
+  userId: string;
+  pub?: Publication;
+  opened: boolean;
+  onClose: () => void;
+  onClosed: () => void;
 }) {
-  const [tagsSearch, setTagsSearch] = useState('');
+  const [tagsSearch, setTagsSearch] = useState("");
   const [debouncedTagsSearch] = useDebouncedValue(tagsSearch, 300);
   const searchTags = useSearchTags(debouncedTagsSearch);
 
@@ -43,10 +61,10 @@ export default function LSPublicationFormModal({
   });
 
   const form = useForm<PublicationFormValues>({
-    mode: 'controlled',
+    mode: "controlled",
     initialValues: {
       title: "",
-      type: 'journal_article',
+      type: "journal_article",
       journal: "",
       date_published: null,
       authors: [],
@@ -56,7 +74,7 @@ export default function LSPublicationFormModal({
     },
     validateInputOnBlur: true,
     validate: {
-      title: isNotEmpty('Title is required'),
+      title: isNotEmpty("Title is required"),
     },
   });
 
@@ -67,7 +85,7 @@ export default function LSPublicationFormModal({
 
     form.setValues({
       title: pub.title ?? "",
-      type: (pub.type ?? 'journal_article') as OpenAlexWorkType,
+      type: (pub.type ?? "journal_article") as OpenAlexWorkType,
       journal: pub.journal ?? "",
       date_published: pub.date_published ?? null,
       authors: pub.authors ?? [],
@@ -102,34 +120,46 @@ export default function LSPublicationFormModal({
       return;
     }
 
-    updatePub.mutate({ publication_id: pub.publication_id, updates: parsed.data });
+    updatePub.mutate({
+      publication_id: pub.publication_id,
+      updates: parsed.data,
+    });
   });
 
   return (
-    <Modal.Root size='700' centered opened={opened} onClose={onClose}>
+    <Modal.Root size="700" centered opened={opened} onClose={onClose}>
       <Modal.Overlay />
       <Modal.Content>
-        <Modal.Header style={{ borderBottom: '1px solid var(--mantine-color-gray-4)' }}>
-          <Group align='flex-start' justify='space-between' w='100%'>
+        <Modal.Header
+          style={{ borderBottom: "1px solid var(--mantine-color-gray-4)" }}
+        >
+          <Group align="flex-start" justify="space-between" w="100%">
             <Modal.Title>
               <Group>
-                <Box bg="var(--ls-icon-badge-bg)" c="var(--ls-icon-badge-color)" bdrs="md" p="8">
+                <Box
+                  bg="var(--ls-icon-badge-bg)"
+                  c="var(--ls-icon-badge-color)"
+                  bdrs="md"
+                  p="8"
+                >
                   <IconBook />
                 </Box>
-                <Stack gap='0'>
-                  <Text fw='700'>Edit Publication</Text>
-                  <Text fz='xs' c='dimmed'>Update details for this publication</Text>
+                <Stack gap="0">
+                  <Text fw="700">Edit Publication</Text>
+                  <Text fz="xs" c="dimmed">
+                    Update details for this publication
+                  </Text>
                 </Stack>
               </Group>
             </Modal.Title>
-            <Modal.CloseButton size='40' />
+            <Modal.CloseButton size="40" />
           </Group>
         </Modal.Header>
 
-        <Modal.Body pb='0' pt='md'>
-          <Stack gap='xs' mx='2%'>
+        <Modal.Body pb="0" pt="md">
+          <Stack gap="xs" mx="2%">
             <form
-              id='publication-form'
+              id="publication-form"
               onSubmit={handleSubmit}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
@@ -139,65 +169,65 @@ export default function LSPublicationFormModal({
             >
               <Stack>
                 <TextInput
-                  label='DOI'
+                  label="DOI"
                   description="DOI can't be changed"
                   value={doiUrl}
                   readOnly
                   disabled
                 />
 
-                <Group align='end'>
+                <Group align="end">
                   <TextInput
-                    flex='3'
-                    label='Title'
-                    placeholder='Publication title'
+                    flex="3"
+                    label="Title"
+                    placeholder="Publication title"
                     withAsterisk
-                    key={form.key('title')}
-                    {...form.getInputProps('title')}
+                    key={form.key("title")}
+                    {...form.getInputProps("title")}
                   />
                   <Select
-                    flex='1'
-                    label='Type'
-                    placeholder='Type'
+                    flex="1"
+                    label="Type"
+                    placeholder="Type"
                     data={Object.entries(OPENALEX_WORK_TYPE_LABELS)
                       .map(([value, label]) => ({ value, label }))
                       .sort((a, b) => a.label.localeCompare(b.label))}
-                    comboboxProps={{ shadow: 'sm' }}
-                    key={form.key('type')}
-                    {...form.getInputProps('type')}
+                    comboboxProps={{ shadow: "sm" }}
+                    key={form.key("type")}
+                    {...form.getInputProps("type")}
                   />
                 </Group>
 
                 <Group>
                   <TextInput
-                    flex='2'
-                    label='Journal'
+                    flex="2"
+                    label="Journal"
                     placeholder='e.g. "Nature"'
-                    key={form.key('journal')}
-                    {...form.getInputProps('journal')}
+                    key={form.key("journal")}
+                    {...form.getInputProps("journal")}
                   />
                   <MonthPickerInput
-                    flex='1'
-                    label='Publication Date'
-                    placeholder='Pick a date'
+                    flex="1"
+                    label="Publication Date"
+                    placeholder="Pick a date"
                     clearable
-                    valueFormat='MMM YYYY'
-                    key={form.key('date_published')}
-                    {...form.getInputProps('date_published')}
+                    valueFormat="MMM YYYY"
+                    key={form.key("date_published")}
+                    {...form.getInputProps("date_published")}
                   />
                 </Group>
 
                 <TagsInput
-                  label='Authors'
-                  placeholder='Type a name and press Enter'
+                  label="Authors"
+                  placeholder="Type a name and press Enter"
                   clearable
-                  key={form.key('authors')}
-                  {...form.getInputProps('authors')}
+                  key={form.key("authors")}
+                  {...form.getInputProps("authors")}
                 />
 
                 <LSTagsInput
                   value={form.getValues().topics}
-                  onChange={(next) => form.setFieldValue('topics', next)}
+                  onChange={(next) => form.setFieldValue("topics", next)}
                   results={searchTags.data ?? []}
                   searchValue={tagsSearch}
                   debouncedSearchValue={debouncedTagsSearch}
@@ -207,28 +237,37 @@ export default function LSPublicationFormModal({
                   error={form.errors.topics}
                 />
 
-                <Group justify='space-between' mt='xs'>
-                  <Text fz='sm' fw='500'>Open Access</Text>
+                <Group justify="space-between" mt="xs">
+                  <Text fz="sm" fw="500">
+                    Open Access
+                  </Text>
                   <Switch
-                    key={form.key('is_oa')}
-                    {...form.getInputProps('is_oa', { type: 'checkbox' })}
+                    key={form.key("is_oa")}
+                    {...form.getInputProps("is_oa", { type: "checkbox" })}
                   />
                 </Group>
 
-                <Group justify='space-between'>
-                  <Stack gap='0'>
-                    <Text fz='sm' fw='500'>PDF available</Text>
-                    <Text fz='xs' c='dimmed'>
+                <Group justify="space-between">
+                  <Stack gap="0">
+                    <Text fz="sm" fw="500">
+                      PDF available
+                    </Text>
+                    <Text fz="xs" c="dimmed">
                       {hasSourcePdf
-                        ? 'Show the PDF link from OpenAlex on this publication'
-                        : 'No PDF link is available for this publication'}
+                        ? "Show the PDF link from OpenAlex on this publication"
+                        : "No PDF link is available for this publication"}
                     </Text>
                   </Stack>
-                  <Tooltip label='No PDF source to show' disabled={hasSourcePdf}>
+                  <Tooltip
+                    label="No PDF source to show"
+                    disabled={hasSourcePdf}
+                  >
                     <Switch
                       disabled={!hasSourcePdf}
-                      key={form.key('pdf_available')}
-                      {...form.getInputProps('pdf_available', { type: 'checkbox' })}
+                      key={form.key("pdf_available")}
+                      {...form.getInputProps("pdf_available", {
+                        type: "checkbox",
+                      })}
                     />
                   </Tooltip>
                 </Group>
@@ -237,21 +276,31 @@ export default function LSPublicationFormModal({
           </Stack>
 
           <Group
-            justify='flex-end'
-            gap='sm'
-            py='md'
-            mt='lg'
+            justify="flex-end"
+            gap="sm"
+            py="md"
+            mt="lg"
             style={{
-              position: 'sticky',
-              bottom: '0',
-              background: 'var(--mantine-color-body)',
-              borderTop: '1px solid var(--mantine-color-gray-4)',
-              marginInline: 'calc(var(--mantine-spacing-md) * -1)',
-              paddingInline: 'var(--mantine-spacing-md)',
+              position: "sticky",
+              bottom: "0",
+              background: "var(--mantine-color-body)",
+              borderTop: "1px solid var(--mantine-color-gray-4)",
+              marginInline: "calc(var(--mantine-spacing-md) * -1)",
+              paddingInline: "var(--mantine-spacing-md)",
             }}
           >
-            <Button variant='outline' onClick={onClose} disabled={updatePub.isPending}>Cancel</Button>
-            <Button type='submit' form='publication-form' loading={updatePub.isPending}>
+            <Button
+              variant="outline"
+              onClick={onClose}
+              disabled={updatePub.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="publication-form"
+              loading={updatePub.isPending}
+            >
               Save Changes
             </Button>
           </Group>

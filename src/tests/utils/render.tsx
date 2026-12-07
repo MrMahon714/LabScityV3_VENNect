@@ -1,12 +1,15 @@
-import type { ReactElement } from "react";
-import { render, type RenderOptions } from "@testing-library/react";
 import type { QueryClient } from "@tanstack/react-query";
-import { TestProviders, createTestQueryClient } from "@/tests/utils/TestProviders";
+import { type RenderOptions, render } from "@testing-library/react";
+import type { ReactElement } from "react";
+import {
+  createTestQueryClient,
+  TestProviders,
+} from "@/tests/utils/TestProviders";
 
 /** Options for renderWithProviders (RTL render options plus optional queryClient). */
 interface RenderWithProvidersOptions extends Omit<RenderOptions, "queries"> {
-	/** Optional QueryClient; a new test client is created if not provided. */
-	queryClient?: QueryClient;
+  /** Optional QueryClient; a new test client is created if not provided. */
+  queryClient?: QueryClient;
 }
 
 /**
@@ -18,20 +21,19 @@ interface RenderWithProvidersOptions extends Omit<RenderOptions, "queries"> {
  * @returns RTL render result plus queryClient.
  */
 export function renderWithProviders(
-	ui: ReactElement,
-	options: RenderWithProvidersOptions = {},
+  ui: ReactElement,
+  options: RenderWithProvidersOptions = {},
 ) {
-	const { queryClient: providedClient, ...renderOptions } = options;
-	const queryClient = providedClient ?? createTestQueryClient();
+  const { queryClient: providedClient, ...renderOptions } = options;
+  const queryClient = providedClient ?? createTestQueryClient();
 
-	const result = render(
-		<TestProviders queryClient={queryClient}>{ui}</TestProviders>,
-		renderOptions,
-	);
+  const result = render(
+    <TestProviders queryClient={queryClient}>{ui}</TestProviders>,
+    renderOptions,
+  );
 
-	return {
-		...result,
-		queryClient,
-	};
+  return {
+    ...result,
+    queryClient,
+  };
 }
-

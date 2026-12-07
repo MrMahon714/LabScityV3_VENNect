@@ -1,22 +1,18 @@
-'use client';
+"use client";
 
-import { createContext, useContext } from "react";
 import type { User } from "@supabase/supabase-js";
+import { createContext, useContext } from "react";
 import { useAuth } from "./use-auth";
 
-const AuthContext = createContext<{user: User | null; loading: boolean}>({
+const AuthContext = createContext<{ user: User | null; loading: boolean }>({
   user: null,
-  loading: true
+  loading: true,
 });
 
-export function AuthProvider({ children }: { children: React.ReactNode}) {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
 
-  return (
-    <AuthContext.Provider  value={auth}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
 }
 
 export function useAuthContext() {

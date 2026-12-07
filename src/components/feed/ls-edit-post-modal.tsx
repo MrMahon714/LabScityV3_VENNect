@@ -101,7 +101,13 @@ export function LSEditPostModal({
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title="Edit post" size="lg" centered>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title="Edit post"
+      size="lg"
+      centered
+    >
       <Stack gap="md">
         <TextInput
           label="Title"

@@ -1,11 +1,23 @@
-import { Job, Product, Publication } from "./data";
-import { FeedPostItem } from "./feed";
+import type { Job, Product, Publication } from "./data";
+import type { FeedPostItem } from "./feed";
 
 export type BookmarkCategory = "posts" | "publications" | "products" | "jobs";
 
-export type SavedPublication = { publication_id: number; created_at: string; publications: Publication };
-export type SavedProduct = { product_id: number; created_at: string; products: Product };
-export type SavedPost = { post_id: number; created_at: string; posts: FeedPostItem };
+export type SavedPublication = {
+  publication_id: number;
+  created_at: string;
+  publications: Publication;
+};
+export type SavedProduct = {
+  product_id: number;
+  created_at: string;
+  products: Product;
+};
+export type SavedPost = {
+  post_id: number;
+  created_at: string;
+  posts: FeedPostItem;
+};
 export type SavedJob = { job_id: number; created_at: string; jobs: Job };
 
 export type SavedItemsData = {

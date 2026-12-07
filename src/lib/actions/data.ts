@@ -1,19 +1,18 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { success, z } from "zod";
 import type {
-  Post,
-  GetPostByIdInput,
   DataResponse,
+  GetPostByIdInput,
   GetUserPostsInput,
-  UserPostsResponse,
-  searchResult,
-  SearchInput,
   Group,
+  Post,
+  SearchInput,
+  searchResult,
+  UserPostsResponse,
 } from "@/lib/types/data";
-
-import { User } from "@/lib/types/feed"
-
+import type { User } from "@/lib/types/feed";
 import {
   getPostByIdInputSchema,
   getUserPostsInputSchema,
@@ -21,9 +20,7 @@ import {
   searchResultSchema,
 } from "@/lib/validations/data";
 import { createClient } from "@/supabase/server";
-import { SupabaseClient } from "@supabase/supabase-js";
-import { DeclaredTagValue, Skill } from "../validations/profile";
-
+import type { DeclaredTagValue, Skill } from "../validations/profile";
 
 // Returns a Promise<DataResponse<Post>>
 // The Promise object represents the eventual completion (or failure) of an asynchronous operation and its resulting value. - mdn 2026
@@ -44,16 +41,16 @@ import { DeclaredTagValue, Skill } from "../validations/profile";
  *   console.log(result.data.text);
  * }
  * */
-export async function getPostById(input: GetPostByIdInput, supabaseClient?: any):
-  Promise<DataResponse<Post>> {
-
+export async function getPostById(
+  input: GetPostByIdInput,
+  supabaseClient?: any,
+): Promise<DataResponse<Post>> {
   try {
-
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
 
     const validatedInput = getPostByIdInputSchema.parse(input);
 
-    let query = supabase.from('posts').select(`
+    let query = supabase.from("posts").select(`
     post_id,
     user_id,
     created_at,
@@ -62,20 +59,21 @@ export async function getPostById(input: GetPostByIdInput, supabaseClient?: any)
     like_amount
    `);
 
-    query = query.eq('post_id', validatedInput.post_id);
-    query = query.eq('taken_down', false);
+    query = query.eq("post_id", validatedInput.post_id);
+    query = query.eq("taken_down", false);
 
-    const { data: data, error: dbError } = await query;
+    const { data, error: dbError } = await query;
 
     if (dbError) {
       console.error("Database error fetching post: ", dbError);
       return {
         success: false,
         error: "Failed to retrieve post",
-      }
+      };
     }
 
-    if (!data) return { success: false, error: "Nothing returned from database" };
+    if (!data)
+      return { success: false, error: "Nothing returned from database" };
 
     // NOTE: You can get a mismatch error if the returned object from supabase does not match the zod schema you have for this interaction AND/OR you have mismatched data from the parsed zod object and the defined interface
     // The fields of the Post interface that represented the optional fields of the Post table in the Postgres db had to also be set as optional. During testing I did not have that and was returning an object without one of the fields (- 1 hour)
@@ -84,9 +82,8 @@ export async function getPostById(input: GetPostByIdInput, supabaseClient?: any)
     return {
       success: true,
       data: validatedPost,
-    }
+    };
   } catch (error) {
-
     console.error("Error in getPostById:", error);
 
     return {
@@ -116,14 +113,16 @@ export async function getPostById(input: GetPostByIdInput, supabaseClient?: any)
  *   console.log(result.data.pagination.hasMore);
  * }
  * */
-export async function getUserPosts(input: GetUserPostsInput, supabaseClient?: SupabaseClient):
-  Promise<DataResponse<UserPostsResponse>> {
+export async function getUserPosts(
+  input: GetUserPostsInput,
+  supabaseClient?: SupabaseClient,
+): Promise<DataResponse<UserPostsResponse>> {
   try {
     // Step 1: Input validation using cursor-based schema
     const validatedInput = getUserPostsInputSchema.parse(input);
 
     // Step 2: Create Supabase client
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
 
     // Get current user to compute isLiked
     const { data: authData } = await supabase.auth.getUser();
@@ -224,7 +223,6 @@ export async function getUserPosts(input: GetUserPostsInput, supabaseClient?: Su
           .eq("post_id", post.post_id)
           .eq("taken_down", false)
           .order("created_at", { ascending: false });
-        
 
         return {
           ...rest,
@@ -232,23 +230,29 @@ export async function getUserPosts(input: GetUserPostsInput, supabaseClient?: Su
             ? (likes ?? []).some((l: any) => l.user_id === currentUserId)
             : false,
           isSaved: currentUserId
-            ? (saved_posts ?? []).some((s: any) => s.profile_user_id === currentUserId)
-            : false, 
+            ? (saved_posts ?? []).some(
+                (s: any) => s.profile_user_id === currentUserId,
+              )
+            : false,
           comments: (comments ?? []).map((c: any) => ({
             id: String(c.comment_id),
             userId: c.user_id,
             userName: `${c.users?.first_name} ${c.users?.last_name}`.trim(),
             avatarUrl: c.users?.profile_pic_path
-              ? supabase.storage.from("profile_pictures").getPublicUrl(c.users.profile_pic_path).data.publicUrl
+              ? supabase.storage
+                  .from("profile_pictures")
+                  .getPublicUrl(c.users.profile_pic_path).data.publicUrl
               : null,
             content: c.text,
             timeAgo: getTimeAgo(c.created_at),
             isLiked: currentUserId
-              ? (c.comment_likes ?? []).some((l: any) => l.user_id === currentUserId)
+              ? (c.comment_likes ?? []).some(
+                  (l: any) => l.user_id === currentUserId,
+                )
               : false,
           })),
         };
-      })
+      }),
     );
     const validatedPosts = postSchema.array().parse(postsWithComments);
 
@@ -263,7 +267,8 @@ export async function getUserPosts(input: GetUserPostsInput, supabaseClient?: Su
     const returnedPostsWithMedia = returnedPosts.map((post) => ({
       ...post,
       media_url: post.media_path
-        ? supabase.storage.from("post_images").getPublicUrl(post.media_path).data.publicUrl
+        ? supabase.storage.from("post_images").getPublicUrl(post.media_path)
+            .data.publicUrl
         : null,
     }));
 
@@ -281,10 +286,10 @@ export async function getUserPosts(input: GetUserPostsInput, supabaseClient?: Su
     const prevCursor =
       returnedPostsWithMedia.length > 0
         ? String(
-          returnedPostsWithMedia[0][
-          validatedInput.sortBy as keyof (typeof returnedPosts)[0]
-          ],
-        )
+            returnedPostsWithMedia[0][
+              validatedInput.sortBy as keyof (typeof returnedPosts)[0]
+            ],
+          )
         : undefined;
 
     return {
@@ -319,10 +324,10 @@ export async function getUserPosts(input: GetUserPostsInput, supabaseClient?: Su
 
 function formatQuery(query: string) {
   if (!query) {
-    return '';
+    return "";
   }
   const words = query.split(/\s+/);
-  const formattedQuery = words.map(w => `${w}'':*`).join(' & ');
+  const formattedQuery = words.map((w) => `${w}'':*`).join(" & ");
   return formattedQuery;
 }
 
@@ -444,17 +449,19 @@ function mergeSearchResults(primary: searchResult[], extra: searchResult[]) {
  *   console.log(data);
  * }
  * */
-export async function searchUserContent(input: SearchInput, supabaseClient?: SupabaseClient):
-  Promise<DataResponse<searchResult[]>> {
-
+export async function searchUserContent(
+  input: SearchInput,
+  supabaseClient?: SupabaseClient,
+): Promise<DataResponse<searchResult[]>> {
   try {
-
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
     // Default to a limit of ten?
     const querylimit = input.limit || 10;
     const formattedQuery = formatQuery(input.query);
 
-    const { data, error: dbError } = await supabase.rpc('search_all_content', { search_query: formattedQuery }).limit(querylimit);
+    const { data, error: dbError } = await supabase
+      .rpc("search_all_content", { search_query: formattedQuery })
+      .limit(querylimit);
 
     const isShortQuery = isShortSearch(input.query);
 
@@ -483,7 +490,7 @@ export async function searchUserContent(input: SearchInput, supabaseClient?: Sup
       return {
         success: true,
         data: validatedSearchResults,
-      }
+      };
     }
 
     const { data: visiblePosts, error: visiblePostsError } = await supabase
@@ -493,10 +500,15 @@ export async function searchUserContent(input: SearchInput, supabaseClient?: Sup
       .eq("taken_down", false);
 
     if (visiblePostsError) {
-      return { success: false, error: `Failed to filter search results: ${visiblePostsError.message}` };
+      return {
+        success: false,
+        error: `Failed to filter search results: ${visiblePostsError.message}`,
+      };
     }
 
-    const visiblePostIdSet = new Set((visiblePosts ?? []).map((post: any) => Number(post.post_id)));
+    const visiblePostIdSet = new Set(
+      (visiblePosts ?? []).map((post: any) => Number(post.post_id)),
+    );
     const filteredSearchResults = validatedSearchResults.filter((row) => {
       if (row.content_type?.toLowerCase() !== "post") return true;
       return visiblePostIdSet.has(Number(row.id));
@@ -505,10 +517,8 @@ export async function searchUserContent(input: SearchInput, supabaseClient?: Sup
     return {
       success: true,
       data: filteredSearchResults,
-    }
-
+    };
   } catch (error) {
-
     if (error instanceof z.ZodError) {
       return {
         success: false,
@@ -539,24 +549,36 @@ export async function searchUserContent(input: SearchInput, supabaseClient?: Sup
  * }
  * ```
  */
-export async function searchForUsers(input: SearchInput, supabaseClient?: SupabaseClient): Promise<DataResponse<User[]>> {
+export async function searchForUsers(
+  input: SearchInput,
+  supabaseClient?: SupabaseClient,
+): Promise<DataResponse<User[]>> {
   try {
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
     // Default to a limit of ten?
     const querylimit = input.limit || 10;
     const formattedQuery = formatQuery(input.query);
-    const { data, error } = await supabase.rpc('search_users', { search_query: formattedQuery }).limit(querylimit)
+    const { data, error } = await supabase
+      .rpc("search_users", { search_query: formattedQuery })
+      .limit(querylimit);
     const needsFallback = isShortSearch(input.query);
     if (error && !needsFallback) {
-      return { success: false, error: "Failed to search for users: " + error.message }
+      return {
+        success: false,
+        error: "Failed to search for users: " + error.message,
+      };
     }
 
     const rpcUsers = error ? [] : ((data as User[]) ?? []);
     if (!needsFallback) {
-      return { success: true, data: rpcUsers }
+      return { success: true, data: rpcUsers };
     }
 
-    const prefixUsers = await prefixUserMatches(supabase, input.query, querylimit);
+    const prefixUsers = await prefixUserMatches(
+      supabase,
+      input.query,
+      querylimit,
+    );
     const seen = new Set(rpcUsers.map((user) => user.user_id));
     return {
       success: true,
@@ -564,9 +586,12 @@ export async function searchForUsers(input: SearchInput, supabaseClient?: Supaba
         ...rpcUsers,
         ...prefixUsers.filter((user) => !seen.has(user.user_id)),
       ].slice(0, querylimit),
-    }
+    };
   } catch (error) {
-    return { success: false, error: "An unexpected error occurred in searchForUsers: " + error }
+    return {
+      success: false,
+      error: "An unexpected error occurred in searchForUsers: " + error,
+    };
   }
 }
 
@@ -586,15 +611,23 @@ export async function searchForUsers(input: SearchInput, supabaseClient?: Supaba
  * }
  * ```
  */
-export async function searchForPosts(input: SearchInput, supabaseClient?: SupabaseClient): Promise<DataResponse<Post[]>> {
+export async function searchForPosts(
+  input: SearchInput,
+  supabaseClient?: SupabaseClient,
+): Promise<DataResponse<Post[]>> {
   try {
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
     // Default to a limit of ten?
     const querylimit = input.limit || 10;
     const formattedQuery = formatQuery(input.query);
-    const { data, error } = await supabase.rpc('search_posts', { search_query: formattedQuery }).limit(querylimit)
+    const { data, error } = await supabase
+      .rpc("search_posts", { search_query: formattedQuery })
+      .limit(querylimit);
     if (error) {
-      return { success: false, error: "Failed to search for posts: " + error.message }
+      return {
+        success: false,
+        error: "Failed to search for posts: " + error.message,
+      };
     }
 
     const rawPosts = (data as Post[]) ?? [];
@@ -603,7 +636,7 @@ export async function searchForPosts(input: SearchInput, supabaseClient?: Supaba
       .filter((id) => Number.isFinite(id));
 
     if (postIds.length === 0) {
-      return { success: true, data: [] }
+      return { success: true, data: [] };
     }
 
     const { data: visiblePosts, error: visiblePostsError } = await supabase
@@ -613,16 +646,27 @@ export async function searchForPosts(input: SearchInput, supabaseClient?: Supaba
       .eq("taken_down", false);
 
     if (visiblePostsError) {
-      return { success: false, error: "Failed to filter taken down posts: " + visiblePostsError.message }
+      return {
+        success: false,
+        error:
+          "Failed to filter taken down posts: " + visiblePostsError.message,
+      };
     }
 
-    const visiblePostIdSet = new Set((visiblePosts ?? []).map((post: any) => Number(post.post_id)));
+    const visiblePostIdSet = new Set(
+      (visiblePosts ?? []).map((post: any) => Number(post.post_id)),
+    );
     return {
       success: true,
-      data: rawPosts.filter((post) => visiblePostIdSet.has(Number(post.post_id))),
-    }
+      data: rawPosts.filter((post) =>
+        visiblePostIdSet.has(Number(post.post_id)),
+      ),
+    };
   } catch (error) {
-    return { success: false, error: "An unexpected error occurred in searchForPosts: " + error }
+    return {
+      success: false,
+      error: "An unexpected error occurred in searchForPosts: " + error,
+    };
   }
 }
 
@@ -642,19 +686,30 @@ export async function searchForPosts(input: SearchInput, supabaseClient?: Supaba
  * }
  * ```
  */
-export async function searchForGroups(input: SearchInput, supabaseClient?: SupabaseClient): Promise<DataResponse<Group[]>> {
+export async function searchForGroups(
+  input: SearchInput,
+  supabaseClient?: SupabaseClient,
+): Promise<DataResponse<Group[]>> {
   try {
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
     // Default to a limit of ten?
     const querylimit = input.limit || 10;
     const formattedQuery = formatQuery(input.query);
-    const { data, error } = await supabase.rpc('search_groups', { search_query: formattedQuery }).limit(querylimit)
+    const { data, error } = await supabase
+      .rpc("search_groups", { search_query: formattedQuery })
+      .limit(querylimit);
     if (error) {
-      return { success: false, error: "Failed to search for groups: " + error.message }
+      return {
+        success: false,
+        error: "Failed to search for groups: " + error.message,
+      };
     }
-    return { success: true, data: data as Group[] }
+    return { success: true, data: data as Group[] };
   } catch (error) {
-    return { success: false, error: "An unexpected error occurred in searchForGroups: " + error }
+    return {
+      success: false,
+      error: "An unexpected error occurred in searchForGroups: " + error,
+    };
   }
 }
 
@@ -668,38 +723,51 @@ export async function searchForGroups(input: SearchInput, supabaseClient?: Supab
  * @returns DataResponse with User including profile fields (about, workplace, occupation, skills, articles).
  */
 // FIXME: Take in an explicitly typed parameter.
-export async function getUser(user_id: string, supabaseClient?: SupabaseClient): Promise<DataResponse<User>> {
-
+export async function getUser(
+  user_id: string,
+  supabaseClient?: SupabaseClient,
+): Promise<DataResponse<User>> {
   try {
-
-    const supabase = supabaseClient || await createClient();
+    const supabase = supabaseClient || (await createClient());
 
     // TODO: remove * when table gets finalized
-    let query = supabase.from("users").select('*').eq('user_id', user_id).overrideTypes<User[]>();
+    const query = supabase
+      .from("users")
+      .select("*")
+      .eq("user_id", user_id)
+      .overrideTypes<User[]>();
 
     const { data, error } = await query;
 
     if (error) {
-      return { success: false, error: `Error fr in getUser ${error.message}` }
+      return { success: false, error: `Error fr in getUser ${error.message}` };
     }
-
 
     const user = data[0];
     const { data: profileData, error: profileError } = await supabase
       .from("profile")
-      .select("header_pic_path, about, workplace, occupation, skill, timezone, lab_department, location")
+      .select(
+        "header_pic_path, about, workplace, occupation, skill, timezone, lab_department, location",
+      )
       .eq("user_id", user_id)
       .maybeSingle();
 
     if (profileError) {
-      return { success: false, error: `Error in getUser profile lookup ${profileError.message}` };
+      return {
+        success: false,
+        error: `Error in getUser profile lookup ${profileError.message}`,
+      };
     }
 
     const avatarUrl = user.profile_pic_path
-      ? supabase.storage.from("profile_pictures").getPublicUrl(user.profile_pic_path).data.publicUrl
+      ? supabase.storage
+          .from("profile_pictures")
+          .getPublicUrl(user.profile_pic_path).data.publicUrl
       : null;
     const profileHeaderUrl = profileData?.header_pic_path
-      ? supabase.storage.from("profile_header").getPublicUrl(profileData.header_pic_path).data.publicUrl
+      ? supabase.storage
+          .from("profile_header")
+          .getPublicUrl(profileData.header_pic_path).data.publicUrl
       : null;
 
     const { data: skillRows, error: skillsError } = await supabase
@@ -761,14 +829,10 @@ export async function getUser(user_id: string, supabaseClient?: SupabaseClient):
         career_stage: careerRow?.career_stage ?? null,
         seeking_description: careerRow?.seeking_description ?? null,
       },
-    }
-
+    };
   } catch (error) {
-    console.error("Error getting User ", error)
+    console.error("Error getting User ", error);
   }
 
-  return { success: false, error: `Failed to get user` }
-
+  return { success: false, error: `Failed to get user` };
 }
-
-

@@ -2,7 +2,7 @@ const OPENALEX_MAILTO = "noreply@mail.labscity.org";
 
 export function buildOpenAlexUrl(
   path: string,
-  params: Record<string, string | number>
+  params: Record<string, string | number>,
 ): string {
   const url = new URL(`https://api.openalex.org${path}`);
   for (const [key, value] of Object.entries(params)) {

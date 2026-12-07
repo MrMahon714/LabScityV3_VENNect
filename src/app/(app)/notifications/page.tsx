@@ -24,10 +24,10 @@ import Link from "next/link";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useIsMobile } from "@/app/use-is-mobile";
 import { LSGroupInviteNotificationCard } from "@/components/notifications/ls-group-invite-notification-card";
+import { LSNotificationCard } from "@/components/notifications/ls-notification-card";
 import { useMarkNotificationAsRead } from "@/components/notifications/use-notifications";
 import { parseGroupIdFromNotificationLink } from "@/lib/utils/group-notification";
 import { useNotificationStore } from "@/store/notificationStore";
-import { LSNotificationCard } from "@/components/notifications/ls-notification-card";
 
 const LAST_VISITED_NOTIFICATIONS_KEY =
   "labscity:last-notifications-page-seen-at";
@@ -111,7 +111,7 @@ const LSNotificationsDesktopLayout = ({
   };
 
   return (
-    <Box pt={24} px={80} pb='40vh'>
+    <Box pt={24} px={80} pb="40vh">
       <Flex p={8} direction="row" w="100%" gap={8}>
         <Box flex={5}>
           <NotificationsHeader totalCount={totalCount} />

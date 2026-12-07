@@ -1,14 +1,24 @@
 "use client";
 
-import { Paper, Stack, Box, Text, TextInput, PasswordInput, Anchor, Button, Alert } from "@mantine/core";
-import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import {
+  Alert,
+  Anchor,
+  Box,
+  Button,
+  Paper,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import Link from "next/link";
-import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
-import { loginSchema, type LoginValues } from "@/lib/validations/auth";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useIsMobile } from "@/app/use-is-mobile";
+import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
+import { type LoginValues, loginSchema } from "@/lib/validations/auth";
 import { createClient } from "@/supabase/client";
 
 const inputStyles = {
@@ -45,44 +55,44 @@ export function LSLoginForm({
       const supabase = createClient();
       const { data: login, error } = await supabase.auth.signInWithPassword({
         email: data.email,
-        password: data.password
+        password: data.password,
       });
 
-      if(error) {
+      if (error) {
         setSignInSuccess(false);
         setServerError(error.message);
         return;
       }
 
-      if(login.user) {
+      if (login.user) {
         const { data: user } = await supabase
           .from("users")
           .select("is_banned")
           .eq("user_id", login.user.id)
           .maybeSingle();
 
-          if(user?.is_banned) {
-            await supabase.auth.signOut();
-            setSignInSuccess(false);
-            setServerError("This account has been banned");
-            return;
-          }
+        if (user?.is_banned) {
+          await supabase.auth.signOut();
+          setSignInSuccess(false);
+          setServerError("This account has been banned");
+          return;
+        }
       }
 
       setSignInSuccess(true);
       router.refresh();
       router.push("/home");
     } catch {
-      setServerError("An unexpected error occurred. Please try again.")
+      setServerError("An unexpected error occurred. Please try again.");
     }
   };
 
   // check if we are on mobile to change some layout stuff around
-  const isMobile = useIsMobile()
+  const isMobile = useIsMobile();
   return (
     <Paper
       miw={400}
-      maw={isMobile ? "90%" : "30%"} // limit box size on larger screen 
+      maw={isMobile ? "90%" : "30%"} // limit box size on larger screen
       bg="var(--ls-auth-card-bg)"
       p="2rem"
       style={{
@@ -94,7 +104,11 @@ export function LSLoginForm({
         <Stack gap="md" align="center">
           <Box
             h={100}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <LSAuthLogo
               width={320}
@@ -105,7 +119,8 @@ export function LSLoginForm({
           </Box>
           {showBannedMessage && (
             <Alert color="orange" title="Account Banned">
-              This account has been banned. If you think this is a mistake, contact support.
+              This account has been banned. If you think this is a mistake,
+              contact support.
             </Alert>
           )}
           {serverError && (
@@ -116,9 +131,16 @@ export function LSLoginForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Email</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Email
+            </Text>
             <Controller
               name="email"
               control={form.control}
@@ -134,9 +156,16 @@ export function LSLoginForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Password</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Password
+            </Text>
             <Controller
               name="password"
               control={form.control}
@@ -178,4 +207,3 @@ export function LSLoginForm({
     </Paper>
   );
 }
-

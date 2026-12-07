@@ -1,14 +1,24 @@
 "use client";
 
-import { Paper, Stack, Box, Text, TextInput, PasswordInput, Anchor, Button, Alert } from "@mantine/core";
-import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import {
+  Alert,
+  Anchor,
+  Box,
+  Button,
+  Paper,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import Link from "next/link";
-import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
-import { signupSchema, type SignupValues } from "@/lib/validations/auth";
-import type { signupAction } from "@/lib/actions/auth";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useIsMobile } from "@/app/use-is-mobile";
+import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
+import type { signupAction } from "@/lib/actions/auth";
+import { type SignupValues, signupSchema } from "@/lib/validations/auth";
 
 type SignupAction = typeof signupAction;
 
@@ -21,11 +31,7 @@ const inputStyles = {
   color: "var(--ls-text-strong)",
 };
 
-export function LSSignupForm({
-  signupAction
-}: {
-  signupAction: SignupAction
-}) {
+export function LSSignupForm({ signupAction }: { signupAction: SignupAction }) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -63,19 +69,21 @@ export function LSSignupForm({
         return;
       }
 
-      setSuccessMessage("Check your email to verify your account before signing in.");
+      setSuccessMessage(
+        "Check your email to verify your account before signing in.",
+      );
     } catch (error) {
       setServerError("An unexpected error occurred. Please try again.");
     }
   };
 
   // check if we are on mobile to change some layout stuff around
-  const isMobile = useIsMobile()
+  const isMobile = useIsMobile();
 
   return (
     <Paper
       miw={400}
-      maw={isMobile ? "500px" : "700px"} // limit box size on larger screen 
+      maw={isMobile ? "500px" : "700px"} // limit box size on larger screen
       bg="var(--ls-auth-card-bg)"
       p="1rem 3rem"
       style={{
@@ -87,7 +95,11 @@ export function LSSignupForm({
         <Stack gap="md" align="center">
           <Box
             h={100}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <LSAuthLogo
               width={320}
@@ -109,9 +121,16 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>First Name</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              First Name
+            </Text>
             <Controller
               name="firstName"
               control={form.control}
@@ -127,16 +146,22 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Last Name</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Last Name
+            </Text>
             <Controller
               name="lastName"
               control={form.control}
               render={({ field, fieldState }) => (
                 <TextInput
                   {...field}
-
                   styles={{ input: inputStyles, root: { width: "100%" } }}
                   error={fieldState.error?.message}
                 />
@@ -146,9 +171,16 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Email</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Email
+            </Text>
             <Controller
               name="email"
               control={form.control}
@@ -164,9 +196,16 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Occupation</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Occupation
+            </Text>
             <Controller
               name="occupation"
               control={form.control}
@@ -182,9 +221,16 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Workplace</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Workplace
+            </Text>
             <Controller
               name="workplace"
               control={form.control}
@@ -200,9 +246,16 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Password</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Password
+            </Text>
             <Controller
               name="password"
               control={form.control}
@@ -218,9 +271,16 @@ export function LSSignupForm({
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Confirm Password</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Confirm Password
+            </Text>
             <Controller
               name="confirmPassword"
               control={form.control}

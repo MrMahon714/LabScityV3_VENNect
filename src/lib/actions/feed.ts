@@ -2,19 +2,19 @@
 
 import { z } from "zod";
 import type { FeedPostItem, GetFeedResult } from "@/lib/types/feed";
+import { parsePostContent } from "@/lib/utils/post-content";
 import {
   type CreateCommentValues,
   type CreatePostValues,
   type CreateReportValues,
-  type UpdatePostValues,
   createCommentSchema,
   createPostSchema,
   createReportSchema,
-  updatePostSchema,
   type FeedFilterValues,
   feedFilterSchema,
+  type UpdatePostValues,
+  updatePostSchema,
 } from "@/lib/validations/post";
-import { parsePostContent } from "@/lib/utils/post-content";
 import { createClient } from "@/supabase/server";
 import { formatFeedPost } from "../utils/feed";
 
@@ -364,9 +364,9 @@ export async function getFeed(input: FeedFilterValues, supabaseClient?: any) {
       }),
     );
 
-		// Format the response
-		const formattedPosts = postsWithComments.map(({ post, comments }: any) => 
-      formatFeedPost(supabase, post, comments, authData.user?.id ?? null)
+    // Format the response
+    const formattedPosts = postsWithComments.map(({ post, comments }: any) =>
+      formatFeedPost(supabase, post, comments, authData.user?.id ?? null),
     );
 
     const data: GetFeedResult = {
@@ -725,11 +725,11 @@ export async function getTrendingScientificFields(supabaseClient?: any) {
       return { success: false, error: error.message };
     }
 
-		if (!posts || posts.length === 0) {
-			// No posts this month, return array filled with #FeedMeMorePosts
-			const hashtags = Array(5).fill("FeedMeMorePosts");
-			return { success: true, data: { hashtags } };
-		}
+    if (!posts || posts.length === 0) {
+      // No posts this month, return array filled with #FeedMeMorePosts
+      const hashtags = Array(5).fill("FeedMeMorePosts");
+      return { success: true, data: { hashtags } };
+    }
 
     const isTrendingFieldExcluded = (tag: unknown) => {
       if (typeof tag !== "string") {
@@ -974,7 +974,12 @@ export async function getPostDetail(
       .eq("taken_down", false)
       .order("created_at", { ascending: false });
 
-		const formatted = formatFeedPost(supabase, post, comments ?? [], authData.user?.id ?? null);
+    const formatted = formatFeedPost(
+      supabase,
+      post,
+      comments ?? [],
+      authData.user?.id ?? null,
+    );
 
     return { success: true, data: formatted };
   } catch (error) {

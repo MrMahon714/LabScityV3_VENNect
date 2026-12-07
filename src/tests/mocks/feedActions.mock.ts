@@ -1,23 +1,19 @@
-  import { vi } from "vitest";
+import { vi } from "vitest";
 import type {
-	FeedCommentItem,
-	FeedPostItem,
-	GetFeedResult,
+  FeedCommentItem,
+  FeedPostItem,
+  GetFeedResult,
 } from "@/lib/types/feed";
-import {
-	makeFeed,
-	makeFeedComment,
-	makeFeedPost,
-} from "@/tests/fixtures/feed";
 import type {
-	CreateCommentValues,
-	CreatePostValues,
-	CreateReportValues,
-	FeedFilterValues,
+  CreateCommentValues,
+  CreatePostValues,
+  CreateReportValues,
+  FeedFilterValues,
 } from "@/lib/validations/post";
+import { makeFeed, makeFeedComment, makeFeedPost } from "@/tests/fixtures/feed";
 
 interface InMemoryFeedStore {
-	posts: FeedPostItem[];
+  posts: FeedPostItem[];
 }
 
 /**
@@ -27,7 +23,7 @@ interface InMemoryFeedStore {
  * loading, success, error, and edge-case paths without touching Supabase.
  */
 export const feedStore: InMemoryFeedStore = {
-	posts: makeFeed(2, 1),
+  posts: makeFeed(2, 1),
 };
 
 /**
@@ -36,12 +32,12 @@ export const feedStore: InMemoryFeedStore = {
  * Call this in tests that need to ensure isolation between scenarios.
  */
 export function resetFeedStore(posts?: FeedPostItem[]): void {
-	if (posts) {
-		feedStore.posts = [...posts];
-		return;
-	}
+  if (posts) {
+    feedStore.posts = [...posts];
+    return;
+  }
 
-	feedStore.posts = makeFeed(2, 1);
+  feedStore.posts = makeFeed(2, 1);
 }
 
 /**
@@ -51,15 +47,15 @@ export function resetFeedStore(posts?: FeedPostItem[]): void {
  * tests can override behavior via mockImplementationOnce for error cases.
  */
 export const getFeedMock = vi.fn(
-	async (
-		_input: FeedFilterValues,
-	): Promise<{ success: true; data: GetFeedResult }> => ({
-		success: true,
-		data: {
-			posts: feedStore.posts,
-			nextCursor: null,
-		},
-	}),
+  async (
+    _input: FeedFilterValues,
+  ): Promise<{ success: true; data: GetFeedResult }> => ({
+    success: true,
+    data: {
+      posts: feedStore.posts,
+      nextCursor: null,
+    },
+  }),
 );
 
 /**
@@ -68,19 +64,19 @@ export const getFeedMock = vi.fn(
  * Appends a new post to the in-memory feed based on CreatePostValues.
  */
 export const createPostMock = vi.fn(
-	async (
-		input: CreatePostValues,
-	): Promise<{ success: boolean; error?: string }> => {
-		const newPost: FeedPostItem = makeFeedPost({
-			scientificField: input.scientificField,
-			content: input.content,
-			comments: [],
-		});
+  async (
+    input: CreatePostValues,
+  ): Promise<{ success: boolean; error?: string }> => {
+    const newPost: FeedPostItem = makeFeedPost({
+      scientificField: input.scientificField,
+      content: input.content,
+      comments: [],
+    });
 
-		feedStore.posts = [newPost, ...feedStore.posts];
+    feedStore.posts = [newPost, ...feedStore.posts];
 
-		return { success: true };
-	},
+    return { success: true };
+  },
 );
 
 /**
@@ -89,24 +85,24 @@ export const createPostMock = vi.fn(
  * Adds a new comment to the specified post in the in-memory feed.
  */
 export const createCommentMock = vi.fn(
-	async (
-		postId: string,
-		values: CreateCommentValues,
-	): Promise<{ success: boolean; data?: { id: string }; error?: string }> => {
-		const post = feedStore.posts.find((candidate) => candidate.id === postId);
+  async (
+    postId: string,
+    values: CreateCommentValues,
+  ): Promise<{ success: boolean; data?: { id: string }; error?: string }> => {
+    const post = feedStore.posts.find((candidate) => candidate.id === postId);
 
-		if (!post) {
-			return { success: false, error: "Post not found" };
-		}
+    if (!post) {
+      return { success: false, error: "Post not found" };
+    }
 
-		const comment: FeedCommentItem = makeFeedComment({
-			content: values.content,
-		});
+    const comment: FeedCommentItem = makeFeedComment({
+      content: values.content,
+    });
 
-		post.comments.push(comment);
+    post.comments.push(comment);
 
-		return { success: true, data: { id: comment.id } };
-	},
+    return { success: true, data: { id: comment.id } };
+  },
 );
 
 /**
@@ -116,13 +112,13 @@ export const createCommentMock = vi.fn(
  * the behavior to simulate error paths when needed.
  */
 export const createReportMock = vi.fn(
-	async (
-		_postId: string,
-		_commentId: string | null,
-		_values: CreateReportValues,
-	): Promise<{ success: boolean; error?: string }> => ({
-		success: true,
-	}),
+  async (
+    _postId: string,
+    _commentId: string | null,
+    _values: CreateReportValues,
+  ): Promise<{ success: boolean; error?: string }> => ({
+    success: true,
+  }),
 );
 
 /**
@@ -132,23 +128,27 @@ export const createReportMock = vi.fn(
  * returns the updated like state.
  */
 export const likePostMock = vi.fn(
-	async (
-		postId: string,
-	): Promise<{ success: boolean; data?: { isLiked: boolean }; error?: string }> => {
-		const post = feedStore.posts.find((candidate) => candidate.id === postId);
+  async (
+    postId: string,
+  ): Promise<{
+    success: boolean;
+    data?: { isLiked: boolean };
+    error?: string;
+  }> => {
+    const post = feedStore.posts.find((candidate) => candidate.id === postId);
 
-		if (!post) {
-			return { success: false, error: "Post not found" };
-		}
+    if (!post) {
+      return { success: false, error: "Post not found" };
+    }
 
-		const nextIsLiked = !post.isLiked;
-		post.isLiked = nextIsLiked;
+    const nextIsLiked = !post.isLiked;
+    post.isLiked = nextIsLiked;
 
-		return {
-			success: true,
-			data: { isLiked: nextIsLiked },
-		};
-	},
+    return {
+      success: true,
+      data: { isLiked: nextIsLiked },
+    };
+  },
 );
 
 /**
@@ -157,32 +157,36 @@ export const likePostMock = vi.fn(
  * Toggles the isLiked flag on the target comment in the in-memory store.
  */
 export const likeCommentMock = vi.fn(
-	async (
-		postId: string,
-		commentId: string,
-	): Promise<{ success: boolean; data?: { isLiked: boolean }; error?: string }> => {
-		const post = feedStore.posts.find((candidate) => candidate.id === postId);
+  async (
+    postId: string,
+    commentId: string,
+  ): Promise<{
+    success: boolean;
+    data?: { isLiked: boolean };
+    error?: string;
+  }> => {
+    const post = feedStore.posts.find((candidate) => candidate.id === postId);
 
-		if (!post) {
-			return { success: false, error: "Post not found" };
-		}
+    if (!post) {
+      return { success: false, error: "Post not found" };
+    }
 
-		const comment = post.comments.find(
-			(candidate) => candidate.id === commentId,
-		);
+    const comment = post.comments.find(
+      (candidate) => candidate.id === commentId,
+    );
 
-		if (!comment) {
-			return { success: false, error: "Comment not found" };
-		}
+    if (!comment) {
+      return { success: false, error: "Comment not found" };
+    }
 
-		const nextIsLiked = !comment.isLiked;
-		comment.isLiked = nextIsLiked;
+    const nextIsLiked = !comment.isLiked;
+    comment.isLiked = nextIsLiked;
 
-		return {
-			success: true,
-			data: { isLiked: nextIsLiked },
-		};
-	},
+    return {
+      success: true,
+      data: { isLiked: nextIsLiked },
+    };
+  },
 );
 
 /**
@@ -193,10 +197,10 @@ export const likeCommentMock = vi.fn(
  * as needed.
  */
 vi.mock("@/lib/actions/feed", () => ({
-	getFeed: getFeedMock,
-	createPost: createPostMock,
-	createComment: createCommentMock,
-	createReport: createReportMock,
-	likePost: likePostMock,
-	likeComment: likeCommentMock,
+  getFeed: getFeedMock,
+  createPost: createPostMock,
+  createComment: createCommentMock,
+  createReport: createReportMock,
+  likePost: likePostMock,
+  likeComment: likeCommentMock,
 }));

@@ -1,7 +1,7 @@
-import { ApiResponse } from "@/lib/types/api";
+import { NextResponse } from "next/server";
+import type { ApiResponse } from "@/lib/types/api";
 import type { BookmarkCounts } from "@/lib/types/bookmarks";
 import { createClient } from "@/supabase/server";
-import { NextResponse } from "next/server";
 
 // The reason this file exists is in case we want to change this to be bookmark facets (so
 // users can filter through their bookmarks like on the rest on their profile)
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   if (!userId) {
     return NextResponse.json<ApiResponse<null>>(
       { success: false, error: "userId required" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -38,11 +38,13 @@ export async function GET(request: Request) {
       .eq("profile_user_id", userId),
   ]);
 
-  const firstError = [publications, products, posts, jobs].find((r) => r.error)?.error;
+  const firstError = [publications, products, posts, jobs].find(
+    (r) => r.error,
+  )?.error;
   if (firstError) {
     return NextResponse.json<ApiResponse<null>>(
       { success: false, error: firstError.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 

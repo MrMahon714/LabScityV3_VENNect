@@ -92,7 +92,7 @@ export async function signupAction(formData: FormData) {
         error: error.message ?? "Failed to create account",
       };
     }
-    
+
     return { success: true, data };
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -131,9 +131,12 @@ export async function forgotPasswordAction(formData: FormData) {
     const parsed = forgotPasswordSchema.parse({ email });
     const baseUrl = getAppBaseUrl();
 
-    const { error } = await supabase.auth.resetPasswordForEmail(parsed.email.toLowerCase(), {
-      redirectTo: `${baseUrl}/reset-password`,
-    });
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      parsed.email.toLowerCase(),
+      {
+        redirectTo: `${baseUrl}/reset-password`,
+      },
+    );
 
     if (error) {
       console.error("Error sending password reset email:", error);

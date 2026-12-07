@@ -2,12 +2,21 @@
 
 "use client";
 
-import { Suspense, useState } from "react";
+import {
+  Alert,
+  Anchor,
+  Box,
+  Button,
+  Paper,
+  PasswordInput,
+  Stack,
+  Text,
+} from "@mantine/core";
 import Link from "next/link";
-import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
 import { useSearchParams } from "next/navigation";
-import { Paper, Stack, Box, Text, PasswordInput, Anchor, Button, Alert } from "@mantine/core";
+import { Suspense, useState } from "react";
 import { useIsMobile } from "@/app/use-is-mobile";
+import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
 import { resetPasswordAction } from "@/lib/actions/auth";
 
 const inputStyles = {
@@ -49,7 +58,9 @@ function ResetPasswordContent() {
     }
 
     if (!tokenHash && !code) {
-      setErrorMessage("This reset link is invalid or expired. Please request a new one.");
+      setErrorMessage(
+        "This reset link is invalid or expired. Please request a new one.",
+      );
       setIsSubmitting(false);
       return;
     }
@@ -95,7 +106,11 @@ function ResetPasswordContent() {
         <Stack gap="md" align="center">
           <Box
             h={100}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <LSAuthLogo
               width={200}
@@ -128,17 +143,23 @@ function ResetPasswordContent() {
           <Stack gap="md" align="center">
             <Box
               h={100}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             >
               <LSAuthLogo
-              width={200}
+                width={200}
                 height={200}
                 priority
                 style={{ width: "auto", height: "auto", objectFit: "contain" }}
               />
             </Box>
 
-            <Text fz="lg" fw={600} c="var(--ls-text-strong)">Set your new password:</Text>
+            <Text fz="lg" fw={600} c="var(--ls-text-strong)">
+              Set your new password:
+            </Text>
 
             {errorMessage && (
               <Alert color="red" title="Unable to Reset" w="100%">
@@ -149,9 +170,16 @@ function ResetPasswordContent() {
             <Box
               w="100%"
               maw="18.5rem"
-              style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.1rem",
+                alignItems: "flex-start",
+              }}
             >
-              <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>New Password</Text>
+              <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+                New Password
+              </Text>
               <PasswordInput
                 value={newPassword}
                 onChange={(event) => setNewPassword(event.currentTarget.value)}
@@ -162,12 +190,21 @@ function ResetPasswordContent() {
             <Box
               w="100%"
               maw="18.5rem"
-              style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.1rem",
+                alignItems: "flex-start",
+              }}
             >
-              <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Confirm New Password</Text>
+              <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+                Confirm New Password
+              </Text>
               <PasswordInput
                 value={confirmNewPassword}
-                onChange={(event) => setConfirmNewPassword(event.currentTarget.value)}
+                onChange={(event) =>
+                  setConfirmNewPassword(event.currentTarget.value)
+                }
                 styles={{ input: inputStyles, root: { width: "100%" } }}
               />
             </Box>

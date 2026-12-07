@@ -144,7 +144,10 @@ export async function getChatsWithPreview(): Promise<
     .filter((chat) => !chat.name)
     .map((chat) => chat.conversation_id);
 
-  const directNames = new Map<number, { name: string; avatar: string | null }>();
+  const directNames = new Map<
+    number,
+    { name: string; avatar: string | null }
+  >();
 
   if (unnamedIds.length > 0 && me) {
     const { data: members } = await supabase
@@ -182,9 +185,8 @@ export async function getChatsWithPreview(): Promise<
       ...chat,
       name: chat.name || direct?.name || chat.name,
       profile_pic_url: picturePath
-        ? supabase.storage
-            .from("profile_pictures")
-            .getPublicUrl(picturePath).data.publicUrl
+        ? supabase.storage.from("profile_pictures").getPublicUrl(picturePath)
+            .data.publicUrl
         : undefined,
     };
   });

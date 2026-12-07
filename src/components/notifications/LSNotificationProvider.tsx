@@ -7,7 +7,7 @@ import { chatKeys } from "@/lib/query-keys";
 import type { ChatPreview } from "@/lib/types/chat";
 import {
   type Notification,
-  NotificationActor,
+  type NotificationActor,
   useNotificationStore,
 } from "@/store/notificationStore";
 import { createClient } from "@/supabase/client";
@@ -15,7 +15,6 @@ import { createClient } from "@/supabase/client";
 type NotificationRow = Omit<Notification, "actor"> & {
   actor_id: string | null;
 };
-
 
 export default function NotificationProvider({
   children,
@@ -44,18 +43,20 @@ export default function NotificationProvider({
 
       const { data, error } = await supabase
         .from("notifications")
-        .select(`*, actor:actor_id(${ACTOR_SELECT}), subject:subject_id(post_id, text)`)
+        .select(
+          `*, actor:actor_id(${ACTOR_SELECT}), subject:subject_id(post_id, text)`,
+        )
         .eq("is_read", false)
         .order("created_at", { ascending: false });
 
       if (error) console.error("notifications fetch failed:", error);
       if (data) setNotifications(data as unknown as NotificationRow[]);
 
-      const enrichAndAdd = async(row: NotificationRow) => {
+      const enrichAndAdd = async (row: NotificationRow) => {
         let actor: NotificationActor | null = null;
-        if(row.actor_id) {
+        if (row.actor_id) {
           const { data: actorData } = await supabase
-            .from('users')
+            .from("users")
             .select(ACTOR_SELECT)
             .eq("user_id", row.actor_id)
             .single();
@@ -63,7 +64,7 @@ export default function NotificationProvider({
         }
         const { actor_id: _actorId, ...rest } = row;
         addNotification({ ...rest, actor });
-      }
+      };
 
       if (channelRef.current) {
         await supabase.removeChannel(channelRef.current);

@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  getUser,
-} from "@/lib/actions/data";
+import { getUser } from "@/lib/actions/data";
 import { profileKeys } from "@/lib/query-keys";
 
 /**

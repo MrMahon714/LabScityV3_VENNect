@@ -9,8 +9,8 @@ import {
   Flex,
   Group,
   Indicator,
-  Menu,
   Loader,
+  Menu,
   Modal,
   Paper,
   ScrollArea,
@@ -297,7 +297,6 @@ export default function ChatPage() {
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
 
   const leaveConversationMutation = useLeaveConversation();
 
@@ -674,72 +673,237 @@ export default function ChatPage() {
         background: "var(--ls-chat-bg)",
       }}
     >
-    <Stack flex={1} miw={0} h="100%" gap={0} style={{ overflow: "hidden" }}>
-      {/* HEADER */}
-      <Paper
-        p={isMobile ? "sm" : "lg"}
-        radius={0}
-        withBorder
-        bg="var(--ls-surface)"
-        style={{
-          zIndex: 10,
-          flexShrink: 0,
-          position: "relative",
-          borderBottomColor: "var(--ls-border)",
-        }}
-      >
-        <Group justify="space-between" align="center" gap="md">
-          <Box>
-            <Group gap="xs" align="center">
-              {!isGroupChat && otherParticipant && (
-                <Avatar
-                  size={32}
-                  radius="xl"
-                  src={otherParticipant.avatar_url ?? undefined}
+      <Stack flex={1} miw={0} h="100%" gap={0} style={{ overflow: "hidden" }}>
+        {/* HEADER */}
+        <Paper
+          p={isMobile ? "sm" : "lg"}
+          radius={0}
+          withBorder
+          bg="var(--ls-surface)"
+          style={{
+            zIndex: 10,
+            flexShrink: 0,
+            position: "relative",
+            borderBottomColor: "var(--ls-border)",
+          }}
+        >
+          <Group justify="space-between" align="center" gap="md">
+            <Box>
+              <Group gap="xs" align="center">
+                {!isGroupChat && otherParticipant && (
+                  <Avatar
+                    size={32}
+                    radius="xl"
+                    src={otherParticipant.avatar_url ?? undefined}
+                  >
+                    {participantName(otherParticipant)
+                      .slice(0, 1)
+                      .toUpperCase()}
+                  </Avatar>
+                )}
+                <Title
+                  order={3}
+                  c="var(--ls-text-strong)"
+                  style={{ margin: 0 }}
                 >
-                  {participantName(otherParticipant).slice(0, 1).toUpperCase()}
-                </Avatar>
-              )}
-              <Title order={3} c="var(--ls-text-strong)" style={{ margin: 0 }}>
-                {displayTitle || "Chat"}
-              </Title>
-              <Indicator
-                color={isConnected ? "green" : "yellow"}
-                size={8}
-                processing
-              />
-            </Group>
-            <Text size="sm" c="var(--ls-text-muted)">
-              {isConnected ? "Live conversation" : "Reconnecting..."}
-            </Text>
-          </Box>
-          <ActionIcon
-            variant="light"
-            color="blue"
-            radius="xl"
-            size="lg"
-            onClick={() =>
-              isWide ? setPanelOpen((open) => !open) : setInfoModalOpen(true)
-            }
-            style={{ background: "var(--ls-tint-bg)", color: "var(--ls-tint-text)" }}
-          >
-            <IconInfoCircle size="1.2rem" />
-          </ActionIcon>
-        </Group>
-      </Paper>
+                  {displayTitle || "Chat"}
+                </Title>
+                <Indicator
+                  color={isConnected ? "green" : "yellow"}
+                  size={8}
+                  processing
+                />
+              </Group>
+              <Text size="sm" c="var(--ls-text-muted)">
+                {isConnected ? "Live conversation" : "Reconnecting..."}
+              </Text>
+            </Box>
+            <ActionIcon
+              variant="light"
+              color="blue"
+              radius="xl"
+              size="lg"
+              onClick={() =>
+                isWide ? setPanelOpen((open) => !open) : setInfoModalOpen(true)
+              }
+              style={{
+                background: "var(--ls-tint-bg)",
+                color: "var(--ls-tint-text)",
+              }}
+            >
+              <IconInfoCircle size="1.2rem" />
+            </ActionIcon>
+          </Group>
+        </Paper>
 
-      {/* INFO MODAL */}
-      <Modal
-        opened={infoModalOpen}
-        onClose={() => setInfoModalOpen(false)}
-        title={
-          <Title order={4} c="var(--ls-text-strong)">
-            {displayTitle || "Chat"}
-          </Title>
-        }
-        centered
-      >
-        <Box mx="-md" mb="-md" style={{ maxHeight: "70vh" }}>
+        {/* INFO MODAL */}
+        <Modal
+          opened={infoModalOpen}
+          onClose={() => setInfoModalOpen(false)}
+          title={
+            <Title order={4} c="var(--ls-text-strong)">
+              {displayTitle || "Chat"}
+            </Title>
+          }
+          centered
+        >
+          <Box mx="-md" mb="-md" style={{ maxHeight: "70vh" }}>
+            <LSChatDetailsPanel
+              isGroupChat={isGroupChat}
+              title={displayTitle || "Chat"}
+              participants={participants}
+              currentUserId={userId}
+              groupHref={groupHref}
+              isLoading={participantsLoading}
+              loadFailed={participantsFailed}
+              onLeave={handleLeave}
+              isLeaving={leaveConversationMutation.isPending}
+            />
+          </Box>
+        </Modal>
+
+        <Modal
+          opened={deleteTargetId !== null}
+          onClose={() => setDeleteTargetId(null)}
+          title="Delete message?"
+          centered
+          size="sm"
+        >
+          <Stack gap="md">
+            <Text size="sm" c="var(--ls-text-muted)">
+              This removes the message for everyone in the chat. This can't be
+              undone.
+            </Text>
+            <Group justify="flex-end">
+              <Button variant="default" onClick={() => setDeleteTargetId(null)}>
+                Cancel
+              </Button>
+              <Button
+                color="red"
+                loading={isDeleting}
+                onClick={handleConfirmDelete}
+              >
+                Delete
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
+
+        {/* MESSAGES */}
+        <ScrollArea
+          flex={1}
+          viewportRef={viewport}
+          style={{ overflowX: "hidden" }}
+        >
+          <Stack gap="md" p={isMobile ? "sm" : "md"}>
+            {hasMore && messages.length > 0 && (
+              <Center mb="sm">
+                <Button
+                  variant="light"
+                  radius="xl"
+                  size="xs"
+                  loading={isLoadingMore}
+                  style={{
+                    background: "var(--ls-tint-bg)",
+                    color: "var(--ls-tint-text)",
+                  }}
+                  onClick={loadMore}
+                >
+                  Load older messages
+                </Button>
+              </Center>
+            )}
+
+            {messages.length === 0 && (
+              <Center h={200}>
+                <Text c="var(--ls-text-muted)" size="sm">
+                  No messages yet. Say hello!
+                </Text>
+              </Center>
+            )}
+
+            {messages.map((msg, index) => {
+              const isMe = msg.sender_id === userId;
+              const isSending = optimisticIds.has(msg.id);
+              const prevMsg = index > 0 ? messages[index - 1] : null;
+              const timeDiff = prevMsg
+                ? (new Date(msg.created_at).getTime() -
+                    new Date(prevMsg.created_at).getTime()) /
+                  (1000 * 60)
+                : Infinity;
+              const showTimestamp = !prevMsg || timeDiff >= 2;
+              const isFirstOfRun =
+                !prevMsg ||
+                prevMsg.sender_id !== msg.sender_id ||
+                timeDiff >= 2;
+              const sender = participantById.get(msg.sender_id);
+              return (
+                <MessageBubble
+                  key={msg.id}
+                  msg={msg}
+                  isMe={isMe}
+                  isSending={isSending}
+                  showTimestamp={showTimestamp}
+                  isGroupChat={isGroupChat}
+                  isFirstOfRun={isFirstOfRun}
+                  senderName={sender ? participantName(sender) : "Unknown"}
+                  senderAvatar={sender?.avatar_url ?? null}
+                  canManage={isMe && !isSending}
+                  onEdit={handleEditMessage}
+                  onRequestDelete={setDeleteTargetId}
+                />
+              );
+            })}
+          </Stack>
+        </ScrollArea>
+
+        {/* INPUT */}
+        <Paper
+          p={isMobile ? "sm" : "lg"}
+          withBorder
+          radius={0}
+          bg="var(--ls-surface)"
+          style={{ flexShrink: 0, borderTopColor: "var(--ls-border)" }}
+        >
+          <Group align="flex-end">
+            <TextInput
+              placeholder={`Message ${displayTitle || "..."}`}
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              style={{ flex: 1 }}
+              radius="xl"
+              size="md"
+              disabled={!isConnected}
+              styles={{
+                input: { borderColor: "var(--ls-border)", minHeight: 46 },
+              }}
+            />
+            <ActionIcon
+              size="xl"
+              variant="filled"
+              radius="xl"
+              onClick={handleSend}
+              disabled={!inputText.trim() || !isConnected}
+            >
+              <IconSend size="1.1rem" />
+            </ActionIcon>
+          </Group>
+        </Paper>
+      </Stack>
+
+      {showPanel && (
+        <Paper
+          w={320}
+          miw={320}
+          h="100%"
+          radius={0}
+          bg="var(--ls-chat-rail-bg)"
+          style={{
+            flexShrink: 0,
+            borderLeft: "1px solid var(--mantine-color-gray-3)",
+          }}
+        >
           <LSChatDetailsPanel
             isGroupChat={isGroupChat}
             title={displayTitle || "Chat"}
@@ -751,153 +915,8 @@ export default function ChatPage() {
             onLeave={handleLeave}
             isLeaving={leaveConversationMutation.isPending}
           />
-        </Box>
-      </Modal>
-
-      <Modal
-        opened={deleteTargetId !== null}
-        onClose={() => setDeleteTargetId(null)}
-        title="Delete message?"
-        centered
-        size="sm"
-      >
-        <Stack gap="md">
-          <Text size="sm" c="var(--ls-text-muted)">
-            This removes the message for everyone in the chat. This can't be
-            undone.
-          </Text>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={() => setDeleteTargetId(null)}>
-              Cancel
-            </Button>
-            <Button color="red" loading={isDeleting} onClick={handleConfirmDelete}>
-              Delete
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
-
-      {/* MESSAGES */}
-      <ScrollArea
-        flex={1}
-        viewportRef={viewport}
-        style={{ overflowX: "hidden" }}
-      >
-        <Stack gap="md" p={isMobile ? "sm" : "md"}>
-          {hasMore && messages.length > 0 && (
-          <Center mb="sm">
-            <Button
-              variant="light"
-              radius="xl"
-              size="xs"
-              loading={isLoadingMore}
-              style={{ background: "var(--ls-tint-bg)", color: "var(--ls-tint-text)" }}
-              onClick={loadMore}
-            >
-              Load older messages
-            </Button>
-          </Center>
-          )}
-
-          {messages.length === 0 && (
-            <Center h={200}>
-              <Text c="var(--ls-text-muted)" size="sm">
-                No messages yet. Say hello!
-              </Text>
-            </Center>
-          )}
-
-          {messages.map((msg, index) => {
-            const isMe = msg.sender_id === userId;
-            const isSending = optimisticIds.has(msg.id);
-            const prevMsg = index > 0 ? messages[index - 1] : null;
-            const timeDiff = prevMsg
-              ? (new Date(msg.created_at).getTime() -
-                  new Date(prevMsg.created_at).getTime()) /
-                (1000 * 60)
-              : Infinity;
-            const showTimestamp = !prevMsg || timeDiff >= 2;
-            const isFirstOfRun =
-              !prevMsg || prevMsg.sender_id !== msg.sender_id || timeDiff >= 2;
-            const sender = participantById.get(msg.sender_id);
-            return (
-              <MessageBubble
-                key={msg.id}
-                msg={msg}
-                isMe={isMe}
-                isSending={isSending}
-                showTimestamp={showTimestamp}
-                isGroupChat={isGroupChat}
-                isFirstOfRun={isFirstOfRun}
-                senderName={sender ? participantName(sender) : "Unknown"}
-                senderAvatar={sender?.avatar_url ?? null}
-                canManage={isMe && !isSending}
-                onEdit={handleEditMessage}
-                onRequestDelete={setDeleteTargetId}
-              />
-            );
-          })}
-        </Stack>
-      </ScrollArea>
-
-      {/* INPUT */}
-      <Paper
-        p={isMobile ? "sm" : "lg"}
-        withBorder
-        radius={0}
-        bg="var(--ls-surface)"
-        style={{ flexShrink: 0, borderTopColor: "var(--ls-border)" }}
-      >
-        <Group align="flex-end">
-          <TextInput
-            placeholder={`Message ${displayTitle || "..."}`}
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            style={{ flex: 1 }}
-            radius="xl"
-            size="md"
-            disabled={!isConnected}
-            styles={{ input: { borderColor: "var(--ls-border)", minHeight: 46 } }}
-          />
-          <ActionIcon
-            size="xl"
-            variant="filled"
-            radius="xl"
-            onClick={handleSend}
-            disabled={!inputText.trim() || !isConnected}
-          >
-            <IconSend size="1.1rem" />
-          </ActionIcon>
-        </Group>
-      </Paper>
-    </Stack>
-
-    {showPanel && (
-      <Paper
-        w={320}
-        miw={320}
-        h="100%"
-        radius={0}
-        bg="var(--ls-chat-rail-bg)"
-        style={{
-          flexShrink: 0,
-          borderLeft: "1px solid var(--mantine-color-gray-3)",
-        }}
-      >
-        <LSChatDetailsPanel
-          isGroupChat={isGroupChat}
-          title={displayTitle || "Chat"}
-          participants={participants}
-          currentUserId={userId}
-          groupHref={groupHref}
-          isLoading={participantsLoading}
-          loadFailed={participantsFailed}
-          onLeave={handleLeave}
-          isLeaving={leaveConversationMutation.isPending}
-        />
-      </Paper>
-    )}
+        </Paper>
+      )}
     </Flex>
   );
 }

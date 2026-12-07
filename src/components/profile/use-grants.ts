@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export type Grant = {
   id: number;
@@ -30,7 +30,8 @@ export const grantKeys = {
 async function fetchMyGrants(): Promise<Grant[]> {
   const res = await fetch("/api/profile/grants");
   const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.success) throw new Error(json.error ?? "Failed to load grants");
+  if (!res.ok || !json.success)
+    throw new Error(json.error ?? "Failed to load grants");
   return json.grants ?? [];
 }
 
@@ -57,12 +58,16 @@ export function useSaveGrants() {
           program: g.program?.trim() || null,
           yearsAwarded: g.yearsAwarded?.trim() || null,
           role: g.role?.trim() || null,
-          collaborators: (g.collaborators ?? []).map((c) => c.trim()).filter(Boolean),
+          collaborators: (g.collaborators ?? [])
+            .map((c) => c.trim())
+            .filter(Boolean),
         }))
         .filter((g) => g.title && g.grantingAgency);
 
       const existing = await fetchMyGrants();
-      const seen = new Set(existing.map((g) => grantKey(g.title, g.granting_agency)));
+      const seen = new Set(
+        existing.map((g) => grantKey(g.title, g.granting_agency)),
+      );
       const toSave = cleaned.filter((g) => {
         const key = grantKey(g.title, g.grantingAgency);
         if (seen.has(key)) return false;
@@ -80,7 +85,8 @@ export function useSaveGrants() {
         body: JSON.stringify({ grants: toSave }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) throw new Error("Couldn't save your grants. Please try again.");
+      if (!res.ok || !json.success)
+        throw new Error("Couldn't save your grants. Please try again.");
 
       const inserted = (json.grants ?? []).length;
       return { inserted, skipped: grants.length - inserted };
@@ -97,20 +103,25 @@ export function useSaveGrants() {
   });
 }
 
-
 //Deletes grants
 export function useDeleteGrant() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (grantId: number) => {
-      const res = await fetch(`/api/profile/grants?id=${grantId}`, { method: "DELETE" });
+      const res = await fetch(`/api/profile/grants?id=${grantId}`, {
+        method: "DELETE",
+      });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) throw new Error(json.error ?? "Failed to delete grant");
+      if (!res.ok || !json.success)
+        throw new Error(json.error ?? "Failed to delete grant");
       return grantId;
     },
     onSuccess: () => {
-      notifications.show({ color: "green", message: "Grant successfully deleted!" });
+      notifications.show({
+        color: "green",
+        message: "Grant successfully deleted!",
+      });
     },
     onError: (err) =>
       notifications.show({

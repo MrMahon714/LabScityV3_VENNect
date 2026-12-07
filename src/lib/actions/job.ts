@@ -79,17 +79,16 @@ export async function getEditableJobById(
       return { success: false, error: "Job not found or unauthorized" };
     }
 
-    const [{ data: tagRows, error: tagError }, { data: skillRows, error: skillError }] =
-      await Promise.all([
-        supabase
-          .from("jobs_tags")
-          .select("tag_id,is_required")
-          .eq("job_id", id),
-        supabase
-          .from("jobs_skills")
-          .select("skill_id,is_required")
-          .eq("job_id", id),
-      ]);
+    const [
+      { data: tagRows, error: tagError },
+      { data: skillRows, error: skillError },
+    ] = await Promise.all([
+      supabase.from("jobs_tags").select("tag_id,is_required").eq("job_id", id),
+      supabase
+        .from("jobs_skills")
+        .select("skill_id,is_required")
+        .eq("job_id", id),
+    ]);
 
     if (tagError) {
       return { success: false, error: tagError.message };
@@ -101,15 +100,17 @@ export async function getEditableJobById(
     const tagIds = (tagRows ?? []).map((row) => row.tag_id);
     const skillIds = (skillRows ?? []).map((row) => row.skill_id);
 
-    const [{ data: tags, error: tagsError }, { data: skills, error: skillsError }] =
-      await Promise.all([
-        tagIds.length > 0
-          ? supabase.from("tags").select("id,name").in("id", tagIds)
-          : Promise.resolve({ data: [], error: null }),
-        skillIds.length > 0
-          ? supabase.from("skills").select("id,name").in("id", skillIds)
-          : Promise.resolve({ data: [], error: null }),
-      ]);
+    const [
+      { data: tags, error: tagsError },
+      { data: skills, error: skillsError },
+    ] = await Promise.all([
+      tagIds.length > 0
+        ? supabase.from("tags").select("id,name").in("id", tagIds)
+        : Promise.resolve({ data: [], error: null }),
+      skillIds.length > 0
+        ? supabase.from("skills").select("id,name").in("id", skillIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
 
     if (tagsError) {
       return { success: false, error: tagsError.message };

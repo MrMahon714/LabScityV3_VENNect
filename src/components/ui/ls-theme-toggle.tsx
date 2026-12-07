@@ -12,20 +12,27 @@ export function LSThemeToggle() {
 
   const toggle = () => {
     const isDark =
-      document.documentElement.getAttribute("data-mantine-color-scheme") === "dark";
+      document.documentElement.getAttribute("data-mantine-color-scheme") ===
+      "dark";
     flushSync(() => setAnimate(isDark ? "to-light" : "to-dark"));
     const applyScheme = () => setColorScheme(isDark ? "light" : "dark");
     const doc = document as Document & {
-      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+      startViewTransition?: (callback: () => void) => {
+        finished: Promise<void>;
+      };
     };
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     if (doc.startViewTransition && !reduceMotion) {
       const button = buttonRef.current;
       button?.style.setProperty("view-transition-name", "theme-toggle");
       doc
         .startViewTransition(() => flushSync(applyScheme))
-        .finished.finally(() => button?.style.removeProperty("view-transition-name"));
+        .finished.finally(() =>
+          button?.style.removeProperty("view-transition-name"),
+        );
     } else {
       applyScheme();
     }
@@ -33,9 +40,12 @@ export function LSThemeToggle() {
 
   return (
     <button
+      type="button"
       ref={buttonRef}
       onClick={toggle}
-      onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.3)")}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.background = "rgba(255,255,255,0.3)")
+      }
       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
       aria-label="Toggle dark mode"
       style={{

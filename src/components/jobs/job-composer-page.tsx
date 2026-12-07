@@ -132,16 +132,16 @@ export function JobComposerPage({
   );
   const [draft, setDraft] = useState<JobDraft>(
     initialDraft ?? {
-    title: "",
-    organization: "",
-    department: "",
-    location: "",
-    type: "postdoc",
-    remote: "on-site",
-    contactEmail: "",
-    applyUrl: "",
-    summary: "",
-    description: "",
+      title: "",
+      organization: "",
+      department: "",
+      location: "",
+      type: "postdoc",
+      remote: "on-site",
+      contactEmail: "",
+      applyUrl: "",
+      summary: "",
+      description: "",
     },
   );
 
@@ -158,9 +158,8 @@ export function JobComposerPage({
   const [recommendedSkillIds, setRecommendedSkillIds] = useState<string[]>(
     initialRecommendedSkillIds,
   );
-  const [tagLabelsById, setTagLabelsById] = useState<Record<string, string>>(
-    initialTagLabelsById,
-  );
+  const [tagLabelsById, setTagLabelsById] =
+    useState<Record<string, string>>(initialTagLabelsById);
   const [skillLabelsById, setSkillLabelsById] = useState<
     Record<string, string>
   >(initialSkillLabelsById);
@@ -496,7 +495,9 @@ export function JobComposerPage({
             {errorMessage ? (
               <Alert
                 color="red"
-                title={isEditMode ? "Could not save job" : "Could not publish job"}
+                title={
+                  isEditMode ? "Could not save job" : "Could not publish job"
+                }
               >
                 {errorMessage}
               </Alert>
@@ -915,12 +916,8 @@ async function updateResearchFit({
   const skillDiff = buildFitDiff(initialSkills, nextSkills);
 
   const removalResults = await Promise.all([
-    ...areaDiff.removals.map((id) =>
-      removeJobTagAction(jobId, Number(id)),
-    ),
-    ...skillDiff.removals.map((id) =>
-      removeJobSkillAction(jobId, Number(id)),
-    ),
+    ...areaDiff.removals.map((id) => removeJobTagAction(jobId, Number(id))),
+    ...skillDiff.removals.map((id) => removeJobSkillAction(jobId, Number(id))),
   ]);
 
   const additionResults = await Promise.all([
@@ -1013,7 +1010,13 @@ function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <Card radius="md" shadow="xs" padding="lg" withBorder bg="var(--ls-surface)">
+    <Card
+      radius="md"
+      shadow="xs"
+      padding="lg"
+      withBorder
+      bg="var(--ls-surface)"
+    >
       <Group
         gap="sm"
         mb="md"

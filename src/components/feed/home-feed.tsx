@@ -2,14 +2,18 @@
 
 import {
   ActionIcon,
+  Anchor,
   Avatar,
   Badge,
   Box,
   Button,
   Card,
+  Center,
+  Collapse,
   Divider,
   Flex,
   Group,
+  Image,
   Loader,
   Menu,
   Modal,
@@ -21,71 +25,71 @@ import {
   Text,
   Textarea,
   ThemeIcon,
-  Image,
-  Anchor,
-  Collapse,
-  Center
 } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks"; 
+import { useDisclosure } from "@mantine/hooks";
 import { RichTextEditor } from "@mantine/tiptap";
 import {
   IconArrowsMaximize,
   IconBookmark,
   IconBriefcase,
+  IconBulb,
   IconChevronRight,
   IconDots,
+  IconEdit,
   IconFileText,
   IconFolderPlus,
   IconHeart,
-  IconPhoto,
+  IconHeartFilled,
   IconMessageCircle,
+  IconPencil,
+  IconPhoto,
   IconPlus,
   IconQuote,
   IconShare3,
-  IconEdit,
   IconTrash,
-  IconUsers,
-  IconHeartFilled,
-  IconPencil,
-  IconBulb,
   IconUserSearch,
+  IconUsers,
 } from "@tabler/icons-react";
-import StickyBox from "react-sticky-box";
 import { useQuery } from "@tanstack/react-query";
-import Cropper from "react-easy-crop";
 import { useEditor } from "@tiptap/react";
 import NextImage from "next/image";
 import Link from "next/link";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import Cropper from "react-easy-crop";
+import StickyBox from "react-sticky-box";
 import { useIsMobile } from "@/app/use-is-mobile";
+import CollabMatchingModal from "@/components/collaborators/collab-matching-modal";
 import { createPostEditorExtensions } from "@/components/feed/post-rich-text-content";
 import { LSPopularGroupsHomeStrip } from "@/components/groups/ls-popular-groups-home-strip";
+import { useUpdatePost } from "@/lib/actions/use-post-actions";
+import { feedKeys, groupKeys } from "@/lib/query-keys";
 import type { ApiResponse } from "@/lib/types/api";
 import type { GetCollaboratorsResult } from "@/lib/types/collab";
 import type { Product, Publication } from "@/lib/types/data";
-import { getCroppedImageFile, type CropAreaPixels } from "@/lib/utils/post-image-crop";
-import { looksLikeArticleContent } from "@/lib/utils/article-detection";
+import type { FeedPostItem } from "@/lib/types/feed";
+import {
+  derivePostTags as derivePostTagsFromDetail,
+  looksLikeArticleContent,
+} from "@/lib/utils/article-detection";
+import { getMatchColor } from "@/lib/utils/match-badge";
 import {
   encodeStructuredPostContent,
   normalizePostTags,
   parsePostContent,
   type StructuredPostKind,
 } from "@/lib/utils/post-content";
+import {
+  type CropAreaPixels,
+  getCroppedImageFile,
+} from "@/lib/utils/post-image-crop";
 import type { CreatePostValues } from "@/lib/validations/post";
-import type { HomeFeedProps } from "./home-feed.types";
-import { PostFollowButton } from "./post-follow-button";
-import { useHomeFeed } from "./use-home-feed";
-import { useGetUser } from "../data/use-data";
 import { createClient } from "@/supabase/client";
-import { FeedPostItem } from "@/lib/types/feed";
-import { useSetSavedPost } from "./use-feed";
-import CollabMatchingModal from "@/components/collaborators/collab-matching-modal";
-import { derivePostTags as derivePostTagsFromDetail } from "@/lib/utils/article-detection";
+import { useGetUser } from "../data/use-data";
+import type { HomeFeedProps } from "./home-feed.types";
 import { LSEditPostModal } from "./ls-edit-post-modal";
-import { useUpdatePost } from "@/lib/actions/use-post-actions";
-import { feedKeys, groupKeys } from "@/lib/query-keys";
-import { getMatchColor } from "@/lib/utils/match-badge";
-
+import { PostFollowButton } from "./post-follow-button";
+import { useSetSavedPost } from "./use-feed";
+import { useHomeFeed } from "./use-home-feed";
 
 /*auto means no text color is saved and the text follows the theme
 this is to stop text from looking bad on new themes*/
@@ -178,7 +182,9 @@ export function HomeFeed(props: HomeFeedProps) {
     .map((post, index) => {
       const parsed = parsePostContent(post.content);
       const isPinned = pinnedPostIds.includes(post.id);
-      const isArticle = looksLikeArticleContent(`${parsed.title} ${parsed.bodyText}`);
+      const isArticle = looksLikeArticleContent(
+        `${parsed.title} ${parsed.bodyText}`,
+      );
       const postTags =
         isArticle && !parsed.tags.includes("Article")
           ? ["Article", ...parsed.tags]
@@ -217,7 +223,7 @@ export function HomeFeed(props: HomeFeedProps) {
       return left.index - right.index;
     });
 
-  const setSaved = useSetSavedPost(currentUserId ?? '');
+  const setSaved = useSetSavedPost(currentUserId ?? "");
 
   return (
     <Box mih="calc(100vh - 56px)">
@@ -246,7 +252,7 @@ export function HomeFeed(props: HomeFeedProps) {
           />
 
           {isFeedLoading && posts.length === 0 ? (
-            <Stack align="center" justify='center'>
+            <Stack align="center" justify="center">
               <Loader />
             </Stack>
           ) : null}
@@ -260,7 +266,13 @@ export function HomeFeed(props: HomeFeedProps) {
           ) : null}
 
           {!isFeedLoading && !isFeedError && posts.length === 0 ? (
-            <Card radius="md" shadow="xs" padding="lg" withBorder bg="var(--ls-surface)">
+            <Card
+              radius="md"
+              shadow="xs"
+              padding="lg"
+              withBorder
+              bg="var(--ls-surface)"
+            >
               <Text fw={800} c="gray.8">
                 Your home feed is empty
               </Text>
@@ -284,7 +296,9 @@ export function HomeFeed(props: HomeFeedProps) {
               }
               onAddComment={handleAddComment}
               onLike={() => handleTogglePostLike(post.id)}
-              onSetSaved={(postId, save) => setSaved.mutate({ postId: post.id, save: !post.isSaved })}
+              onSetSaved={(postId, save) =>
+                setSaved.mutate({ postId: post.id, save: !post.isSaved })
+              }
               onDelete={() => handleDeletePost(post.id)}
             />
           ))}
@@ -322,7 +336,7 @@ export function CreatePostCard({
   onToggleComposer,
   onSubmit,
   isPending,
-  type='home',
+  type = "home",
 }: {
   currentUserId: string | null;
   currentUserName: string;
@@ -330,7 +344,7 @@ export function CreatePostCard({
   onToggleComposer: () => void;
   onSubmit: (values: CreatePostValues & { mediaFile?: File | null }) => void;
   isPending: boolean;
-  type?: string
+  type?: string;
 }) {
   const [draftTitle, setDraftTitle] = useState("");
   const [draftTags, setDraftTags] = useState<string[]>([]);
@@ -363,7 +377,7 @@ export function CreatePostCard({
     queryKey: ["home", "composer", "products", currentUserId],
     queryFn: async () => {
       const response = await fetch(`/api/products/all?userId=${currentUserId}`);
-      if(!response.ok) throw new Error("Failed to load products");
+      if (!response.ok) throw new Error("Failed to load products");
       const payload = (await response.json()) as ApiResponse<Product[]>;
       if (!payload.success) throw new Error(payload.error);
 
@@ -376,20 +390,20 @@ export function CreatePostCard({
   const publicationsQuery = useQuery({
     queryKey: ["home", "composer", "publications", currentUserId],
     queryFn: async () => {
-      const response = await fetch(`/api/publications/all?userId=${currentUserId}`);
-      if(!response.ok) throw new Error("Failed to load products");
+      const response = await fetch(
+        `/api/publications/all?userId=${currentUserId}`,
+      );
+      if (!response.ok) throw new Error("Failed to load products");
       const payload = (await response.json()) as ApiResponse<Publication[]>;
       if (!payload.success) throw new Error(payload.error);
 
       return payload.data ?? [];
     },
     enabled:
-      isComposerOpen &&
-      importType === "publication" &&
-      Boolean(currentUserId),
+      isComposerOpen && importType === "publication" && Boolean(currentUserId),
   });
 
-  const { data: profile } = useGetUser(currentUserId ?? '');
+  const { data: profile } = useGetUser(currentUserId ?? "");
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -428,10 +442,8 @@ export function CreatePostCard({
         String(publication.publication_id) === selectedPublicationId,
     ) ?? null;
 
-
   const canPublishNormalPost =
-    draftTitle.trim().length > 0 &&
-    draftBodyText.trim().length > 0;
+    draftTitle.trim().length > 0 && draftBodyText.trim().length > 0;
 
   function syncEditorControls(currentEditor: NonNullable<typeof editor>) {
     const textStyle = currentEditor.getAttributes("textStyle") as {
@@ -490,7 +502,9 @@ export function CreatePostCard({
     setDraftTags(nextTags);
     setDraftBodyText(summary);
     setDraftBodyHtml(summary ? `<p>${escapeHtml(summary)}</p>` : "<p></p>");
-    editor.commands.setContent(summary ? `<p>${escapeHtml(summary)}</p>` : "<p></p>");
+    editor.commands.setContent(
+      summary ? `<p>${escapeHtml(summary)}</p>` : "<p></p>",
+    );
     editor.chain().unsetColor().run();
     editor.chain().setFontSize(DEFAULT_EDITOR_FONT_SIZE).run();
     syncEditorControls(editor);
@@ -514,14 +528,16 @@ export function CreatePostCard({
       ...(selectedPublication.is_oa || selectedPublication.pdf_url
         ? ["Full-text available"]
         : []),
-      ...(selectedPublication.tags?.map(t => t.name) ?? []),
+      ...(selectedPublication.tags?.map((t) => t.name) ?? []),
     ]);
 
     setDraftTitle(selectedPublication.title);
     setDraftTags(nextTags);
     setDraftBodyText(summary);
     setDraftBodyHtml(summary ? `<p>${escapeHtml(summary)}</p>` : "<p></p>");
-    editor.commands.setContent(summary ? `<p>${escapeHtml(summary)}</p>` : "<p></p>");
+    editor.commands.setContent(
+      summary ? `<p>${escapeHtml(summary)}</p>` : "<p></p>",
+    );
     editor.chain().unsetColor().run();
     editor.chain().setFontSize(DEFAULT_EDITOR_FONT_SIZE).run();
     syncEditorControls(editor);
@@ -706,52 +722,52 @@ export function CreatePostCard({
         </Stack>
       </Modal>
 
-      <Card
-        radius="md"
-        padding="md"
-        bd='1px solid gray.3'
-        shadow='xs'
-      >
+      <Card radius="md" padding="md" bd="1px solid gray.3" shadow="xs">
         <Stack>
           <Group justify="space-between" align="center">
             <Group gap="sm">
-              <Avatar radius="xl" color="navy.7" size={36} src={profile?.avatar_url}>
+              <Avatar
+                radius="xl"
+                color="navy.7"
+                size={36}
+                src={profile?.avatar_url}
+              >
                 {initials(currentUserName)}
               </Avatar>
               <Box>
                 <Text size="sm" fw={800} c="var(--ls-text-strong)">
-                  {
-                    type === 'home' ? "What are you working on" :
-                    type === 'group' ? "Share an update with the group" :
-                    'Make a post'
-                  }
+                  {type === "home"
+                    ? "What are you working on"
+                    : type === "group"
+                      ? "Share an update with the group"
+                      : "Make a post"}
                 </Text>
                 <Text size="xs" c="dimmed">
                   Ask a question, share progress, or start a discussion
                 </Text>
               </Box>
             </Group>
-            <Group gap='xs'>
+            <Group gap="xs">
               <Button
-                leftSection={isComposerOpen ? undefined : <IconPlus size={15} />}
-                variant={isComposerOpen ? 'outline' : 'filled'}
+                leftSection={
+                  isComposerOpen ? undefined : <IconPlus size={15} />
+                }
+                variant={isComposerOpen ? "outline" : "filled"}
                 onClick={onToggleComposer}
               >
                 {isComposerOpen ? "Cancel" : "New Post"}
               </Button>
-              {
-                isComposerOpen && 
+              {isComposerOpen && (
                 <Button
                   loading={isPending}
                   disabled={!canPublishNormalPost}
                   onClick={handlePublish}
-                  w='fit-content'
+                  w="fit-content"
                 >
                   Publish Post
                 </Button>
-              }
+              )}
             </Group>
-            
           </Group>
 
           {/* TODO (For future team): Redesign filter posts by tag, placing it somewhere outside of post composer  */}
@@ -810,194 +826,179 @@ export function CreatePostCard({
           </Group> */}
 
           {isComposerOpen ? (
-          <>
-            <Group>
-              <Select 
-                label='Post about a...'
-                placeholder="Publication or Product"
-                data={[
-                  { value: "publication", label: "Publication" },
-                  { value: "product", label: "Product" },
-                ]}
-                value={importType}
-                onChange={setImportType}
-                w='22ch'
-                clearable
-              />
-              <Collapse in={importType !== null} flex='1'>
-                {importType === "publication" ? (
-                  <Select
-                    label="Choose one of your publications"
-                    placeholder="Select a publication"
-                    value={selectedPublicationId}
-                    onChange={setSelectedPublicationId}
-                    data={(publicationsQuery.data ?? []).map((publication) => ({
-                      value: String(publication.publication_id),
-                      label: publication.title,
-                    }))}
-                    rightSection={
-                      publicationsQuery.isLoading ? <Loader size={16} /> : null
-                    }
-                    searchable
-                  />
-                ) : importType === "product" ? (
-                  <Select
-                    label="Choose one of your products"
-                    placeholder="Select a product"
-                    value={selectedProductId}
-                    onChange={setSelectedProductId}
-                    data={(productsQuery.data ?? []).map((product) => ({
-                      value: String(product.product_id),
-                      label: product.title,
-                    }))}
-                    rightSection={
-                      productsQuery.isLoading ? <Loader size={16} /> : null
-                    }
-                  />
-                ) : null}
-              </Collapse>
-            </Group>
-
-            <Stack gap="sm">
-
-              <Textarea
-                value={draftTitle}
-                onChange={(event) => setDraftTitle(event.currentTarget.value)}
-                label="Post Title"
-                placeholder="Give your post a clear title"
-                withAsterisk
-                autosize
-                minRows={1}
-              />
-
-              <Stack gap={6}>
-                <Text size="sm" fw={600} c="var(--ls-text-body)">
-                  Tags
-                </Text>
-                <PillsInput
-                  radius="md"
-                  styles={{
-                    input: {
-                      borderColor: "var(--ls-border)",
-                    },
-                  }}
-                >
-                  <Pill.Group>
-                    {draftTags.map((tag) => (
-                      <Pill
-                        key={tag}
-                        withRemoveButton
-                        onRemove={() =>
-                          setDraftTags((current) =>
-                            current.filter((currentTag) => currentTag !== tag),
-                          )
-                        }
-                      >
-                        {tag}
-                      </Pill>
-                    ))}
-                    <PillsInput.Field
-                      value={tagInput}
-                      onChange={(event) => setTagInput(event.currentTarget.value)}
-                      placeholder={
-                        draftTags.length === 0
-                          ? "Add tags and press Enter"
-                          : "Add another tag"
-                      }
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === ",") {
-                          event.preventDefault();
-                          addTag();
-                        }
-
-                        if (
-                          event.key === "Backspace" &&
-                          event.currentTarget.value.length === 0
-                        ) {
-                          event.preventDefault();
-                        }
-                      }}
-                    />
-                  </Pill.Group>
-                </PillsInput>
-                <Group gap="xs">
-                  <Button
-                    variant="light"
-                    radius="xl"
-                    size="compact-sm"
-                    onClick={addTag}
-                    disabled={tagInput.trim().length === 0}
-                  >
-                    Add tag
-                  </Button>
-                  <Text size="xs" c="dimmed">
-                    Tags are optional for regular posts.
-                  </Text>
-                </Group>
-              </Stack>
-
-              <Stack gap={6}>
-                <Group justify="space-between" wrap="wrap" gap="xs">
-                  <Text component='label' size="sm" fw={600} c="var(--ls-text-body)">
-                    Body <Text component='span' size='sm' c='red'>*</Text>
-                  </Text>
-                  <Group gap="xs">
+            <>
+              <Group>
+                <Select
+                  label="Post about a..."
+                  placeholder="Publication or Product"
+                  data={[
+                    { value: "publication", label: "Publication" },
+                    { value: "product", label: "Product" },
+                  ]}
+                  value={importType}
+                  onChange={setImportType}
+                  w="22ch"
+                  clearable
+                />
+                <Collapse in={importType !== null} flex="1">
+                  {importType === "publication" ? (
                     <Select
-                      aria-label="Font size"
-                      data={EDITOR_FONT_SIZE_OPTIONS.map((option) => ({
-                        label: option.label,
-                        value: option.value,
-                      }))}
-                      value={activeFontSize}
-                      onChange={(value) => {
-                        if (!value || !editor) {
-                          return;
-                        }
-
-                        editor.chain().focus().setFontSize(value).run();
-                        setActiveFontSize(value);
-                      }}
-                      size="xs"
-                      w={110}
+                      label="Choose one of your publications"
+                      placeholder="Select a publication"
+                      value={selectedPublicationId}
+                      onChange={setSelectedPublicationId}
+                      data={(publicationsQuery.data ?? []).map(
+                        (publication) => ({
+                          value: String(publication.publication_id),
+                          label: publication.title,
+                        }),
+                      )}
+                      rightSection={
+                        publicationsQuery.isLoading ? (
+                          <Loader size={16} />
+                        ) : null
+                      }
+                      searchable
                     />
-                    <Menu withinPortal position="bottom-end">
-                      <Menu.Target>
-                        <Button
-                          variant="default"
-                          size="xs"
-                          w={138}
-                          justify="space-between"
-                          title={activeColorOption.label.toLowerCase()}
-                          leftSection={
-                            <Box
-                              w={12}
-                              h={12}
-                              style={{
-                                borderRadius: 999,
-                                backgroundColor:
-                                  activeColorOption.value === DEFAULT_EDITOR_TEXT_COLOR
-                                    ? "var(--ls-text-body)"
-                                    : activeColorOption.value,
-                                border: "1px solid var(--ls-border)",
-                              }}
-                            />
+                  ) : importType === "product" ? (
+                    <Select
+                      label="Choose one of your products"
+                      placeholder="Select a product"
+                      value={selectedProductId}
+                      onChange={setSelectedProductId}
+                      data={(productsQuery.data ?? []).map((product) => ({
+                        value: String(product.product_id),
+                        label: product.title,
+                      }))}
+                      rightSection={
+                        productsQuery.isLoading ? <Loader size={16} /> : null
+                      }
+                    />
+                  ) : null}
+                </Collapse>
+              </Group>
+
+              <Stack gap="sm">
+                <Textarea
+                  value={draftTitle}
+                  onChange={(event) => setDraftTitle(event.currentTarget.value)}
+                  label="Post Title"
+                  placeholder="Give your post a clear title"
+                  withAsterisk
+                  autosize
+                  minRows={1}
+                />
+
+                <Stack gap={6}>
+                  <Text size="sm" fw={600} c="var(--ls-text-body)">
+                    Tags
+                  </Text>
+                  <PillsInput
+                    radius="md"
+                    styles={{
+                      input: {
+                        borderColor: "var(--ls-border)",
+                      },
+                    }}
+                  >
+                    <Pill.Group>
+                      {draftTags.map((tag) => (
+                        <Pill
+                          key={tag}
+                          withRemoveButton
+                          onRemove={() =>
+                            setDraftTags((current) =>
+                              current.filter(
+                                (currentTag) => currentTag !== tag,
+                              ),
+                            )
                           }
                         >
-                          {activeColorOption.label}
-                        </Button>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        {EDITOR_COLOR_OPTIONS.map((option) => (
-                          <Menu.Item
-                            key={option.value}
-                            onClick={() => {
-                              setActiveTextColor(option.value);
-                              if (option.value === DEFAULT_EDITOR_TEXT_COLOR) {
-                                editor?.chain().focus().unsetColor().run();
-                              } else {
-                                editor?.chain().focus().setColor(option.value).run();
-                              }
-                            }}
+                          {tag}
+                        </Pill>
+                      ))}
+                      <PillsInput.Field
+                        value={tagInput}
+                        onChange={(event) =>
+                          setTagInput(event.currentTarget.value)
+                        }
+                        placeholder={
+                          draftTags.length === 0
+                            ? "Add tags and press Enter"
+                            : "Add another tag"
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === ",") {
+                            event.preventDefault();
+                            addTag();
+                          }
+
+                          if (
+                            event.key === "Backspace" &&
+                            event.currentTarget.value.length === 0
+                          ) {
+                            event.preventDefault();
+                          }
+                        }}
+                      />
+                    </Pill.Group>
+                  </PillsInput>
+                  <Group gap="xs">
+                    <Button
+                      variant="light"
+                      radius="xl"
+                      size="compact-sm"
+                      onClick={addTag}
+                      disabled={tagInput.trim().length === 0}
+                    >
+                      Add tag
+                    </Button>
+                    <Text size="xs" c="dimmed">
+                      Tags are optional for regular posts.
+                    </Text>
+                  </Group>
+                </Stack>
+
+                <Stack gap={6}>
+                  <Group justify="space-between" wrap="wrap" gap="xs">
+                    <Text
+                      component="label"
+                      size="sm"
+                      fw={600}
+                      c="var(--ls-text-body)"
+                    >
+                      Body{" "}
+                      <Text component="span" size="sm" c="red">
+                        *
+                      </Text>
+                    </Text>
+                    <Group gap="xs">
+                      <Select
+                        aria-label="Font size"
+                        data={EDITOR_FONT_SIZE_OPTIONS.map((option) => ({
+                          label: option.label,
+                          value: option.value,
+                        }))}
+                        value={activeFontSize}
+                        onChange={(value) => {
+                          if (!value || !editor) {
+                            return;
+                          }
+
+                          editor.chain().focus().setFontSize(value).run();
+                          setActiveFontSize(value);
+                        }}
+                        size="xs"
+                        w={110}
+                      />
+                      <Menu withinPortal position="bottom-end">
+                        <Menu.Target>
+                          <Button
+                            variant="default"
+                            size="xs"
+                            w={138}
+                            justify="space-between"
+                            title={activeColorOption.label.toLowerCase()}
                             leftSection={
                               <Box
                                 w={12}
@@ -1005,125 +1006,168 @@ export function CreatePostCard({
                                 style={{
                                   borderRadius: 999,
                                   backgroundColor:
-                                    option.value === DEFAULT_EDITOR_TEXT_COLOR
+                                    activeColorOption.value ===
+                                    DEFAULT_EDITOR_TEXT_COLOR
                                       ? "var(--ls-text-body)"
-                                      : option.value,
+                                      : activeColorOption.value,
                                   border: "1px solid var(--ls-border)",
                                 }}
                               />
                             }
                           >
-                            {option.label}
-                          </Menu.Item>
-                        ))}
-                      </Menu.Dropdown>
-                    </Menu>
+                            {activeColorOption.label}
+                          </Button>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          {EDITOR_COLOR_OPTIONS.map((option) => (
+                            <Menu.Item
+                              key={option.value}
+                              onClick={() => {
+                                setActiveTextColor(option.value);
+                                if (
+                                  option.value === DEFAULT_EDITOR_TEXT_COLOR
+                                ) {
+                                  editor?.chain().focus().unsetColor().run();
+                                } else {
+                                  editor
+                                    ?.chain()
+                                    .focus()
+                                    .setColor(option.value)
+                                    .run();
+                                }
+                              }}
+                              leftSection={
+                                <Box
+                                  w={12}
+                                  h={12}
+                                  style={{
+                                    borderRadius: 999,
+                                    backgroundColor:
+                                      option.value === DEFAULT_EDITOR_TEXT_COLOR
+                                        ? "var(--ls-text-body)"
+                                        : option.value,
+                                    border: "1px solid var(--ls-border)",
+                                  }}
+                                />
+                              }
+                            >
+                              {option.label}
+                            </Menu.Item>
+                          ))}
+                        </Menu.Dropdown>
+                      </Menu>
+                    </Group>
                   </Group>
-                </Group>
 
-                <RichTextEditor
-                  editor={editor}
-                  styles={{
-                    root: {
-                      borderColor: "var(--ls-border)",
-                      borderRadius: 16,
-                      overflow: "hidden",
-                    },
-                    toolbar: {
-                      borderColor: "var(--ls-border)",
-                    },
-                    content: {
-                      minHeight: 180,
-                      borderColor: "var(--ls-border)",
-                      backgroundColor: "var(--ls-surface)",
-                      color: "var(--ls-text-body)",
-                      "& .ProseMirror": {
-                        color: "var(--ls-text-body)",
-                        fontSize: DEFAULT_EDITOR_FONT_SIZE,
+                  <RichTextEditor
+                    editor={editor}
+                    styles={{
+                      root: {
+                        borderColor: "var(--ls-border)",
+                        borderRadius: 16,
+                        overflow: "hidden",
                       },
-                    },
-                  }}
-                >
-                  <RichTextEditor.Toolbar sticky={false}>
-                    <RichTextEditor.ControlsGroup>
-                      <RichTextEditor.Bold />
-                      <RichTextEditor.Italic />
-                      <RichTextEditor.Strikethrough />
-                      <RichTextEditor.ClearFormatting />
-                    </RichTextEditor.ControlsGroup>
-
-                    <RichTextEditor.ControlsGroup>
-                      <RichTextEditor.BulletList />
-                      <RichTextEditor.OrderedList />
-                      <RichTextEditor.Blockquote />
-                    </RichTextEditor.ControlsGroup>
-
-                    <RichTextEditor.ControlsGroup>
-                      <RichTextEditor.AlignLeft />
-                      <RichTextEditor.AlignCenter />
-                      <RichTextEditor.AlignRight />
-                    </RichTextEditor.ControlsGroup>
-                  </RichTextEditor.Toolbar>
-
-                  <RichTextEditor.Content />
-                </RichTextEditor>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  hidden
-                  onChange={handleFileSelected}
-                />
-                <Group justify="space-between" wrap="wrap">
-                  <Button
-                    radius="xl"
-                    leftSection={mediaPreviewUrl ? <IconPencil size='1rem' /> : <IconPhoto size='1rem' />}
-                    onClick={() => fileInputRef.current?.click()}
-                    variant='outline'
-                    bd={mediaPreviewUrl ? '1px solid' : '1px dashed'}
-                    c={mediaPreviewUrl ? 'navy' : 'dimmed'}
-                  >
-                    {mediaPreviewUrl ? 'Change' : 'Add'} image
-                  </Button>
-                  {mediaPreviewUrl ? (
-                    <Button
-                      variant="subtle"
-                      color="red"
-                      onClick={() => {
-                        if (mediaPreviewUrl) {
-                          URL.revokeObjectURL(mediaPreviewUrl);
-                        }
-                        setMediaPreviewUrl(null);
-                        setMediaFile(null);
-                      }}
-                    >
-                      Remove image
-                    </Button>
-                  ) : null}
-                </Group>
-                {mediaPreviewUrl ? (
-                  <Box
-                    style={{
-                      borderRadius: 16,
-                      overflow: "hidden",
-                      border: "1px solid var(--ls-border)",
-                      aspectRatio: "16 / 9",
-                      position: "relative",
+                      toolbar: {
+                        borderColor: "var(--ls-border)",
+                      },
+                      content: {
+                        minHeight: 180,
+                        borderColor: "var(--ls-border)",
+                        backgroundColor: "var(--ls-surface)",
+                        color: "var(--ls-text-body)",
+                        "& .ProseMirror": {
+                          color: "var(--ls-text-body)",
+                          fontSize: DEFAULT_EDITOR_FONT_SIZE,
+                        },
+                      },
                     }}
                   >
-                    <Image
-                      component={NextImage}
-                      src={mediaPreviewUrl}
-                      alt="Selected post image"
-                      fill
-                      style={{ objectFit: "cover" }}
-                    />
-                  </Box>
-                ) : null}
+                    <RichTextEditor.Toolbar sticky={false}>
+                      <RichTextEditor.ControlsGroup>
+                        <RichTextEditor.Bold />
+                        <RichTextEditor.Italic />
+                        <RichTextEditor.Strikethrough />
+                        <RichTextEditor.ClearFormatting />
+                      </RichTextEditor.ControlsGroup>
+
+                      <RichTextEditor.ControlsGroup>
+                        <RichTextEditor.BulletList />
+                        <RichTextEditor.OrderedList />
+                        <RichTextEditor.Blockquote />
+                      </RichTextEditor.ControlsGroup>
+
+                      <RichTextEditor.ControlsGroup>
+                        <RichTextEditor.AlignLeft />
+                        <RichTextEditor.AlignCenter />
+                        <RichTextEditor.AlignRight />
+                      </RichTextEditor.ControlsGroup>
+                    </RichTextEditor.Toolbar>
+
+                    <RichTextEditor.Content />
+                  </RichTextEditor>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    hidden
+                    onChange={handleFileSelected}
+                  />
+                  <Group justify="space-between" wrap="wrap">
+                    <Button
+                      radius="xl"
+                      leftSection={
+                        mediaPreviewUrl ? (
+                          <IconPencil size="1rem" />
+                        ) : (
+                          <IconPhoto size="1rem" />
+                        )
+                      }
+                      onClick={() => fileInputRef.current?.click()}
+                      variant="outline"
+                      bd={mediaPreviewUrl ? "1px solid" : "1px dashed"}
+                      c={mediaPreviewUrl ? "navy" : "dimmed"}
+                    >
+                      {mediaPreviewUrl ? "Change" : "Add"} image
+                    </Button>
+                    {mediaPreviewUrl ? (
+                      <Button
+                        variant="subtle"
+                        color="red"
+                        onClick={() => {
+                          if (mediaPreviewUrl) {
+                            URL.revokeObjectURL(mediaPreviewUrl);
+                          }
+                          setMediaPreviewUrl(null);
+                          setMediaFile(null);
+                        }}
+                      >
+                        Remove image
+                      </Button>
+                    ) : null}
+                  </Group>
+                  {mediaPreviewUrl ? (
+                    <Box
+                      style={{
+                        borderRadius: 16,
+                        overflow: "hidden",
+                        border: "1px solid var(--ls-border)",
+                        aspectRatio: "16 / 9",
+                        position: "relative",
+                      }}
+                    >
+                      <Image
+                        component={NextImage}
+                        src={mediaPreviewUrl}
+                        alt="Selected post image"
+                        fill
+                        style={{ objectFit: "cover" }}
+                      />
+                    </Box>
+                  ) : null}
+                </Stack>
               </Stack>
-            </Stack>
-          </>
+            </>
           ) : null}
         </Stack>
       </Card>
@@ -1140,7 +1184,7 @@ export function FeedPostCard({
   onLike,
   onSetSaved,
   onDelete,
-  hideYourPostBadge
+  hideYourPostBadge,
 }: {
   post: FeedPostItem;
   currentUserId: string | null;
@@ -1163,7 +1207,9 @@ export function FeedPostCard({
   const parsedContent = parsePostContent(post.content);
   const title = parsedContent.title;
   const description = parsedContent.bodyText;
-  const isArticle = looksLikeArticleContent(`${parsedContent.title} ${parsedContent.bodyText}`);
+  const isArticle = looksLikeArticleContent(
+    `${parsedContent.title} ${parsedContent.bodyText}`,
+  );
   const inferredTags =
     isArticle && !parsedContent.tags.includes("Article")
       ? ["Article", ...parsedContent.tags]
@@ -1179,327 +1225,330 @@ export function FeedPostCard({
 
   return (
     <>
-    <LSEditPostModal
-      opened={editOpen}
-      onClose={() => setEditOpen(false)}
-      rawContent={post.content}
-      isSaving={updatePostMutation.isPending}
-      onSave={async (content) => {
-        await updatePostMutation.mutateAsync({ content });
-        setEditOpen(false);
-      }}
-    />
-    <Card
-      radius="md"
-      shadow='xs'
-      withBorder
-      bg="var(--ls-surface)"
-      p="lg"
-    >
-      <Stack gap="md">
-        <Group justify="space-between" align="flex-start" wrap="nowrap">
-          <Group gap="xs" wrap="wrap">
-            {isOwnPost && !hideYourPostBadge? (
-              <Badge
-                radius="xl"
-                variant="light"
-                style={{
-                  background: "var(--ls-tint-bg-2)",
-                  color: "var(--ls-tint-text)",
-                  border: "1px solid var(--ls-tint-border)",
-                }}
-              >
-                Your Post
-              </Badge>
-            ) : null}
-            {inferredTags.map((tag) => (
-              <Badge
-                key={tag}
-                radius="xl"
-                variant="light"
-                color="blue"
-                leftSection={
-                  tag === "Article" ? <IconFileText size={10} /> : undefined
-                }
-                style={{
-                  background: tag === "Article" ? "var(--ls-tint-bg)" : "var(--ls-tint-bg-2)",
-                  color: "var(--ls-tint-text)",
-                  border: "1px solid var(--ls-tint-border)",
-                }}
-              >
-                {tag}
-              </Badge>
-            ))}
+      <LSEditPostModal
+        opened={editOpen}
+        onClose={() => setEditOpen(false)}
+        rawContent={post.content}
+        isSaving={updatePostMutation.isPending}
+        onSave={async (content) => {
+          await updatePostMutation.mutateAsync({ content });
+          setEditOpen(false);
+        }}
+      />
+      <Card radius="md" shadow="xs" withBorder bg="var(--ls-surface)" p="lg">
+        <Stack gap="md">
+          <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Group gap="xs" wrap="wrap">
+              {isOwnPost && !hideYourPostBadge ? (
+                <Badge
+                  radius="xl"
+                  variant="light"
+                  style={{
+                    background: "var(--ls-tint-bg-2)",
+                    color: "var(--ls-tint-text)",
+                    border: "1px solid var(--ls-tint-border)",
+                  }}
+                >
+                  Your Post
+                </Badge>
+              ) : null}
+              {inferredTags.map((tag) => (
+                <Badge
+                  key={tag}
+                  radius="xl"
+                  variant="light"
+                  color="blue"
+                  leftSection={
+                    tag === "Article" ? <IconFileText size={10} /> : undefined
+                  }
+                  style={{
+                    background:
+                      tag === "Article"
+                        ? "var(--ls-tint-bg)"
+                        : "var(--ls-tint-bg-2)",
+                    color: "var(--ls-tint-text)",
+                    border: "1px solid var(--ls-tint-border)",
+                  }}
+                >
+                  {tag}
+                </Badge>
+              ))}
+            </Group>
+            <Group gap={4} wrap="nowrap">
+              {isOwnPost ? (
+                <Menu position="bottom-end" withinPortal>
+                  <Menu.Target>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label="Post actions"
+                    >
+                      <IconDots size={18} />
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      leftSection={<IconEdit size={14} />}
+                      onClick={() => setEditOpen(true)}
+                    >
+                      Edit post
+                    </Menu.Item>
+                    <Menu.Item
+                      color="red"
+                      leftSection={<IconTrash size={14} />}
+                      onClick={onDelete}
+                    >
+                      Delete post
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              ) : null}
+            </Group>
           </Group>
-          <Group gap={4} wrap="nowrap">
-            {isOwnPost ? (
-              <Menu position="bottom-end" withinPortal>
-                <Menu.Target>
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label="Post actions"
-                  >
-                    <IconDots size={18} />
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item
-                    leftSection={<IconEdit size={14} />}
-                    onClick={() => setEditOpen(true)}
-                  >
-                    Edit post
-                  </Menu.Item>
-                  <Menu.Item
-                    color="red"
-                    leftSection={<IconTrash size={14} />}
-                    onClick={onDelete}
-                  >
-                    Delete post
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            ) : null}
-          </Group>
-        </Group>
 
-        <Stack gap={8}>
-          <Box>
-            <Anchor
-              component={Link}
-              href={`/posts/${post.id}`}
-              fw={700}
-              fz={17}
-              c="var(--ls-text-strong)"
-              style={{
-                lineHeight: 1.4,
-                overflowWrap: "anywhere",
-                wordBreak: "break-word",
-              }}
-            >
-              {title}
-            </Anchor>
-          </Box>
-          <Text
-            size="sm"
-            c="var(--ls-text-body)"
-            lh={1.6}
-            lineClamp={3}
-            style={{
-              wordBreak: "break-word",
-              whiteSpace: "pre-wrap",
-              overflowWrap: "anywhere",
-            }}
-          >
-            {description}
-          </Text>
-        </Stack>
-
-        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-          <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-            <Avatar 
-              size={28} 
-              src={post.avatarUrl ?? undefined} 
-              component={Link}
-              href={`/profile/${post.userId}`}
-            >
-              {initials(post.userName)}
-            </Avatar>
-            
-            <Text
-              size="sm"
-              style={{
-                minWidth: 0,
-                overflowWrap: "anywhere",
-                wordBreak: "break-word",
-              }}
-            >
+          <Stack gap={8}>
+            <Box>
               <Anchor
                 component={Link}
-                href={`/profile/${post.userId}`}
-                underline="hover"
-              >
-                <Text 
-                  span
-                  c="var(--ls-text-strong)"
-                  fw={600}
-                >
-                  {post.userName}
-                </Text>
-              </Anchor>
-              <Text span c="var(--ls-text-muted)" fw={400}>
-                {" "}
-                · {post.timeAgo}
-              </Text>
-            </Text>
-            
-            {!isOwnPost ? (
-              <PostFollowButton
-                currentUserId={currentUserId}
-                targetUserId={post.userId}
-              />
-            ) : null}
-          </Group>
-          <Text size="sm" c="var(--ls-tint-text)">
-            {copied ? "Link copied" : ""}
-          </Text>
-        </Group>
-
-        {post.mediaUrl ? (
-          <Box
-            pos="relative"
-            mah={600}
-            maw='100%'
-            fw={600}
-            style={{
-              aspectRatio: `${(post.mediaWidth ?? 1) / (post.mediaHeight ?? 1)}`,
-              overflow: "hidden",
-              letterSpacing: "0.3px",
-            }}
-          >
-            <Image
-              component={NextImage}
-              src={post.mediaUrl}
-              alt="Post attachment"
-              bdrs="lg"
-              bg="var(--ls-navy-tint-0)"
-              fill
-              mah={600}
-              style={{ objectFit: "contain" }}
-            />
-          </Box>
-        ) : null}
-
-        <Divider color="var(--ls-border)" />
-
-        <Group justify="space-between" align="center" wrap="wrap">
-          <Group gap="lg">
-            <Button
-              variant="subtle"
-              color={post.isLiked ? "red" : "gray"}
-              leftSection={post.isLiked ? <IconHeartFilled size={16}/> : <IconHeart size={16} />}
-              px={0}
-              onClick={onLike}
-            >
-              {post.likeCount ?? 0}
-            </Button>
-            <Button
-              variant="subtle"
-              color="gray"
-              leftSection={<IconMessageCircle size={16} />}
-              px={0}
-              onClick={onToggleComments}
-            >
-              {post.comments.length}
-            </Button>
-            <Button
-              variant="subtle"
-              color="gray"
-              leftSection={
-                <IconBookmark
-                  size={16}
-                  fill={post.isSaved ? "currentColor" : "none"}
-                />
-              }
-              px={0}
-              onClick={() => onSetSaved?.(String(post.id), !post.isSaved)}
-            >
-              Save
-            </Button>
-            <Button
-              variant="subtle"
-              color="gray"
-              leftSection={<IconShare3 size={16} />}
-              px={0}
-              onClick={async () => {
-                await navigator.clipboard.writeText(
-                  `${window.location.origin}/posts/${post.id}`,
-                );
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1200);
-              }}
-            >
-              Share
-            </Button>
-          </Group>
-          <Group gap="sm">
-            <Button
-              component={Link}
-              href={`/posts/${post.id}`}
-              radius="md"
-              rightSection={<IconChevronRight size={14} />}
-            >
-              View
-            </Button>
-          </Group>
-        </Group>
-
-        {commentOpen ? (
-          <Stack gap="sm">
-            <Divider />
-            {post.comments
-              .filter((item) => !item.parentCommentId)
-              .map((item) => (
-              <Group key={item.id} align="flex-start" wrap="nowrap">
-                <Avatar size="sm" radius="xl" src={item.avatarUrl ?? undefined}>
-                  {initials(item.userName)}
-                </Avatar>
-                <Box style={{ minWidth: 0, flex: 1 }}>
-                  <Text size="sm" fw={700}>
-                    {item.userName}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {item.timeAgo}
-                  </Text>
-                  <Text
-                    size="sm"
-                    mt={4}
-                    style={{
-                      whiteSpace: "pre-wrap",
-                      overflowWrap: "anywhere",
-                      wordBreak: "break-word",
-                    }}
-                  >
-                    {item.content}
-                  </Text>
-                </Box>
-              </Group>
-            ))}
-            <Textarea
-              placeholder="Add a comment..."
-              value={comment}
-              onChange={(event) => setComment(event.currentTarget.value)}
-              minRows={2}
-              styles={{
-                input: {
-                  borderRadius: 14,
-                  borderColor: "var(--ls-border)",
-                },
-              }}
-            />
-            <Group justify="flex-end">
-              <Button
-                size="compact-sm"
-                color="navy"
-                loading={isSubmittingComment}
-                disabled={comment.trim().length === 0}
-                onClick={async () => {
-                  setIsSubmittingComment(true);
-                  try {
-                    await onAddComment(post.id, { content: comment });
-                    setComment("");
-                  } finally {
-                    setIsSubmittingComment(false);
-                  }
+                href={`/posts/${post.id}`}
+                fw={700}
+                fz={17}
+                c="var(--ls-text-strong)"
+                style={{
+                  lineHeight: 1.4,
+                  overflowWrap: "anywhere",
+                  wordBreak: "break-word",
                 }}
               >
-                Post Comment
+                {title}
+              </Anchor>
+            </Box>
+            <Text
+              size="sm"
+              c="var(--ls-text-body)"
+              lh={1.6}
+              lineClamp={3}
+              style={{
+                wordBreak: "break-word",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {description}
+            </Text>
+          </Stack>
+
+          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+            <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
+              <Avatar
+                size={28}
+                src={post.avatarUrl ?? undefined}
+                component={Link}
+                href={`/profile/${post.userId}`}
+              >
+                {initials(post.userName)}
+              </Avatar>
+
+              <Text
+                size="sm"
+                style={{
+                  minWidth: 0,
+                  overflowWrap: "anywhere",
+                  wordBreak: "break-word",
+                }}
+              >
+                <Anchor
+                  component={Link}
+                  href={`/profile/${post.userId}`}
+                  underline="hover"
+                >
+                  <Text span c="var(--ls-text-strong)" fw={600}>
+                    {post.userName}
+                  </Text>
+                </Anchor>
+                <Text span c="var(--ls-text-muted)" fw={400}>
+                  {" "}
+                  · {post.timeAgo}
+                </Text>
+              </Text>
+
+              {!isOwnPost ? (
+                <PostFollowButton
+                  currentUserId={currentUserId}
+                  targetUserId={post.userId}
+                />
+              ) : null}
+            </Group>
+            <Text size="sm" c="var(--ls-tint-text)">
+              {copied ? "Link copied" : ""}
+            </Text>
+          </Group>
+
+          {post.mediaUrl ? (
+            <Box
+              pos="relative"
+              mah={600}
+              maw="100%"
+              fw={600}
+              style={{
+                aspectRatio: `${(post.mediaWidth ?? 1) / (post.mediaHeight ?? 1)}`,
+                overflow: "hidden",
+                letterSpacing: "0.3px",
+              }}
+            >
+              <Image
+                component={NextImage}
+                src={post.mediaUrl}
+                alt="Post attachment"
+                bdrs="lg"
+                bg="var(--ls-navy-tint-0)"
+                fill
+                mah={600}
+                style={{ objectFit: "contain" }}
+              />
+            </Box>
+          ) : null}
+
+          <Divider color="var(--ls-border)" />
+
+          <Group justify="space-between" align="center" wrap="wrap">
+            <Group gap="lg">
+              <Button
+                variant="subtle"
+                color={post.isLiked ? "red" : "gray"}
+                leftSection={
+                  post.isLiked ? (
+                    <IconHeartFilled size={16} />
+                  ) : (
+                    <IconHeart size={16} />
+                  )
+                }
+                px={0}
+                onClick={onLike}
+              >
+                {post.likeCount ?? 0}
+              </Button>
+              <Button
+                variant="subtle"
+                color="gray"
+                leftSection={<IconMessageCircle size={16} />}
+                px={0}
+                onClick={onToggleComments}
+              >
+                {post.comments.length}
+              </Button>
+              <Button
+                variant="subtle"
+                color="gray"
+                leftSection={
+                  <IconBookmark
+                    size={16}
+                    fill={post.isSaved ? "currentColor" : "none"}
+                  />
+                }
+                px={0}
+                onClick={() => onSetSaved?.(String(post.id), !post.isSaved)}
+              >
+                Save
+              </Button>
+              <Button
+                variant="subtle"
+                color="gray"
+                leftSection={<IconShare3 size={16} />}
+                px={0}
+                onClick={async () => {
+                  await navigator.clipboard.writeText(
+                    `${window.location.origin}/posts/${post.id}`,
+                  );
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1200);
+                }}
+              >
+                Share
               </Button>
             </Group>
-          </Stack>
-        ) : null}
-      </Stack>
-    </Card>
+            <Group gap="sm">
+              <Button
+                component={Link}
+                href={`/posts/${post.id}`}
+                radius="md"
+                rightSection={<IconChevronRight size={14} />}
+              >
+                View
+              </Button>
+            </Group>
+          </Group>
+
+          {commentOpen ? (
+            <Stack gap="sm">
+              <Divider />
+              {post.comments
+                .filter((item) => !item.parentCommentId)
+                .map((item) => (
+                  <Group key={item.id} align="flex-start" wrap="nowrap">
+                    <Avatar
+                      size="sm"
+                      radius="xl"
+                      src={item.avatarUrl ?? undefined}
+                    >
+                      {initials(item.userName)}
+                    </Avatar>
+                    <Box style={{ minWidth: 0, flex: 1 }}>
+                      <Text size="sm" fw={700}>
+                        {item.userName}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {item.timeAgo}
+                      </Text>
+                      <Text
+                        size="sm"
+                        mt={4}
+                        style={{
+                          whiteSpace: "pre-wrap",
+                          overflowWrap: "anywhere",
+                          wordBreak: "break-word",
+                        }}
+                      >
+                        {item.content}
+                      </Text>
+                    </Box>
+                  </Group>
+                ))}
+              <Textarea
+                placeholder="Add a comment..."
+                value={comment}
+                onChange={(event) => setComment(event.currentTarget.value)}
+                minRows={2}
+                styles={{
+                  input: {
+                    borderRadius: 14,
+                    borderColor: "var(--ls-border)",
+                  },
+                }}
+              />
+              <Group justify="flex-end">
+                <Button
+                  size="compact-sm"
+                  color="navy"
+                  loading={isSubmittingComment}
+                  disabled={comment.trim().length === 0}
+                  onClick={async () => {
+                    setIsSubmittingComment(true);
+                    try {
+                      await onAddComment(post.id, { content: comment });
+                      setComment("");
+                    } finally {
+                      setIsSubmittingComment(false);
+                    }
+                  }}
+                >
+                  Post Comment
+                </Button>
+              </Group>
+            </Stack>
+          ) : null}
+        </Stack>
+      </Card>
     </>
   );
 }
@@ -1576,7 +1625,11 @@ function HomeLeftRail({ currentUser }: HomeFeedProps) {
   );
 }
 
-export function RecommendedCollabsCard({ currentUserId }: { currentUserId: string | null }) {
+export function RecommendedCollabsCard({
+  currentUserId,
+}: {
+  currentUserId: string | null;
+}) {
   const collaboratorsQuery = useQuery({
     queryKey: ["home", "collaborators", currentUserId],
     queryFn: async () => {
@@ -1589,13 +1642,13 @@ export function RecommendedCollabsCard({ currentUserId }: { currentUserId: strin
     },
     enabled: Boolean(currentUserId),
   });
-  
+
   const supabase = createClient();
   const [matchingOpened, { open: openMatching, close: closeMatching }] =
     useDisclosure(false);
 
   return (
-  <>
+    <>
       <CollabMatchingModal opened={matchingOpened} onClose={closeMatching} />
       <SectionCard
         title="Find a Collaborator"
@@ -1612,76 +1665,83 @@ export function RecommendedCollabsCard({ currentUserId }: { currentUserId: strin
           </ActionIcon>
         }
       >
-      <Stack gap={0}>
-        {(collaboratorsQuery.data ?? []).length > 0 
-        ? 
-        (collaboratorsQuery.data ?? []).slice(0, 3).map((person) => {
-          const { data } = supabase.storage
-            .from("profile_pictures")
-            .getPublicUrl(person?.profile_pic_path ?? '');
+        <Stack gap={0}>
+          {(collaboratorsQuery.data ?? []).length > 0
+            ? (collaboratorsQuery.data ?? []).slice(0, 3).map((person) => {
+                const { data } = supabase.storage
+                  .from("profile_pictures")
+                  .getPublicUrl(person?.profile_pic_path ?? "");
 
-          return (
-            <Group
-              key={person.profile_user_id}
-              py="sm"
-              wrap="nowrap"
-              style={{ borderBottom: "1px solid var(--mantine-color-gray-1)" }}
-            >
-              <Avatar 
-                component={Link} 
-                href={`/profile/${person.profile_user_id}`} 
-                radius="xl" 
-                src={data.publicUrl}
-              >
-                {initials(`${person.first_name} ${person.last_name}`)}
-              </Avatar>
-              <Box flex={1} miw={0}>
-                <Anchor component={Link} href={`/profile/${person.profile_user_id}`}>
-                  <Text size="sm" fw={800} truncate>
-                    {person.first_name} {person.last_name}
+                return (
+                  <Group
+                    key={person.profile_user_id}
+                    py="sm"
+                    wrap="nowrap"
+                    style={{
+                      borderBottom: "1px solid var(--mantine-color-gray-1)",
+                    }}
+                  >
+                    <Avatar
+                      component={Link}
+                      href={`/profile/${person.profile_user_id}`}
+                      radius="xl"
+                      src={data.publicUrl}
+                    >
+                      {initials(`${person.first_name} ${person.last_name}`)}
+                    </Avatar>
+                    <Box flex={1} miw={0}>
+                      <Anchor
+                        component={Link}
+                        href={`/profile/${person.profile_user_id}`}
+                      >
+                        <Text size="sm" fw={800} truncate>
+                          {person.first_name} {person.last_name}
+                        </Text>
+                      </Anchor>
+                      <Text size="xs" c="dimmed" truncate>
+                        {person.occupation || person.workplace || "Researcher"}
+                      </Text>
+
+                      <Badge
+                        size="xs"
+                        variant="outline"
+                        color={getMatchColor(person.match_percent)}
+                        c="navy.7"
+                        mt={4}
+                      >
+                        {Math.round(person.match_percent)}% match
+                      </Badge>
+                    </Box>
+                    <PostFollowButton
+                      currentUserId={currentUserId ?? null}
+                      targetUserId={person.profile_user_id}
+                    />
+                  </Group>
+                );
+              })
+            : !collaboratorsQuery.isLoading && (
+                <Stack align="center" justify="center">
+                  <IconUserSearch
+                    size="3rem"
+                    color="var(--mantine-color-dimmed)"
+                    stroke={1.25}
+                  />
+                  <Text ta="center" c="dimmed" fz="xs">
+                    Fill your profile with your research areas, skills, or works
+                    to begin getting recommendations.
                   </Text>
-                </Anchor>
-                <Text size="xs" c="dimmed" truncate>
-                  {person.occupation || person.workplace || "Researcher"}
-                </Text>
-                
-                <Badge
-                  size="xs"
-                  variant="outline"
-                  color={getMatchColor(person.match_percent)}
-                  c="navy.7"
-                  mt={4}
-                >
-                  {Math.round(person.match_percent)}% match
-                </Badge>
-                
-              </Box>
-              <PostFollowButton
-                currentUserId={currentUserId ?? null}
-                targetUserId={person.profile_user_id}
-              />
-            </Group>
-          )
-        })
-        : 
-        !collaboratorsQuery.isLoading && 
-          <Stack align='center' justify='center'>
-            <IconUserSearch size='3rem' color='var(--mantine-color-dimmed)' stroke={1.25}/>
-            <Text ta='center' c='dimmed' fz='xs'>
-              Fill your profile with your research areas, skills, or works to begin getting recommendations.
-            </Text>
-          </Stack>
-        }
-        {collaboratorsQuery.isLoading ? (
-          <Center>
-            <Loader />
-          </Center>
-        ) : null}
-      </Stack>
-    </SectionCard>
-  </>
-  )
-} 
+                </Stack>
+              )}
+          {collaboratorsQuery.isLoading ? (
+            <Center>
+              <Loader />
+            </Center>
+          ) : null}
+        </Stack>
+      </SectionCard>
+    </>
+  );
+}
 
 function HomeRightRail({
   currentUserId,
@@ -1761,7 +1821,13 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card radius="md" shadow="xs" padding="md" withBorder bg="var(--ls-surface)">
+    <Card
+      radius="md"
+      shadow="xs"
+      padding="md"
+      withBorder
+      bg="var(--ls-surface)"
+    >
       <Group justify="space-between" mb="sm">
         <Group gap="xs">
           <ThemeIcon variant="light" color={accent} radius="md" size="sm">
@@ -1775,18 +1841,18 @@ function SectionCard({
           {headerAction}
           {actionLabel ? (
             <Button
-            variant="subtle"
-            color="blue"
-            size="compact-xs"
-            rightSection={<IconChevronRight size={12} />}
-            disabled
-          >
-            {actionLabel}
-          </Button>
-         ) : null}
-       </Group>
+              variant="subtle"
+              color="blue"
+              size="compact-xs"
+              rightSection={<IconChevronRight size={12} />}
+              disabled
+            >
+              {actionLabel}
+            </Button>
+          ) : null}
+        </Group>
       </Group>
-     {children}
+      {children}
     </Card>
   );
 }

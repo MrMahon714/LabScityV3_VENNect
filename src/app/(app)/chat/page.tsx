@@ -5,7 +5,7 @@ import { IconMessageCircle, IconMessages } from "@tabler/icons-react";
 export default async function ChatIndexPage() {
   return (
     <Center
-      h='100%'
+      h="100%"
       style={{
         background: "var(--ls-chat-bg)",
       }}
@@ -23,8 +23,11 @@ export default async function ChatIndexPage() {
             size={64}
             radius="xl"
             variant="outline"
-            color='navy.7'
-            style={{ color: "var(--ls-text-strong)", borderColor: "var(--ls-text-strong)" }}
+            color="navy.7"
+            style={{
+              color: "var(--ls-text-strong)",
+              borderColor: "var(--ls-text-strong)",
+            }}
           >
             <IconMessages size={30} />
           </ThemeIcon>

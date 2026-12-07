@@ -1,23 +1,24 @@
 import dotenv from "dotenv";
+
 dotenv.config({ path: ".env.local" });
 
 import { createClient } from "@supabase/supabase-js";
 import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 
 const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!, 
-    process.env.NEXT_SECRET_SUPABASE_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_SECRET_SUPABASE_KEY!,
 );
 
 type TagRow = {
-    openalex_id: string,
-    name: string,
-    level: number;
-    parent_openalex_id: string | null;
+  openalex_id: string;
+  name: string;
+  level: number;
+  parent_openalex_id: string | null;
 };
 
-function cleanId(id: string){
-    return id.replace("https://openalex.org/", "");
+function cleanId(id: string) {
+  return id.replace("https://openalex.org/", "");
 }
 
 async function fetchAllTopics() {
@@ -31,7 +32,10 @@ async function fetchAllTopics() {
     allTopics.push(...(data.results ?? []));
 
     url = data.meta?.next_cursor
-      ? buildOpenAlexUrl("/topics", { "per-page": 200, cursor: data.meta.next_cursor })
+      ? buildOpenAlexUrl("/topics", {
+          "per-page": 200,
+          cursor: data.meta.next_cursor,
+        })
       : "";
   }
 
@@ -65,66 +69,66 @@ async function fetchAllInsertedTags() {
 }
 
 async function seedTags() {
-    const topics = await fetchAllTopics();
-    const tagMap = new Map<string, TagRow>();
+  const topics = await fetchAllTopics();
+  const tagMap = new Map<string, TagRow>();
 
-    for(const topic of topics){
-        const domainId = cleanId(topic.domain.id);
-        const subfieldId = cleanId(topic.subfield.id);
-        const fieldId = cleanId(topic.field.id);
-        const topicId = cleanId(topic.id);
+  for (const topic of topics) {
+    const domainId = cleanId(topic.domain.id);
+    const subfieldId = cleanId(topic.subfield.id);
+    const fieldId = cleanId(topic.field.id);
+    const topicId = cleanId(topic.id);
 
-        tagMap.set(domainId, {
-            openalex_id: domainId,
-            name: topic.domain.display_name,
-            level: 0,
-            parent_openalex_id: null,
-        });
+    tagMap.set(domainId, {
+      openalex_id: domainId,
+      name: topic.domain.display_name,
+      level: 0,
+      parent_openalex_id: null,
+    });
 
-        tagMap.set(fieldId, {
-            openalex_id: fieldId,
-            name: topic.field.display_name,
-            level: 1,
-            parent_openalex_id: domainId,
-        });
+    tagMap.set(fieldId, {
+      openalex_id: fieldId,
+      name: topic.field.display_name,
+      level: 1,
+      parent_openalex_id: domainId,
+    });
 
-        tagMap.set(subfieldId, {
-            openalex_id: subfieldId,
-            name: topic.subfield.display_name,
-            level: 2,
-            parent_openalex_id: fieldId,
-        });
+    tagMap.set(subfieldId, {
+      openalex_id: subfieldId,
+      name: topic.subfield.display_name,
+      level: 2,
+      parent_openalex_id: fieldId,
+    });
 
-        tagMap.set(topicId, {
-            openalex_id: topicId,
-            name: topic.display_name,
-            level: 3,
-            parent_openalex_id: subfieldId,
-        });
-    }
+    tagMap.set(topicId, {
+      openalex_id: topicId,
+      name: topic.display_name,
+      level: 3,
+      parent_openalex_id: subfieldId,
+    });
+  }
 
-    const rows = Array.from(tagMap.values());
+  const rows = Array.from(tagMap.values());
 
-    const{ error: insertError } = await supabase.from("tags").upsert(
-        rows.map(({ openalex_id, name, level }) => ({
-            openalex_id,
-            name,
-            level,
-        })),
-        { onConflict: "openalex_id"}
-    );
+  const { error: insertError } = await supabase.from("tags").upsert(
+    rows.map(({ openalex_id, name, level }) => ({
+      openalex_id,
+      name,
+      level,
+    })),
+    { onConflict: "openalex_id" },
+  );
 
-    if(insertError) throw insertError;
+  if (insertError) throw insertError;
 
-      const insertedTags = await fetchAllInsertedTags();
-      const idMap = new Map(insertedTags.map((t) => [t.openalex_id, t.id]));
+  const insertedTags = await fetchAllInsertedTags();
+  const idMap = new Map(insertedTags.map((t) => [t.openalex_id, t.id]));
 
-    for (const row of rows) {
-        const tagId = idMap.get(row.openalex_id);
-        const parentId = row.parent_openalex_id 
-        ? idMap.get(row.parent_openalex_id) ?? null
-        : null;
-        
+  for (const row of rows) {
+    const tagId = idMap.get(row.openalex_id);
+    const parentId = row.parent_openalex_id
+      ? (idMap.get(row.parent_openalex_id) ?? null)
+      : null;
+
     if (!tagId) continue;
 
     const { error: updateError } = await supabase

@@ -2,8 +2,8 @@
 
 import { ActionIcon, Card, Divider, Flex, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IconArrowLeft } from "@tabler/icons-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useAuth } from "@/components/auth/use-auth";
@@ -27,7 +27,10 @@ import type {
   GetFeedPaginatedResult,
   GetPostDetailResult,
 } from "@/lib/types/feed";
-import type { CreateReportValues, UpdatePostValues } from "@/lib/validations/post";
+import type {
+  CreateReportValues,
+  UpdatePostValues,
+} from "@/lib/validations/post";
 
 /**
  * Post detail page: single post with comments, like/comment/report actions, and ReportOverlay.
@@ -52,50 +55,59 @@ export default function PostDetailPage() {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: postKeys.detail(post_id) });
     queryClient.invalidateQueries({ queryKey: feedKeys.all });
-  }
+  };
 
   const optimisticPostUpdate = async (
-    detailUpdater: (post: FeedPostItem) =>  FeedPostItem,
-    feedUpdater: (post: FeedPostItem) =>  FeedPostItem = detailUpdater
+    detailUpdater: (post: FeedPostItem) => FeedPostItem,
+    feedUpdater: (post: FeedPostItem) => FeedPostItem = detailUpdater,
   ) => {
     await queryClient.cancelQueries({ queryKey: postKeys.detail(post_id) });
     await queryClient.cancelQueries({ queryKey: feedKeys.all });
 
-    const detailSnapshot = queryClient.getQueryData<GetPostDetailResult>(postKeys.detail(post_id));
-    const feedSnapshots = queryClient.getQueriesData<GetFeedPaginatedResult>({ queryKey: feedKeys.all });
+    const detailSnapshot = queryClient.getQueryData<GetPostDetailResult>(
+      postKeys.detail(post_id),
+    );
+    const feedSnapshots = queryClient.getQueriesData<GetFeedPaginatedResult>({
+      queryKey: feedKeys.all,
+    });
 
     queryClient.setQueryData<GetPostDetailResult>(
       postKeys.detail(post_id),
-      (old) => (old ? { ...old, data: detailUpdater(old.data) }: old)
-    )
+      (old) => (old ? { ...old, data: detailUpdater(old.data) } : old),
+    );
 
-    queryClient.setQueriesData<GetFeedPaginatedResult>({ queryKey: feedKeys.all }, (old) => {
-      if (!old) return old;
-      return {
-        ...old,
-        pages: old.pages.map((page) => ({
-          ...page,
-          posts: page.posts.map((p) =>
-            p.id === post_id ? feedUpdater(p) : p,
-          ) 
-        }))
-      }
-    })
+    queryClient.setQueriesData<GetFeedPaginatedResult>(
+      { queryKey: feedKeys.all },
+      (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            posts: page.posts.map((p) =>
+              p.id === post_id ? feedUpdater(p) : p,
+            ),
+          })),
+        };
+      },
+    );
 
-    return { detailSnapshot, feedSnapshots }
-  }
+    return { detailSnapshot, feedSnapshots };
+  };
 
-  const rollback = (context: Awaited<ReturnType<typeof optimisticPostUpdate>>) => {
-    if(context.detailSnapshot) {
+  const rollback = (
+    context: Awaited<ReturnType<typeof optimisticPostUpdate>>,
+  ) => {
+    if (context.detailSnapshot) {
       queryClient.setQueryData<GetPostDetailResult>(
-        postKeys.detail(post_id), 
-        context.detailSnapshot
+        postKeys.detail(post_id),
+        context.detailSnapshot,
       );
     }
     context.feedSnapshots?.forEach(([key, data]) => {
       queryClient.setQueryData<GetFeedPaginatedResult>(key, data);
     });
-  }
+  };
 
   const createCommentMutation = useMutation({
     mutationFn: async ({
@@ -129,7 +141,7 @@ export default function PostDetailPage() {
       }
       return result;
     },
-    onMutate: () => 
+    onMutate: () =>
       optimisticPostUpdate((post) => ({
         ...post,
         isLiked: !post.isLiked,
@@ -144,7 +156,7 @@ export default function PostDetailPage() {
         color: "red",
       });
     },
-    onSettled: invalidate
+    onSettled: invalidate,
   });
 
   const likeCommentMutation = useMutation({
@@ -157,22 +169,25 @@ export default function PostDetailPage() {
     },
     onMutate: async (commentId) => {
       await queryClient.cancelQueries({ queryKey: postKeys.detail(post_id) });
-      const snapshot = queryClient.getQueryData<GetPostDetailResult>(postKeys.detail(post_id));
-      queryClient.setQueryData<GetPostDetailResult>(postKeys.detail(post_id), (old) => {
-        if (!old) return old;
-        const post = old.data;
-        return {
-          ...old,
-          data: {
-            ...post,
-            comments: post.comments.map((c) => 
-              c.id === commentId
-                ? { ...c, isLiked: !c.isLiked }
-                : c
-            )
-          }
-        };
-      });
+      const snapshot = queryClient.getQueryData<GetPostDetailResult>(
+        postKeys.detail(post_id),
+      );
+      queryClient.setQueryData<GetPostDetailResult>(
+        postKeys.detail(post_id),
+        (old) => {
+          if (!old) return old;
+          const post = old.data;
+          return {
+            ...old,
+            data: {
+              ...post,
+              comments: post.comments.map((c) =>
+                c.id === commentId ? { ...c, isLiked: !c.isLiked } : c,
+              ),
+            },
+          };
+        },
+      );
       return { snapshot };
     },
     onError: (error, _postId, context) => {
@@ -181,7 +196,8 @@ export default function PostDetailPage() {
       }
       notifications.show({
         title: "Could not update comment like",
-        message: error instanceof Error ? error.message : "Something went wrong",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
         color: "red",
       });
     },
@@ -301,7 +317,7 @@ export default function PostDetailPage() {
       </Flex>
     );
   }
-  
+
   return (
     <Stack p="md" maw={700} mx="auto">
       <ActionIcon
@@ -317,15 +333,14 @@ export default function PostDetailPage() {
         open={reportTarget !== null}
         title={reportTarget?.type === "post" ? "Report post" : "Report comment"}
         preview={
-          reportTarget?.type === "post"
-            ? (
-              <PostDetailCard
-                post={post}
-                currentUserId={user?.id ?? null}
-                onLike={() => {}}
-              />
-            )
-            : post.comments
+          reportTarget?.type === "post" ? (
+            <PostDetailCard
+              post={post}
+              currentUserId={user?.id ?? null}
+              onLike={() => {}}
+            />
+          ) : (
+            post.comments
               .filter((c) => c.id === reportTarget?.commentId)
               .map((c) => (
                 <LSPostCommentCard
@@ -335,6 +350,7 @@ export default function PostDetailPage() {
                   showActions={false}
                 />
               ))
+          )
         }
         onClose={() => setReportTarget(null)}
         onSubmit={onSubmitReport}
@@ -383,14 +399,16 @@ export default function PostDetailPage() {
               radius="xl"
               withBorder
               p="md"
-            bg="var(--ls-surface)"
-            style={{ borderColor: "var(--ls-border)" }}
-          >
+              bg="var(--ls-surface)"
+              style={{ borderColor: "var(--ls-border)" }}
+            >
               <PostCommentThread
                 comments={post.comments}
                 postId={post.id}
                 onAddComment={handleAddComment}
-                onLikeComment={(commentId) => likeCommentMutation.mutate(commentId)}
+                onLikeComment={(commentId) =>
+                  likeCommentMutation.mutate(commentId)
+                }
                 onReportComment={(commentId) =>
                   setReportTarget({
                     type: "comment",

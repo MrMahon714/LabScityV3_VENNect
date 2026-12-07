@@ -27,7 +27,11 @@ const OPTIONS = [
 ];
 
 /*modal to choose between public or private during group creation*/
-export function LSPrivacyPicker({ value, onChange, error }: LSPrivacyPickerProps) {
+export function LSPrivacyPicker({
+  value,
+  onChange,
+  error,
+}: LSPrivacyPickerProps) {
   return (
     <Input.Wrapper label="Privacy" error={error}>
       <Stack gap="xs" mt={4}>

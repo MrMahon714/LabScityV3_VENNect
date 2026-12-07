@@ -299,8 +299,9 @@ export function LSGroupPage({
                     <IconLock size={16} color="var(--ls-text-muted)" />
                   )}
                   <Text size="sm" c="var(--ls-text-muted)">
-                    {isPublic ? "Public" : "Private"} group · {group.memberCount}{" "}
-                    member{group.memberCount === 1 ? "" : "s"}
+                    {isPublic ? "Public" : "Private"} group ·{" "}
+                    {group.memberCount} member
+                    {group.memberCount === 1 ? "" : "s"}
                   </Text>
                 </Group>
               </Box>
@@ -407,7 +408,11 @@ export function LSGroupPage({
       </Paper>
 
       {tab === "discussion" && (
-        <Flex gap="md" align="flex-start" direction={{ base: "column", lg: "row" }}>
+        <Flex
+          gap="md"
+          align="flex-start"
+          direction={{ base: "column", lg: "row" }}
+        >
           <Box flex={1} miw={0} w="100%">
             <LSGroupFeed {...feedProps} />
           </Box>

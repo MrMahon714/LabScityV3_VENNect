@@ -1,7 +1,13 @@
-import { doiSchema, type CreatePublicationValues } from "@/lib/validations/publication";
-import { OPENALEX_TYPE_MAP, OPENALEX_WORK_TYPE_LABELS } from "@/lib/constants/openalex";
+import {
+  OPENALEX_TYPE_MAP,
+  OPENALEX_WORK_TYPE_LABELS,
+} from "@/lib/constants/openalex";
 import type { OpenAlexWorkType } from "@/lib/types/openalex";
 import type { ParsedOpenAlexWork } from "@/lib/types/publication";
+import {
+  type CreatePublicationValues,
+  doiSchema,
+} from "@/lib/validations/publication";
 
 export type ExtractedGrant = {
   title: string;
@@ -36,7 +42,9 @@ export type ExtractResumeResponse = {
 };
 
 //Fills in missing arrays
-export function normalizeExtractedData(raw: Partial<ExtractedData> | null | undefined): ExtractedData {
+export function normalizeExtractedData(
+  raw: Partial<ExtractedData> | null | undefined,
+): ExtractedData {
   return {
     researchAreas: raw?.researchAreas ?? [],
     skills: raw?.skills ?? [],
@@ -49,7 +57,11 @@ export function normalizeExtractedData(raw: Partial<ExtractedData> | null | unde
 
 export function cleanNameList(
   names: string[],
-  { min = 2, max = 60, maxCount }: { min?: number; max?: number; maxCount?: number } = {},
+  {
+    min = 2,
+    max = 60,
+    maxCount,
+  }: { min?: number; max?: number; maxCount?: number } = {},
 ): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
@@ -66,11 +78,14 @@ export function cleanNameList(
 
 export type NamedItem = { id: number | null; name: string };
 
-
 export function mergeWithExisting(
   existing: NamedItem[],
   extracted: string[],
-  { min = 2, max = 60, maxCount }: { min?: number; max?: number; maxCount: number },
+  {
+    min = 2,
+    max = 60,
+    maxCount,
+  }: { min?: number; max?: number; maxCount: number },
 ): { items: NamedItem[]; added: number; leftOut: number } {
   const have = new Set(existing.map((e) => e.name.trim().toLowerCase()));
   const candidates = cleanNameList(extracted, { min, max }).filter(
@@ -92,8 +107,18 @@ export function normalizeDoi(doi: string | null | undefined): string | null {
 }
 
 const MONTHS: Record<string, string> = {
-  jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
-  jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+  jan: "01",
+  feb: "02",
+  mar: "03",
+  apr: "04",
+  may: "05",
+  jun: "06",
+  jul: "07",
+  aug: "08",
+  sep: "09",
+  oct: "10",
+  nov: "11",
+  dec: "12",
 };
 
 export function toIsoDate(text: string | null | undefined): string | null {
@@ -125,7 +150,9 @@ const LABEL_TO_TYPE: Record<string, OpenAlexWorkType> = Object.fromEntries(
   ]),
 );
 
-export function toPublicationType(text: string | null | undefined): OpenAlexWorkType {
+export function toPublicationType(
+  text: string | null | undefined,
+): OpenAlexWorkType {
   if (!text) return "other";
   const key = text.trim().toLowerCase();
   return (
@@ -138,7 +165,8 @@ export function toPublicationType(text: string | null | undefined): OpenAlexWork
 
 export function publicationProblem(pub: ExtractedPublication): string | null {
   if (!pub.title?.trim()) return "Title is missing";
-  if (!pub.authors?.some((a) => a.trim())) return "At least one author is needed";
+  if (!pub.authors?.some((a) => a.trim()))
+    return "At least one author is needed";
   return null;
 }
 
@@ -146,7 +174,9 @@ export function hasValidDoi(pub: ExtractedPublication): boolean {
   return normalizeDoi(pub.doi) !== null;
 }
 
-export function toCreatePublicationValues(pub: ExtractedPublication): CreatePublicationValues | null {
+export function toCreatePublicationValues(
+  pub: ExtractedPublication,
+): CreatePublicationValues | null {
   if (publicationProblem(pub) || hasValidDoi(pub)) return null;
   return {
     title: pub.title.trim(),
@@ -159,7 +189,9 @@ export function toCreatePublicationValues(pub: ExtractedPublication): CreatePubl
   };
 }
 
-export function toParsedWork(pub: ExtractedPublication): ParsedOpenAlexWork | null {
+export function toParsedWork(
+  pub: ExtractedPublication,
+): ParsedOpenAlexWork | null {
   if (publicationProblem(pub) || !hasValidDoi(pub)) return null;
   const doi = normalizeDoi(pub.doi)!;
   return {
@@ -177,7 +209,9 @@ export function toParsedWork(pub: ExtractedPublication): ParsedOpenAlexWork | nu
   };
 }
 
-export function toParsedWorks(pubs: ExtractedPublication[]): ParsedOpenAlexWork[] {
+export function toParsedWorks(
+  pubs: ExtractedPublication[],
+): ParsedOpenAlexWork[] {
   const seen = new Set<string>();
   const result: ParsedOpenAlexWork[] = [];
   for (const pub of pubs) {

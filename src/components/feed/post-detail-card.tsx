@@ -16,6 +16,7 @@ import {
   Textarea,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
 import {
   IconBookmark,
   IconDots,
@@ -30,11 +31,13 @@ import {
 } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
-import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
-import { PostRichTextContent } from "@/components/feed/post-rich-text-content";
+import {
+  derivePostTagsFromDetail,
+  initials,
+} from "@/components/feed/post-detail-card.utils";
 import { PostFollowButton } from "@/components/feed/post-follow-button";
-import { derivePostTagsFromDetail, initials } from "@/components/feed/post-detail-card.utils";
+import { PostRichTextContent } from "@/components/feed/post-rich-text-content";
 import { looksLikeArticleContent } from "@/lib/utils/article-detection";
 import { parsePostContent } from "@/lib/utils/post-content";
 import { useSetSavedPost } from "./use-feed";
@@ -83,7 +86,9 @@ export function PostDetailCard({
   const [editOpen, editHandlers] = useDisclosure(false);
   const parsedContent = parsePostContent(post.content);
   const title = parsedContent.title;
-  const isArticle = looksLikeArticleContent(`${parsedContent.title} ${parsedContent.bodyText}`);
+  const isArticle = looksLikeArticleContent(
+    `${parsedContent.title} ${parsedContent.bodyText}`,
+  );
   const inferredTags =
     isArticle && !parsedContent.tags.includes("Article")
       ? ["Article", ...parsedContent.tags]
@@ -124,7 +129,7 @@ export function PostDetailCard({
       // Parent mutation handles notifications.
     }
   };
-  const setSaved = useSetSavedPost(currentUserId ?? '');
+  const setSaved = useSetSavedPost(currentUserId ?? "");
 
   return (
     <>
@@ -156,7 +161,12 @@ export function PostDetailCard({
         </Stack>
       </Modal>
 
-      <Modal opened={editOpen} onClose={editHandlers.close} title="Edit post" centered>
+      <Modal
+        opened={editOpen}
+        onClose={editHandlers.close}
+        title="Edit post"
+        centered
+      >
         <Stack gap="md">
           <Textarea
             label="Post"
@@ -248,7 +258,10 @@ export function PostDetailCard({
                     tag === "Article" ? <IconFileText size={10} /> : undefined
                   }
                   style={{
-                    background: tag === "Article" ? "var(--ls-tint-bg)" : "var(--ls-tint-bg-2)",
+                    background:
+                      tag === "Article"
+                        ? "var(--ls-tint-bg)"
+                        : "var(--ls-tint-bg-2)",
                     color: "var(--ls-tint-text)",
                     border: "1px solid var(--ls-tint-border)",
                   }}
@@ -258,10 +271,14 @@ export function PostDetailCard({
               ))}
             </Group>
 
-            {(onReportClick || canEdit || onDeleteClick) ? (
+            {onReportClick || canEdit || onDeleteClick ? (
               <Menu position="bottom-end" withinPortal>
                 <Menu.Target>
-                  <ActionIcon variant="subtle" color="gray" aria-label="Post actions">
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label="Post actions"
+                  >
                     <IconDots size={18} />
                   </ActionIcon>
                 </Menu.Target>
@@ -345,7 +362,11 @@ export function PostDetailCard({
                     {post.timeAgo}
                   </Text>
                 </Group>
-                <Text size="sm" c="var(--ls-text-muted)" style={{ overflowWrap: "anywhere" }}>
+                <Text
+                  size="sm"
+                  c="var(--ls-text-muted)"
+                  style={{ overflowWrap: "anywhere" }}
+                >
                   {post.scientificField}
                 </Text>
               </Box>
@@ -414,7 +435,12 @@ export function PostDetailCard({
                 }
                 px={0}
                 disabled={!currentUserId}
-                onClick={() => setSaved.mutate({ postId: String(post.id), save: !post.isSaved })}
+                onClick={() =>
+                  setSaved.mutate({
+                    postId: String(post.id),
+                    save: !post.isSaved,
+                  })
+                }
               >
                 Save
               </Button>

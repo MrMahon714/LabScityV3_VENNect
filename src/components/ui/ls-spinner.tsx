@@ -1,7 +1,5 @@
-import "./ls-spinner.css"
+import "./ls-spinner.css";
 
 export function LSSpinner() {
-  return (
-    <div className="loader" />
-  );
+  return <div className="loader" />;
 }

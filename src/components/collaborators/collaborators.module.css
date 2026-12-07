@@ -1,13 +1,13 @@
 .headerName:hover {
-    text-decoration: underline;
-    color: var(--mantine-color-navy-6) !important;
+  text-decoration: underline;
+  color: var(--mantine-color-navy-6) !important;
 }
 
 .headerBtn:hover {
-    background: var(--mantine-color-gray-2) !important;
+  background: var(--mantine-color-gray-2) !important;
 }
 
 .followBtn:hover {
-    background: var(--ls-accent) !important;
-    color: #fff !important;
+  background: var(--ls-accent) !important;
+  color: #fff !important;
 }

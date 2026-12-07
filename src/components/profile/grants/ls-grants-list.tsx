@@ -1,12 +1,20 @@
-'use client';
+"use client";
 
-import { Button, Center, Divider, Group, Loader, Stack, Text } from "@mantine/core";
+import {
+  Button,
+  Center,
+  Divider,
+  Group,
+  Loader,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconPlus, IconReceiptOff } from "@tabler/icons-react";
 import { useAuthContext } from "@/components/auth/auth-provider";
-import { useUserProfile } from "../use-profile";
-import { useDeleteGrant, useMyGrants } from "../use-grants";
 import { LSGrantsModal } from "../ls-grants-modal";
+import { useDeleteGrant, useMyGrants } from "../use-grants";
+import { useUserProfile } from "../use-profile";
 import LSGrantCard from "./ls-grant-card";
 
 export default function LSGrantsList({ userId }: { userId: string }) {
@@ -14,7 +22,11 @@ export default function LSGrantsList({ userId }: { userId: string }) {
   const isOwner = user?.id === userId;
 
   const { data: profile } = useUserProfile(userId);
-  const { data: grants = [], isLoading, isError } = useMyGrants({ enabled: isOwner });
+  const {
+    data: grants = [],
+    isLoading,
+    isError,
+  } = useMyGrants({ enabled: isOwner });
   const deleteGrant = useDeleteGrant();
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false);
 
@@ -43,7 +55,9 @@ export default function LSGrantsList({ userId }: { userId: string }) {
           <Text fw="bold">Grants</Text>
           <Text size="xs" c="dimmed">
             {shown.length} grants{" "}
-            {isOwner ? "on your profile" : `from ${profile?.first_name} ${profile?.last_name}`}
+            {isOwner
+              ? "on your profile"
+              : `from ${profile?.first_name} ${profile?.last_name}`}
           </Text>
         </Stack>
         {isOwner && (
@@ -66,12 +80,18 @@ export default function LSGrantsList({ userId }: { userId: string }) {
               grant={grant}
               isOwner={isOwner}
               onDeleteClick={() => deleteGrant.mutate(grant.id)}
-              isDeleting={deleteGrant.isPending && deleteGrant.variables === grant.id}
+              isDeleting={
+                deleteGrant.isPending && deleteGrant.variables === grant.id
+              }
             />
           ))
         ) : (
           <Stack justify="center" align="center">
-            <IconReceiptOff color="var(--mantine-color-dimmed)" size={64} stroke={1} />
+            <IconReceiptOff
+              color="var(--mantine-color-dimmed)"
+              size={64}
+              stroke={1}
+            />
             <Text ta="center" c="dimmed">
               No Grants Found...
             </Text>

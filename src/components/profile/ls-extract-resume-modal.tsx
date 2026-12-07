@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Badge,
@@ -15,16 +15,15 @@ import {
   TagsInput,
   Text,
 } from "@mantine/core";
-import { IconAlertCircle, IconCheck, IconFileText, IconX } from "@tabler/icons-react";
-import { useState, type Dispatch, type SetStateAction } from "react";
+import {
+  IconAlertCircle,
+  IconCheck,
+  IconFileText,
+  IconX,
+} from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useExtractResume, useConfirmExtractedData } from "@/components/profile/use-profile";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { useAuth } from "@/components/auth/use-auth";
-import { useBulkInsertPublications } from "@/components/profile/publications/use-publications";
-import { useSaveGrants } from "@/components/profile/use-grants";
-import { createPublication } from "@/lib/actions/publication";
-import { publicationKeys } from "@/lib/query-keys";
-import { OPENALEX_WORK_TYPE_LABELS } from "@/lib/constants/openalex";
 import {
   type ExtractedData,
   type ExtractedGrant,
@@ -36,14 +35,30 @@ import {
   toParsedWorks,
   toPublicationType,
 } from "@/components/profile/extract-resume-utils";
+import { useBulkInsertPublications } from "@/components/profile/publications/use-publications";
+import { useSaveGrants } from "@/components/profile/use-grants";
+import {
+  useConfirmExtractedData,
+  useExtractResume,
+} from "@/components/profile/use-profile";
+import { createPublication } from "@/lib/actions/publication";
+import { OPENALEX_WORK_TYPE_LABELS } from "@/lib/constants/openalex";
+import { publicationKeys } from "@/lib/query-keys";
 
 type SectionResult = { ok: boolean; text: string };
 
 const grantProblem = (grant: ExtractedGrant) =>
-  !grant.title?.trim() || !grant.grantingAgency?.trim() ? "Missing title or agency" : null;
+  !grant.title?.trim() || !grant.grantingAgency?.trim()
+    ? "Missing title or agency"
+    : null;
 
-const importableIndexes = <T,>(items: T[], problem: (item: T) => string | null) =>
-  new Set(items.map((item, i) => (problem(item) ? -1 : i)).filter((i) => i >= 0));
+const importableIndexes = <T,>(
+  items: T[],
+  problem: (item: T) => string | null,
+) =>
+  new Set(
+    items.map((item, i) => (problem(item) ? -1 : i)).filter((i) => i >= 0),
+  );
 
 //Review cards
 function ProblemLine({ text }: { text: string }) {
@@ -67,10 +82,17 @@ function PublicationReviewCard({
   const problem = publicationProblem(pub);
   const authors = pub.authors ?? [];
   const extraAuthors = authors.length - 3;
-  const meta = [pub.journalOrVenue, pub.publicationDate].filter(Boolean).join(" · ");
+  const meta = [pub.journalOrVenue, pub.publicationDate]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <Card withBorder radius="md" p="0.75rem" bg={checked && !problem ? "gray.0" : undefined}>
+    <Card
+      withBorder
+      radius="md"
+      p="0.75rem"
+      bg={checked && !problem ? "gray.0" : undefined}
+    >
       <Group align="flex-start" wrap="nowrap" gap="0.75rem">
         <Checkbox
           checked={checked && !problem}
@@ -83,7 +105,11 @@ function PublicationReviewCard({
         <Stack gap="0.25rem" miw={0}>
           <Group gap="6">
             <Badge tt="none" bg="indigo.0" c="indigo.9" fw="500" size="sm">
-              {OPENALEX_WORK_TYPE_LABELS[toPublicationType(pub.publicationType)]}
+              {
+                OPENALEX_WORK_TYPE_LABELS[
+                  toPublicationType(pub.publicationType)
+                ]
+              }
             </Badge>
             {!hasValidDoi(pub) && (
               <Badge tt="none" color="gray" variant="light" size="sm">
@@ -97,7 +123,9 @@ function PublicationReviewCard({
           {authors.length > 0 && (
             <Text fz="xs">
               {authors.slice(0, 3).join(" · ")}
-              {extraAuthors > 0 && <Text span c="dimmed">{` +${extraAuthors} more`}</Text>}
+              {extraAuthors > 0 && (
+                <Text span c="dimmed">{` +${extraAuthors} more`}</Text>
+              )}
             </Text>
           )}
           {meta && (
@@ -122,10 +150,17 @@ function GrantReviewCard({
   onChange: (checked: boolean) => void;
 }) {
   const problem = grantProblem(grant);
-  const agencyLine = [grant.grantingAgency, grant.program].filter(Boolean).join(" · ");
+  const agencyLine = [grant.grantingAgency, grant.program]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <Card withBorder radius="md" p="0.75rem" bg={checked && !problem ? "gray.0" : undefined}>
+    <Card
+      withBorder
+      radius="md"
+      p="0.75rem"
+      bg={checked && !problem ? "gray.0" : undefined}
+    >
       <Group align="flex-start" wrap="nowrap" gap="0.75rem">
         <Checkbox
           checked={checked && !problem}
@@ -137,7 +172,14 @@ function GrantReviewCard({
         />
         <Stack gap="0.25rem" miw={0}>
           {grant.role && (
-            <Badge tt="none" bg="indigo.0" c="indigo.9" fw="500" size="sm" w="fit-content">
+            <Badge
+              tt="none"
+              bg="indigo.0"
+              c="indigo.9"
+              fw="500"
+              size="sm"
+              w="fit-content"
+            >
               {grant.role}
             </Badge>
           )}
@@ -211,16 +253,23 @@ export default function LSExtractResumeModal({
   const queryClient = useQueryClient();
 
   const [file, setFile] = useState<File | null>(null);
-  const [extractedData, setExtractedData] = useState<ExtractedData | null>(null);
+  const [extractedData, setExtractedData] = useState<ExtractedData | null>(
+    null,
+  );
   const [editedData, setEditedData] = useState<ExtractedData | null>(null);
   const [selectedPubs, setSelectedPubs] = useState<Set<number>>(new Set());
   const [selectedGrants, setSelectedGrants] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [results, setResults] = useState<Record<string, SectionResult> | null>(null);
+  const [results, setResults] = useState<Record<string, SectionResult> | null>(
+    null,
+  );
 
   const extractMutation = useExtractResume();
   const confirmMutation = useConfirmExtractedData(userId);
-  const bulkInsertPubs = useBulkInsertPublications({ userId, onSuccess: () => {} });
+  const bulkInsertPubs = useBulkInsertPublications({
+    userId,
+    onSuccess: () => {},
+  });
   const saveGrants = useSaveGrants();
 
   const resetToUpload = () => {
@@ -292,12 +341,17 @@ export default function LSExtractResumeModal({
       console.error("Confirm error:", error);
       out.profile = {
         ok: false,
-        text: error instanceof Error ? error.message : "Couldn't save skills and research areas",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Couldn't save skills and research areas",
       };
     }
 
     //Publications
-    const chosenPubs = editedData.publications.filter((_, i) => selectedPubs.has(i));
+    const chosenPubs = editedData.publications.filter((_, i) =>
+      selectedPubs.has(i),
+    );
     if (chosenPubs.length > 0) {
       let added = 0;
       let alreadyThere = 0;
@@ -306,7 +360,9 @@ export default function LSExtractResumeModal({
       const withDoi = toParsedWorks(chosenPubs.filter(hasValidDoi));
       if (withDoi.length > 0) {
         try {
-          const res = await bulkInsertPubs.mutateAsync({ publications: withDoi });
+          const res = await bulkInsertPubs.mutateAsync({
+            publications: withDoi,
+          });
           added += res?.inserted ?? 0;
           alreadyThere += res?.skipped ?? 0;
         } catch {
@@ -333,7 +389,9 @@ export default function LSExtractResumeModal({
     }
 
     //Grants
-    const chosenGrants = editedData.grants.filter((_, i) => selectedGrants.has(i));
+    const chosenGrants = editedData.grants.filter((_, i) =>
+      selectedGrants.has(i),
+    );
     if (chosenGrants.length > 0) {
       try {
         const res = await saveGrants.mutateAsync(chosenGrants);
@@ -344,7 +402,10 @@ export default function LSExtractResumeModal({
             (res.skipped ? `, ${res.skipped} already on your profile` : ""),
         };
       } catch {
-        out.grants = { ok: false, text: "Couldn't save grants. Please try again later." };
+        out.grants = {
+          ok: false,
+          text: "Couldn't save grants. Please try again later.",
+        };
       }
     }
 
@@ -367,7 +428,8 @@ export default function LSExtractResumeModal({
 
           <Stack p="1.25rem" gap="1rem" align="center">
             <Text fz="sm" c="navy.7" ta="center">
-              Extract skills, research areas, publications and grants from the CV to your profile.
+              Extract skills, research areas, publications and grants from the
+              CV to your profile.
             </Text>
 
             <Text fz="sm" fw="600" c="navy.7">
@@ -453,7 +515,12 @@ export default function LSExtractResumeModal({
             {rows
               .filter(([, result]) => result)
               .map(([label, result]) => (
-                <Group key={label} gap="0.75rem" align="flex-start" wrap="nowrap">
+                <Group
+                  key={label}
+                  gap="0.75rem"
+                  align="flex-start"
+                  wrap="nowrap"
+                >
                   {result!.ok ? (
                     <IconCheck size={18} color="var(--mantine-color-green-7)" />
                   ) : (
@@ -501,11 +568,15 @@ export default function LSExtractResumeModal({
         <ScrollArea.Autosize mah="65vh" type="auto" offsetScrollbars>
           <Stack p="1.25rem" gap="1.5rem">
             <Text fz="xs" c="dimmed">
-              Extracted items are added to your profile. Nothing you've already added is removed.
+              Extracted items are added to your profile. Nothing you've already
+              added is removed.
             </Text>
 
             <Stack gap="0.5rem">
-              <SectionHeader title="SKILLS" total={editedData?.skills.length ?? 0} />
+              <SectionHeader
+                title="SKILLS"
+                total={editedData?.skills.length ?? 0}
+              />
               <TagsInput
                 placeholder="Edit skills or add more..."
                 value={editedData?.skills ?? []}
@@ -520,7 +591,10 @@ export default function LSExtractResumeModal({
             </Stack>
 
             <Stack gap="0.5rem">
-              <SectionHeader title="RESEARCH AREAS" total={editedData?.researchAreas.length ?? 0} />
+              <SectionHeader
+                title="RESEARCH AREAS"
+                total={editedData?.researchAreas.length ?? 0}
+              />
               <TagsInput
                 placeholder="Edit research areas or add more..."
                 value={editedData?.researchAreas ?? []}
@@ -539,7 +613,9 @@ export default function LSExtractResumeModal({
                 title={`PUBLICATIONS (${publications.length})`}
                 total={importablePubs.size}
                 selected={selectedPubs.size}
-                onToggleAll={(checked) => setSelectedPubs(checked ? importablePubs : new Set())}
+                onToggleAll={(checked) =>
+                  setSelectedPubs(checked ? importablePubs : new Set())
+                }
               />
               {publications.length === 0 ? (
                 <Text fz="sm" c="dimmed">
@@ -562,7 +638,9 @@ export default function LSExtractResumeModal({
                 title={`GRANTS (${grants.length})`}
                 total={importableGrants.size}
                 selected={selectedGrants.size}
-                onToggleAll={(checked) => setSelectedGrants(checked ? importableGrants : new Set())}
+                onToggleAll={(checked) =>
+                  setSelectedGrants(checked ? importableGrants : new Set())
+                }
               />
               {grants.length === 0 ? (
                 <Text fz="sm" c="dimmed">
@@ -574,7 +652,9 @@ export default function LSExtractResumeModal({
                     key={i}
                     grant={grant}
                     checked={selectedGrants.has(i)}
-                    onChange={(checked) => toggle(setSelectedGrants, i, checked)}
+                    onChange={(checked) =>
+                      toggle(setSelectedGrants, i, checked)
+                    }
                   />
                 ))
               )}
@@ -588,7 +668,12 @@ export default function LSExtractResumeModal({
           p="1rem 1.25rem 1.25rem"
           style={{ borderTop: "1px solid var(--mantine-color-gray-3)" }}
         >
-          <Button variant="outline" radius="md" onClick={resetToUpload} disabled={saving}>
+          <Button
+            variant="outline"
+            radius="md"
+            onClick={resetToUpload}
+            disabled={saving}
+          >
             Back
           </Button>
           <Button

@@ -2,15 +2,10 @@
  * Custom hook that encapsulates all TanStack Query mutations and derived state
  * for the LSProfileView component, keeping the UI layer free of data logic.
  */
-import { useCallback, useState } from "react";
+
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/supabase/client";
-import {
-  useUserFollowers,
-  useUserProfile,
-} from "@/components/profile/use-profile";
-import { profileKeys } from "@/lib/query-keys";
+import { useCallback, useState } from "react";
 import type {
   CreateCommentAction,
   CreateReportAction,
@@ -19,20 +14,26 @@ import type {
   LikePostAction,
   UpdatePostAction,
 } from "@/components/feed/home-feed.types";
+import {
+  useUserFollowers,
+  useUserProfile,
+} from "@/components/profile/use-profile";
+import type {
+  createProfileHeaderUploadUrl,
+  createProfilePictureUploadUrl,
+  toggleFollowAction,
+  updateOwnProfileHeader,
+  updateOwnProfilePicture,
+  updateProfileAction,
+} from "@/lib/actions/profile";
+import { profileKeys } from "@/lib/query-keys";
 import type {
   CreateCommentValues,
   CreateReportValues,
   UpdatePostValues,
 } from "@/lib/validations/post";
 import type { Skill, UpdateProfileValues } from "@/lib/validations/profile";
-import type {
-  updateProfileAction,
-  toggleFollowAction,
-  createProfilePictureUploadUrl,
-  updateOwnProfilePicture,
-  createProfileHeaderUploadUrl,
-  updateOwnProfileHeader,
-} from "@/lib/actions/profile";
+import { createClient } from "@/supabase/client";
 
 type UpdateProfileAction = typeof updateProfileAction;
 type ToggleFollowAction = typeof toggleFollowAction;
@@ -212,14 +213,20 @@ function useProfilePostActions(
   });
 
   const likeCommentMutation = useMutation({
-    mutationFn: async ( {postId, commentId} : { postId: string, commentId: string}) => {
+    mutationFn: async ({
+      postId,
+      commentId,
+    }: {
+      postId: string;
+      commentId: string;
+    }) => {
       const result = await actions.likeCommentAction(commentId);
       if (!result.success) {
         throw new Error(result.error ?? "Failed to update like");
       }
       return result;
     },
-    onMutate: async ( {postId, commentId} ) => {
+    onMutate: async ({ postId, commentId }) => {
       await queryClient.cancelQueries({ queryKey: profileKeys.posts(userId) });
       const snapshot = queryClient.getQueryData(profileKeys.posts(userId));
       queryClient.setQueryData(profileKeys.posts(userId), (old: any) => {
@@ -230,14 +237,15 @@ function useProfilePostActions(
             ...page,
             posts: page.posts.map((p: any) =>
               String(p.post_id) === postId
-                ? { ...p, 
-                  comments: p.comments.map((c: any) => 
-                    String(c.id) === commentId
-                    ? { ...c, isLiked: !c.isLiked }
-                    : c
-                  )
-                }
-                : p
+                ? {
+                    ...p,
+                    comments: p.comments.map((c: any) =>
+                      String(c.id) === commentId
+                        ? { ...c, isLiked: !c.isLiked }
+                        : c,
+                    ),
+                  }
+                : p,
             ),
           })),
         };
@@ -346,8 +354,14 @@ function useProfilePostActions(
     likePostMutation.mutate(postId);
   };
 
-  const handleToggleCommentLike = ({ postId, commentId }: { postId: string; commentId: string }) => {
-    likeCommentMutation.mutate({postId, commentId});
+  const handleToggleCommentLike = ({
+    postId,
+    commentId,
+  }: {
+    postId: string;
+    commentId: string;
+  }) => {
+    likeCommentMutation.mutate({ postId, commentId });
   };
 
   const handleDeletePost = (postId: string) => {

@@ -2,39 +2,54 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { generateProfileEmbeddings } from "@/lib/actions/generate-embeddings";
 import type { User } from "@/lib/types/feed";
+import {
+  type CreateUserReportValues,
+  createUserReportSchema,
+  type ToggleFollowValues,
+  toggleFollowSchema,
+  type UpdateCollaborationIntentValues,
+  type UpdateDeclaredTagsValues,
+  type UpdateProfileValues,
+  type UpdateSkillsValues,
+  updateCollaborationIntentSchema,
+  updateDeclaredTagsSchema,
+  updateProfileSchema,
+  updateSkillsSchema,
+} from "@/lib/validations/profile";
 import { createClient } from "@/supabase/server";
 import type { DataResponse } from "../types/data";
-import {
-  updateProfileSchema,
-  toggleFollowSchema,
-  createUserReportSchema,
-  updateCollaborationIntentSchema,
-  type UpdateCollaborationIntentValues,
-  type UpdateProfileValues,
-  type ToggleFollowValues,
-  type CreateUserReportValues,
-  UpdateSkillsValues,
-  updateSkillsSchema,
-  UpdateDeclaredTagsValues,
-  updateDeclaredTagsSchema,
-} from "@/lib/validations/profile";
-import { generateProfileEmbeddings } from "@/lib/actions/generate-embeddings";
 
 const profilePictureBucket = "profile_pictures";
 const profileHeaderBucket = "profile_header";
 const maxProfilePictureBytes = 1024 * 1024;
 const maxProfileHeaderBytes = 2 * 1024 * 1024;
-const allowedProfilePictureTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+const allowedProfilePictureTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+] as const;
 
 const contentTypeSchema = z
   .string()
-  .refine((value) => allowedProfilePictureTypes.includes(value as (typeof allowedProfilePictureTypes)[number]), {
-    message: "Only JPG, PNG, WEBP, and GIF images are allowed",
-  });
+  .refine(
+    (value) =>
+      allowedProfilePictureTypes.includes(
+        value as (typeof allowedProfilePictureTypes)[number],
+      ),
+    {
+      message: "Only JPG, PNG, WEBP, and GIF images are allowed",
+    },
+  );
 
-const profilePicPathSchema = z.string().min(1, "Profile picture path is required");
-const profileHeaderPathSchema = z.string().min(1, "Profile header path is required");
+const profilePicPathSchema = z
+  .string()
+  .min(1, "Profile picture path is required");
+const profileHeaderPathSchema = z
+  .string()
+  .min(1, "Profile header path is required");
 
 function extensionFromMime(mimeType: string) {
   switch (mimeType) {
@@ -66,13 +81,21 @@ interface UserJoinResult {
  */
 function mapUserWithAvatarUrl(user: User, supabase: SupabaseClient): User {
   const avatarUrl = user.profile_pic_path
-    ? supabase.storage.from(profilePictureBucket).getPublicUrl(user.profile_pic_path).data.publicUrl
+    ? supabase.storage
+        .from(profilePictureBucket)
+        .getPublicUrl(user.profile_pic_path).data.publicUrl
     : null;
   const profileHeaderUrl = user.profile_header_path
-    ? supabase.storage.from(profileHeaderBucket).getPublicUrl(user.profile_header_path).data.publicUrl
+    ? supabase.storage
+        .from(profileHeaderBucket)
+        .getPublicUrl(user.profile_header_path).data.publicUrl
     : null;
 
-  return { ...user, avatar_url: avatarUrl, profile_header_url: profileHeaderUrl };
+  return {
+    ...user,
+    avatar_url: avatarUrl,
+    profile_header_url: profileHeaderUrl,
+  };
 }
 
 /**
@@ -82,7 +105,10 @@ function mapUserWithAvatarUrl(user: User, supabase: SupabaseClient): User {
  * @param supabaseClient - Optional Supabase client (e.g. for tests).
  * @returns On success: { success: true, data: { bucket, path, token, maxBytes } }. On failure: { success: false, error }.
  */
-export async function createProfilePictureUploadUrl(contentType: string, supabaseClient?: SupabaseClient) {
+export async function createProfilePictureUploadUrl(
+  contentType: string,
+  supabaseClient?: SupabaseClient,
+) {
   try {
     const validatedContentType = contentTypeSchema.parse(contentType);
     const supabase = supabaseClient || (await createClient());
@@ -100,7 +126,10 @@ export async function createProfilePictureUploadUrl(contentType: string, supabas
       .createSignedUploadUrl(path);
 
     if (error || !data) {
-      return { success: false, error: error?.message ?? "Failed to prepare profile picture upload" };
+      return {
+        success: false,
+        error: error?.message ?? "Failed to prepare profile picture upload",
+      };
     }
 
     return {
@@ -114,9 +143,15 @@ export async function createProfilePictureUploadUrl(contentType: string, supabas
     };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.issues[0]?.message ?? "Invalid content type" };
+      return {
+        success: false,
+        error: error.issues[0]?.message ?? "Invalid content type",
+      };
     }
-    return { success: false, error: "Failed to prepare profile picture upload" };
+    return {
+      success: false,
+      error: "Failed to prepare profile picture upload",
+    };
   }
 }
 
@@ -128,7 +163,10 @@ export async function createProfilePictureUploadUrl(contentType: string, supabas
  * @param supabaseClient - Optional Supabase client (e.g. for tests).
  * @returns On success: { success: true, data: { profilePicPath, avatarUrl } }. On failure: { success: false, error }.
  */
-export async function updateOwnProfilePicture(profilePicPath: string, supabaseClient?: SupabaseClient) {
+export async function updateOwnProfilePicture(
+  profilePicPath: string,
+  supabaseClient?: SupabaseClient,
+) {
   try {
     const validatedPath = profilePicPathSchema.parse(profilePicPath);
     const supabase = supabaseClient || (await createClient());
@@ -155,7 +193,8 @@ export async function updateOwnProfilePicture(profilePicPath: string, supabaseCl
     if (!currentUser) {
       return {
         success: false,
-        error: "User profile row was not found in public.users for the authenticated user",
+        error:
+          "User profile row was not found in public.users for the authenticated user",
       };
     }
 
@@ -185,11 +224,18 @@ export async function updateOwnProfilePicture(profilePicPath: string, supabaseCl
       };
     }
 
-    if (currentUser?.profile_pic_path && currentUser.profile_pic_path !== validatedPath) {
-      await supabase.storage.from(profilePictureBucket).remove([currentUser.profile_pic_path]);
+    if (
+      currentUser?.profile_pic_path &&
+      currentUser.profile_pic_path !== validatedPath
+    ) {
+      await supabase.storage
+        .from(profilePictureBucket)
+        .remove([currentUser.profile_pic_path]);
     }
 
-    const avatarUrl = supabase.storage.from(profilePictureBucket).getPublicUrl(validatedPath).data.publicUrl;
+    const avatarUrl = supabase.storage
+      .from(profilePictureBucket)
+      .getPublicUrl(validatedPath).data.publicUrl;
 
     return {
       success: true,
@@ -200,7 +246,10 @@ export async function updateOwnProfilePicture(profilePicPath: string, supabaseCl
     };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.issues[0]?.message ?? "Validation failed" };
+      return {
+        success: false,
+        error: error.issues[0]?.message ?? "Validation failed",
+      };
     }
     return { success: false, error: "Failed to update profile picture" };
   }
@@ -214,7 +263,10 @@ export async function updateOwnProfilePicture(profilePicPath: string, supabaseCl
  * @param supabaseClient - Optional Supabase client (e.g. for tests).
  * @returns On success: { success: true, data: { bucket, path, token, maxBytes } }. On failure: { success: false, error }.
  */
-export async function createProfileHeaderUploadUrl(contentType: string, supabaseClient?: SupabaseClient) {
+export async function createProfileHeaderUploadUrl(
+  contentType: string,
+  supabaseClient?: SupabaseClient,
+) {
   try {
     const validatedContentType = contentTypeSchema.parse(contentType);
     const supabase = supabaseClient || (await createClient());
@@ -232,7 +284,10 @@ export async function createProfileHeaderUploadUrl(contentType: string, supabase
       .createSignedUploadUrl(path);
 
     if (error || !data) {
-      return { success: false, error: error?.message ?? "Failed to prepare profile header upload" };
+      return {
+        success: false,
+        error: error?.message ?? "Failed to prepare profile header upload",
+      };
     }
 
     return {
@@ -246,7 +301,10 @@ export async function createProfileHeaderUploadUrl(contentType: string, supabase
     };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.issues[0]?.message ?? "Invalid content type" };
+      return {
+        success: false,
+        error: error.issues[0]?.message ?? "Invalid content type",
+      };
     }
     return { success: false, error: "Failed to prepare profile header upload" };
   }
@@ -260,7 +318,10 @@ export async function createProfileHeaderUploadUrl(contentType: string, supabase
  * @param supabaseClient - Optional Supabase client (e.g. for tests).
  * @returns On success: { success: true, data: { profileHeaderPath, profileHeaderUrl } }. On failure: { success: false, error }.
  */
-export async function updateOwnProfileHeader(profileHeaderPath: string, supabaseClient?: SupabaseClient) {
+export async function updateOwnProfileHeader(
+  profileHeaderPath: string,
+  supabaseClient?: SupabaseClient,
+) {
   try {
     const validatedPath = profileHeaderPathSchema.parse(profileHeaderPath);
     const supabase = supabaseClient || (await createClient());
@@ -287,7 +348,8 @@ export async function updateOwnProfileHeader(profileHeaderPath: string, supabase
     if (!currentUser) {
       return {
         success: false,
-        error: "Profile row was not found in public.profile for the authenticated user",
+        error:
+          "Profile row was not found in public.profile for the authenticated user",
       };
     }
 
@@ -317,8 +379,13 @@ export async function updateOwnProfileHeader(profileHeaderPath: string, supabase
       };
     }
 
-    if (currentUser.header_pic_path && currentUser.header_pic_path !== validatedPath) {
-      await supabase.storage.from(profileHeaderBucket).remove([currentUser.header_pic_path]);
+    if (
+      currentUser.header_pic_path &&
+      currentUser.header_pic_path !== validatedPath
+    ) {
+      await supabase.storage
+        .from(profileHeaderBucket)
+        .remove([currentUser.header_pic_path]);
     }
 
     const profileHeaderUrl = supabase.storage
@@ -334,7 +401,10 @@ export async function updateOwnProfileHeader(profileHeaderPath: string, supabase
     };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.issues[0]?.message ?? "Validation failed" };
+      return {
+        success: false,
+        error: error.issues[0]?.message ?? "Validation failed",
+      };
     }
     return { success: false, error: "Failed to update profile header" };
   }
@@ -408,7 +478,7 @@ export async function updateProfileAction(
     }
 
     generateProfileEmbeddings(userId, supabase).catch((err) =>
-      console.error("Background embedding generation failed:", err)
+      console.error("Background embedding generation failed:", err),
     );
 
     return { success: true };
@@ -435,22 +505,28 @@ export async function updateProfileSkills(
     const parsed = updateSkillsSchema.parse(input);
     const supabase = supabaseClient ?? (await createClient());
     const { data: authData } = await supabase.auth.getUser();
-    if (!authData.user) return { success: false, error: "Authentication required" };
+    if (!authData.user)
+      return { success: false, error: "Authentication required" };
 
     const { error } = await supabase.rpc("update_profile_skills", {
       p_skill_ids: parsed.skills.filter((s) => s.id !== null).map((s) => s.id),
-      p_custom_names: parsed.skills.filter((s) => s.id === null).map((s) => s.name),
+      p_custom_names: parsed.skills
+        .filter((s) => s.id === null)
+        .map((s) => s.name),
     });
     if (error) return { success: false, error: error.message };
 
     generateProfileEmbeddings(authData.user.id, supabase).catch((err) =>
-      console.error("Background embedding generation failed:", err)
+      console.error("Background embedding generation failed:", err),
     );
 
     return { success: true };
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return { success: false, error: err.issues[0]?.message ?? "Validation failed" };
+      return {
+        success: false,
+        error: err.issues[0]?.message ?? "Validation failed",
+      };
     }
     return {
       success: false,
@@ -467,26 +543,33 @@ export async function updateDeclaredTagsAction(
     const validated = updateDeclaredTagsSchema.parse(input);
     const supabase = supabaseClient ?? (await createClient());
     const { data: authData } = await supabase.auth.getUser();
-    if (!authData.user) return { success: false, error: "Authentication required" };
+    if (!authData.user)
+      return { success: false, error: "Authentication required" };
 
     const { error } = await supabase.rpc("update_declared_tags", {
       p_tag_ids: validated.tags.filter((t) => t.id !== null).map((t) => t.id),
-      p_custom_names: validated.tags.filter((t) => t.id === null).map((t) => t.name),
+      p_custom_names: validated.tags
+        .filter((t) => t.id === null)
+        .map((t) => t.name),
     });
     if (error) return { success: false, error: error.message };
 
     generateProfileEmbeddings(authData.user.id, supabase).catch((err) =>
-      console.error("Background embedding generation failed:", err)
+      console.error("Background embedding generation failed:", err),
     );
 
     return { success: true };
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return { success: false, error: err.issues[0]?.message ?? "Validation failed" };
+      return {
+        success: false,
+        error: err.issues[0]?.message ?? "Validation failed",
+      };
     }
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to update research areas",
+      error:
+        err instanceof Error ? err.message : "Failed to update research areas",
     };
   }
 }
@@ -499,7 +582,8 @@ export async function updateCollaborationIntentAction(
     const validated = updateCollaborationIntentSchema.parse(input);
     const supabase = supabaseClient ?? (await createClient());
     const { data: authData } = await supabase.auth.getUser();
-    if (!authData.user) return { success: false, error: "Authentication required" };
+    if (!authData.user)
+      return { success: false, error: "Authentication required" };
 
     const { error } = await supabase
       .from("profile")
@@ -511,17 +595,23 @@ export async function updateCollaborationIntentAction(
     if (error) return { success: false, error: error.message };
 
     generateProfileEmbeddings(authData.user.id, supabase).catch((err) =>
-      console.error("Background embedding generation failed:", err)
+      console.error("Background embedding generation failed:", err),
     );
 
     return { success: true };
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return { success: false, error: err.issues[0]?.message ?? "Validation failed" };
+      return {
+        success: false,
+        error: err.issues[0]?.message ?? "Validation failed",
+      };
     }
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to update collaboration intent",
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to update collaboration intent",
     };
   }
 }
@@ -590,7 +680,8 @@ export async function toggleFollowAction(
       if (!deleted?.length) {
         return {
           success: false,
-          error: "Could not unfollow; the follow relationship may be protected.",
+          error:
+            "Could not unfollow; the follow relationship may be protected.",
         };
       }
       return { success: true, data: { isFollowing: false } };
@@ -615,7 +706,8 @@ export async function toggleFollowAction(
     }
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to update follow state",
+      error:
+        err instanceof Error ? err.message : "Failed to update follow state",
     };
   }
 }
@@ -721,13 +813,13 @@ export async function getUserFriends(
   user_id: string,
   supabaseClient?: SupabaseClient,
 ): Promise<DataResponse<User[]>> {
-  const supabase = supabaseClient || await createClient();
+  const supabase = supabaseClient || (await createClient());
 
   try {
     const { data, error } = await supabase
-      .from('friends')
+      .from("friends")
       .select(` friend_id, users:friend_id (*) `)
-      .eq('user_id', user_id)
+      .eq("user_id", user_id)
       .overrideTypes<UserJoinResult[]>();
 
     if (error) {
@@ -741,14 +833,13 @@ export async function getUserFriends(
         .filter((u): u is User => u !== null)
         .map((user) => mapUserWithAvatarUrl(user, supabase)),
     };
-
   } catch (error) {
-    console.error(`error in getUserFriends ${error}`)
+    console.error(`error in getUserFriends ${error}`);
   }
   return {
     success: false,
-    error: `Failed to get friends list`
-  }
+    error: `Failed to get friends list`,
+  };
 }
 
 /**
@@ -789,14 +880,12 @@ export async function createUserReport(
       return { success: false, error: "You cannot report yourself" };
     }
 
-    const { error } = await supabase
-      .from("user_report")
-      .insert({
-        reporter_id: authData.user.id,
-         reported_id: targetUserId,
-        type: parsed.type,
-        additional_context: parsed.reason,
-      });
+    const { error } = await supabase.from("user_report").insert({
+      reporter_id: authData.user.id,
+      reported_id: targetUserId,
+      type: parsed.type,
+      additional_context: parsed.reason,
+    });
 
     if (error) {
       return { success: false, error: error.message };
@@ -816,28 +905,29 @@ export async function createUserReport(
 
 export async function extractResumeAction(formData: FormData) {
   try {
-    const response = await fetch('/api/profile/extract-resume', {
-      method: 'POST',
+    const response = await fetch("/api/profile/extract-resume", {
+      method: "POST",
       body: formData,
     });
 
     const json = await response.json();
 
     if (!response.ok) {
-      return { 
-        success: false, 
-        error: json.error ?? 'Failed to extract resume' 
+      return {
+        success: false,
+        error: json.error ?? "Failed to extract resume",
       };
     }
 
-    return { 
-      success: true, 
-      data: json 
+    return {
+      success: true,
+      data: json,
     };
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to extract resume'
+      error:
+        error instanceof Error ? error.message : "Failed to extract resume",
     };
   }
 }

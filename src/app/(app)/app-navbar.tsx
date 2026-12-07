@@ -19,7 +19,11 @@ const baseNavigation = [
   { href: "/groups", icon: IconUsers, label: "Groups" },
 ];
 
-const moderatorNavItem = { href: "/moderation", icon: IconGavel, label: "Moderation" };
+const moderatorNavItem = {
+  href: "/moderation",
+  icon: IconGavel,
+  label: "Moderation",
+};
 
 interface LSAppNavbarProps {
   mobileHeight: number;
@@ -36,7 +40,9 @@ export default function LSAppNavbar({
 }: LSAppNavbarProps) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const navigation = isModerator ? [...baseNavigation, moderatorNavItem] : baseNavigation;
+  const navigation = isModerator
+    ? [...baseNavigation, moderatorNavItem]
+    : baseNavigation;
 
   function getHref(item: (typeof navigation)[number]): string {
     if (item.href === "/profile") {

@@ -23,13 +23,15 @@ export const PRODUCT_TYPE_LABELS = {
   supplementary_materials: "Supplementary Materials",
   erratum: "Erratum",
   review_article: "Review Article",
-  data_paper: "Data Paper"
+  data_paper: "Data Paper",
 } as const;
 
 export type ProductType = keyof typeof PRODUCT_TYPE_LABELS;
 export const PRODUCT_TYPES = Object.keys(PRODUCT_TYPE_LABELS) as ProductType[];
 
-export const PRODUCT_TYPE_VALUES = Object.keys(PRODUCT_TYPE_LABELS) as ProductType[] // getting the keys 
+export const PRODUCT_TYPE_VALUES = Object.keys(
+  PRODUCT_TYPE_LABELS,
+) as ProductType[]; // getting the keys
 
 export const MAX_FEATURED_PRODUCTS = 3;
 export const MAX_IMAGE_UPLOADS = 5;

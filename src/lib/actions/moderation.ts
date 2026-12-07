@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createClient } from "@/supabase/server";
 import {
   banUserSchema,
   deleteReportedPostSchema,
   dismissReportSchema,
   reportListLimitSchema,
 } from "@/lib/validations/moderation";
+import { createClient } from "@/supabase/server";
 
 export interface ModerationReportItem {
   reportId: number;
@@ -54,7 +54,10 @@ async function requireModerator() {
   return { success: false as const, error: "Moderator access required" };
 }
 
-export async function canAccessModerationAction(): Promise<{ success: true; data: { isModerator: boolean } } | { success: false; error: string }> {
+export async function canAccessModerationAction(): Promise<
+  | { success: true; data: { isModerator: boolean } }
+  | { success: false; error: string }
+> {
   const gate = await requireModerator();
   if (!gate.success) {
     if (gate.error === "Moderator access required") {
@@ -69,7 +72,10 @@ export async function canAccessModerationAction(): Promise<{ success: true; data
 
 export async function getModerationReportsAction(
   limit = 20,
-): Promise<{ success: true; data: ModerationReportItem[] } | { success: false; error: string }> {
+): Promise<
+  | { success: true; data: ModerationReportItem[] }
+  | { success: false; error: string }
+> {
   try {
     const parsedLimit = reportListLimitSchema.parse(limit);
     const gate = await requireModerator();
@@ -116,14 +122,25 @@ export async function getModerationReportsAction(
     ) as string[];
 
     const postIds = Array.from(
-      new Set(unresolvedRows.map((row: any) => row.post_id).filter((id: number | null) => Boolean(id))),
+      new Set(
+        unresolvedRows
+          .map((row: any) => row.post_id)
+          .filter((id: number | null) => Boolean(id)),
+      ),
     ) as number[];
     const commentIds = Array.from(
-      new Set(unresolvedRows.map((row: any) => row.comment_id).filter((id: number | null) => Boolean(id))),
+      new Set(
+        unresolvedRows
+          .map((row: any) => row.comment_id)
+          .filter((id: number | null) => Boolean(id)),
+      ),
     ) as number[];
 
     const reportedUserMap = new Map<string, string>();
-    const postMap = new Map<number, { text: string | null; media_path: string | null }>();
+    const postMap = new Map<
+      number,
+      { text: string | null; media_path: string | null }
+    >();
     const commentMap = new Map<number, { text: string | null }>();
 
     if (reportedUserIds.length > 0) {
@@ -184,7 +201,7 @@ export async function getModerationReportsAction(
         ? `${row.reporter.first_name ?? ""} ${row.reporter.last_name ?? ""}`.trim()
         : null;
       const reportedUserName = row.reported_id
-        ? reportedUserMap.get(row.reported_id) ?? null
+        ? (reportedUserMap.get(row.reported_id) ?? null)
         : null;
 
       return {
@@ -200,11 +217,14 @@ export async function getModerationReportsAction(
         reporterName: reporterName || null,
         reportedUserName: reportedUserName || null,
         postText: postMap.get(row.post_id)?.text ?? null,
-        commentText: row.comment_id ? (commentMap.get(row.comment_id)?.text ?? null) : null,
+        commentText: row.comment_id
+          ? (commentMap.get(row.comment_id)?.text ?? null)
+          : null,
         postMediaUrl: postMap.get(row.post_id)?.media_path
           ? supabase.storage
-            .from("post_images")
-            .getPublicUrl(postMap.get(row.post_id)?.media_path as string).data.publicUrl
+              .from("post_images")
+              .getPublicUrl(postMap.get(row.post_id)?.media_path as string).data
+              .publicUrl
           : null,
       };
     });
@@ -255,7 +275,9 @@ export async function dismissReportAction(formData: FormData): Promise<void> {
   }
 }
 
-export async function deleteReportedPostAction(formData: FormData): Promise<void> {
+export async function deleteReportedPostAction(
+  formData: FormData,
+): Promise<void> {
   const reportId = formData.get("reportId");
   const postId = formData.get("postId");
   const commentId = formData.get("commentId");
@@ -442,14 +464,20 @@ async function fetchUserNameMap(
     .select("user_id, first_name, last_name")
     .in("user_id", userIds);
   for (const user of data || []) {
-    map.set(user.user_id, `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim());
+    map.set(
+      user.user_id,
+      `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim(),
+    );
   }
   return map;
 }
 
 export async function getUserReportsAction(
   limit = 20,
-): Promise<{ success: true; data: UserModerationReportItem[] } | { success: false; error: string }> {
+): Promise<
+  | { success: true; data: UserModerationReportItem[] }
+  | { success: false; error: string }
+> {
   try {
     const parsedLimit = reportListLimitSchema.parse(limit);
     const gate = await requireModerator();
@@ -458,7 +486,9 @@ export async function getUserReportsAction(
     const { supabase } = gate;
     const { data, error } = await supabase
       .from("user_report")
-      .select("report_id, created_at, status, type, additional_context, reporter_id, reported_id")
+      .select(
+        "report_id, created_at, status, type, additional_context, reporter_id, reported_id",
+      )
       .order("created_at", { ascending: false })
       .limit(parsedLimit);
 
@@ -487,13 +517,20 @@ export async function getUserReportsAction(
         additionalContext: row.additional_context,
         reporterId: row.reporter_id,
         reportedUserId: row.reported_id,
-        reporterName: row.reporter_id ? (userMap.get(row.reporter_id) ?? null) : null,
-        reportedUserName: row.reported_id ? (userMap.get(row.reported_id) ?? null) : null,
+        reporterName: row.reporter_id
+          ? (userMap.get(row.reporter_id) ?? null)
+          : null,
+        reportedUserName: row.reported_id
+          ? (userMap.get(row.reported_id) ?? null)
+          : null,
       })),
     };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.issues[0]?.message ?? "Validation failed" };
+      return {
+        success: false,
+        error: error.issues[0]?.message ?? "Validation failed",
+      };
     }
     return { success: false, error: "Failed to fetch user reports" };
   }
@@ -501,7 +538,10 @@ export async function getUserReportsAction(
 
 export async function getResolvedFeedReportsAction(
   limit = 100,
-): Promise<{ success: true; data: ModerationReportItem[] } | { success: false; error: string }> {
+): Promise<
+  | { success: true; data: ModerationReportItem[] }
+  | { success: false; error: string }
+> {
   try {
     const gate = await requireModerator();
     if (!gate.success) return { success: false, error: gate.error };
@@ -533,7 +573,10 @@ export async function getResolvedFeedReportsAction(
     ) as number[];
 
     const reportedUserMap = await fetchUserNameMap(supabase, reportedUserIds);
-    const postMap = new Map<number, { text: string | null; media_path: string | null }>();
+    const postMap = new Map<
+      number,
+      { text: string | null; media_path: string | null }
+    >();
     const commentMap = new Map<number, { text: string | null }>();
 
     if (postIds.length > 0) {
@@ -542,7 +585,10 @@ export async function getResolvedFeedReportsAction(
         .select("post_id, text, media_path")
         .in("post_id", postIds);
       for (const post of postsData || []) {
-        postMap.set(post.post_id, { text: post.text ?? null, media_path: post.media_path ?? null });
+        postMap.set(post.post_id, {
+          text: post.text ?? null,
+          media_path: post.media_path ?? null,
+        });
       }
     }
 
@@ -573,13 +619,18 @@ export async function getResolvedFeedReportsAction(
           reporterId: row.reporter_id,
           reportedUserId: row.reported_id,
           reporterName: reporterName || null,
-          reportedUserName: row.reported_id ? (reportedUserMap.get(row.reported_id) ?? null) : null,
+          reportedUserName: row.reported_id
+            ? (reportedUserMap.get(row.reported_id) ?? null)
+            : null,
           postText: postMap.get(row.post_id)?.text ?? null,
-          commentText: row.comment_id ? (commentMap.get(row.comment_id)?.text ?? null) : null,
+          commentText: row.comment_id
+            ? (commentMap.get(row.comment_id)?.text ?? null)
+            : null,
           postMediaUrl: postMap.get(row.post_id)?.media_path
             ? supabase.storage
-              .from("post_images")
-              .getPublicUrl(postMap.get(row.post_id)?.media_path as string).data.publicUrl
+                .from("post_images")
+                .getPublicUrl(postMap.get(row.post_id)?.media_path as string)
+                .data.publicUrl
             : null,
         };
       }),
@@ -591,7 +642,10 @@ export async function getResolvedFeedReportsAction(
 
 export async function getResolvedUserReportsAction(
   limit = 100,
-): Promise<{ success: true; data: UserModerationReportItem[] } | { success: false; error: string }> {
+): Promise<
+  | { success: true; data: UserModerationReportItem[] }
+  | { success: false; error: string }
+> {
   try {
     const gate = await requireModerator();
     if (!gate.success) return { success: false, error: gate.error };
@@ -599,7 +653,9 @@ export async function getResolvedUserReportsAction(
     const { supabase } = gate;
     const { data, error } = await supabase
       .from("user_report")
-      .select("report_id, created_at, status, type, additional_context, reporter_id, reported_id")
+      .select(
+        "report_id, created_at, status, type, additional_context, reporter_id, reported_id",
+      )
       .not("status", "is", null)
       .neq("status", "")
       .order("created_at", { ascending: false })
@@ -627,8 +683,12 @@ export async function getResolvedUserReportsAction(
         additionalContext: row.additional_context,
         reporterId: row.reporter_id,
         reportedUserId: row.reported_id,
-        reporterName: row.reporter_id ? (userMap.get(row.reporter_id) ?? null) : null,
-        reportedUserName: row.reported_id ? (userMap.get(row.reported_id) ?? null) : null,
+        reporterName: row.reporter_id
+          ? (userMap.get(row.reporter_id) ?? null)
+          : null,
+        reportedUserName: row.reported_id
+          ? (userMap.get(row.reported_id) ?? null)
+          : null,
       })),
     };
   } catch {
@@ -636,27 +696,40 @@ export async function getResolvedUserReportsAction(
   }
 }
 
-export async function dismissUserReportAction(formData: FormData): Promise<void> {
+export async function dismissUserReportAction(
+  formData: FormData,
+): Promise<void> {
   const reportId = formData.get("reportId");
   try {
     const parsed = dismissReportSchema.parse({ reportId });
     const gate = await requireModerator();
-    if (!gate.success) { console.error(gate.error); return; }
+    if (!gate.success) {
+      console.error(gate.error);
+      return;
+    }
 
     const { supabase } = gate;
     const { error } = await supabase
       .from("user_report")
       .update({ status: "dismissed" })
       .eq("report_id", parsed.reportId);
-    if (error) { console.error(error.message); return; }
+    if (error) {
+      console.error(error.message);
+      return;
+    }
     revalidatePath("/moderation");
   } catch (error) {
-    if (error instanceof z.ZodError) { console.error(error.issues[0]?.message ?? "Validation failed"); return; }
+    if (error instanceof z.ZodError) {
+      console.error(error.issues[0]?.message ?? "Validation failed");
+      return;
+    }
     console.error("Failed to dismiss user report");
   }
 }
 
-export async function banUserFromUserReportAction(formData: FormData): Promise<void> {
+export async function banUserFromUserReportAction(
+  formData: FormData,
+): Promise<void> {
   const reportedUserId = formData.get("reportedUserId");
   const reportId = formData.get("reportId");
   try {
@@ -665,25 +738,41 @@ export async function banUserFromUserReportAction(formData: FormData): Promise<v
       reportId: reportId == null || reportId === "" ? undefined : reportId,
     });
     const gate = await requireModerator();
-    if (!gate.success) { console.error(gate.error); return; }
+    if (!gate.success) {
+      console.error(gate.error);
+      return;
+    }
 
     const { supabase, userId } = gate;
     const { error: banError } = await supabase
       .from("users")
-      .update({ is_banned: true, banned_at: new Date().toISOString(), banned_by: userId })
+      .update({
+        is_banned: true,
+        banned_at: new Date().toISOString(),
+        banned_by: userId,
+      })
       .eq("user_id", parsed.reportedUserId);
-    if (banError) { console.error(banError.message); return; }
+    if (banError) {
+      console.error(banError.message);
+      return;
+    }
 
     if (parsed.reportId) {
       const { error: resolveError } = await supabase
         .from("user_report")
         .update({ status: "banned" })
         .eq("report_id", parsed.reportId);
-      if (resolveError) { console.error(resolveError.message); return; }
+      if (resolveError) {
+        console.error(resolveError.message);
+        return;
+      }
     }
     revalidatePath("/moderation");
   } catch (error) {
-    if (error instanceof z.ZodError) { console.error(error.issues[0]?.message ?? "Validation failed"); return; }
+    if (error instanceof z.ZodError) {
+      console.error(error.issues[0]?.message ?? "Validation failed");
+      return;
+    }
     console.error("Failed to ban user from user report");
   }
 }

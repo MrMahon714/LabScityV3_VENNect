@@ -1,9 +1,12 @@
-'use server';
-import { createClient } from "@/supabase/server";
+"use server";
 import z from "zod";
-import { DataResponse } from "../types/data";
+import { createClient } from "@/supabase/server";
+import type { DataResponse } from "../types/data";
 
-export async function setSavedPost(postId: string, save: boolean): Promise<DataResponse<void>> {
+export async function setSavedPost(
+  postId: string,
+  save: boolean,
+): Promise<DataResponse<void>> {
   try {
     const supabase = await createClient();
     const { data: authData } = await supabase.auth.getUser();
@@ -11,7 +14,7 @@ export async function setSavedPost(postId: string, save: boolean): Promise<DataR
     if (!authData.user) {
       return {
         success: false,
-        error: "Authentication required"
+        error: "Authentication required",
       };
     }
 
@@ -20,16 +23,15 @@ export async function setSavedPost(postId: string, save: boolean): Promise<DataR
         .from("saved_posts")
         .upsert(
           { profile_user_id: authData.user.id, post_id: parseInt(postId) },
-          { onConflict: "profile_user_id,post_id", ignoreDuplicates: true }
+          { onConflict: "profile_user_id,post_id", ignoreDuplicates: true },
         );
       if (error) {
         return {
           success: false,
-          error: error.message
+          error: error.message,
         };
       }
-    }
-    else {
+    } else {
       const { error } = await supabase
         .from("saved_posts")
         .delete()
@@ -38,28 +40,32 @@ export async function setSavedPost(postId: string, save: boolean): Promise<DataR
       if (error) {
         return {
           success: false,
-          error: error.message
+          error: error.message,
         };
       }
     }
 
     return {
-      success: true
+      success: true,
     };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.issues[0]?.message ?? "Invalid post id" };
+      return {
+        success: false,
+        error: error.issues[0]?.message ?? "Invalid post id",
+      };
     }
-    console.error("setSavePost failed:", error)
+    console.error("setSavePost failed:", error);
     return {
       success: false,
-      error: "Failed to set save status of post"
+      error: "Failed to set save status of post",
     };
   }
 }
 
 export async function setSavedPublication(
-  publicationId: number, save: boolean
+  publicationId: number,
+  save: boolean,
 ): Promise<DataResponse<void>> {
   try {
     const supabase = await createClient();
@@ -69,14 +75,14 @@ export async function setSavedPublication(
     if (!authData.user) {
       return {
         success: false,
-        error: "Authenication required"
-      }
+        error: "Authenication required",
+      };
     }
 
     if (!Number.isInteger(publicationId) || publicationId <= 0) {
       return {
         success: false,
-        error: "Invalid publication id"
+        error: "Invalid publication id",
       };
     }
 
@@ -85,17 +91,19 @@ export async function setSavedPublication(
         .from("saved_publications")
         .upsert(
           { profile_user_id: authData.user.id, publication_id: publicationId },
-          { onConflict: "profile_user_id,publication_id", ignoreDuplicates: true }
+          {
+            onConflict: "profile_user_id,publication_id",
+            ignoreDuplicates: true,
+          },
         );
 
       if (error) {
         return {
           success: false,
-          error: error.message
-        }
+          error: error.message,
+        };
       }
-    }
-    else {
+    } else {
       const { error } = await supabase
         .from("saved_publications")
         .delete()
@@ -105,24 +113,25 @@ export async function setSavedPublication(
       if (error) {
         return {
           success: false,
-          error: error.message
+          error: error.message,
         };
       }
     }
 
     return {
-      success: true
-    }
+      success: true,
+    };
   } catch {
     return {
       success: false,
-      error: "Failed to save publication"
+      error: "Failed to save publication",
     };
   }
 }
 
 export async function setSavedProduct(
-  productId: number, save: boolean
+  productId: number,
+  save: boolean,
 ): Promise<DataResponse<void>> {
   try {
     const supabase = await createClient();
@@ -132,14 +141,14 @@ export async function setSavedProduct(
     if (!authData.user) {
       return {
         success: false,
-        error: "Authenication required"
-      }
+        error: "Authenication required",
+      };
     }
 
     if (!Number.isInteger(productId) || productId <= 0) {
       return {
         success: false,
-        error: "Invalid product id"
+        error: "Invalid product id",
       };
     }
 
@@ -148,17 +157,16 @@ export async function setSavedProduct(
         .from("saved_products")
         .upsert(
           { profile_user_id: authData.user.id, product_id: productId },
-          { onConflict: "profile_user_id,product_id", ignoreDuplicates: true }
+          { onConflict: "profile_user_id,product_id", ignoreDuplicates: true },
         );
 
       if (error) {
         return {
           success: false,
-          error: error.message
-        }
+          error: error.message,
+        };
       }
-    }
-    else {
+    } else {
       const { error } = await supabase
         .from("saved_products")
         .delete()
@@ -168,24 +176,25 @@ export async function setSavedProduct(
       if (error) {
         return {
           success: false,
-          error: error.message
+          error: error.message,
         };
       }
     }
 
     return {
-      success: true
-    }
+      success: true,
+    };
   } catch {
     return {
       success: false,
-      error: "Failed to save product"
+      error: "Failed to save product",
     };
   }
 }
 
 export async function setSavedJob(
-  jobId: number, save: boolean
+  jobId: number,
+  save: boolean,
 ): Promise<DataResponse<void>> {
   try {
     const supabase = await createClient();
@@ -195,14 +204,14 @@ export async function setSavedJob(
     if (!authData.user) {
       return {
         success: false,
-        error: "Authenication required"
-      }
+        error: "Authenication required",
+      };
     }
 
     if (!Number.isInteger(jobId) || jobId <= 0) {
       return {
         success: false,
-        error: "Invalid job id"
+        error: "Invalid job id",
       };
     }
 
@@ -211,17 +220,16 @@ export async function setSavedJob(
         .from("saved_jobs")
         .upsert(
           { profile_user_id: authData.user.id, job_id: jobId },
-          { onConflict: "profile_user_id,job_id", ignoreDuplicates: true }
+          { onConflict: "profile_user_id,job_id", ignoreDuplicates: true },
         );
 
       if (error) {
         return {
           success: false,
-          error: error.message
-        }
+          error: error.message,
+        };
       }
-    }
-    else {
+    } else {
       const { error } = await supabase
         .from("saved_jobs")
         .delete()
@@ -231,18 +239,18 @@ export async function setSavedJob(
       if (error) {
         return {
           success: false,
-          error: error.message
+          error: error.message,
         };
       }
     }
 
     return {
-      success: true
-    }
+      success: true,
+    };
   } catch {
     return {
       success: false,
-      error: "Failed to save job"
+      error: "Failed to save job",
     };
   }
 }

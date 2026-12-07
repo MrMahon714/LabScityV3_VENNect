@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  Modal,
-  Button,
-  Select,
-  Textarea,
-  Stack,
-  Group,
-} from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Button, Group, Modal, Select, Stack, Textarea } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
+import { Controller, useForm } from "react-hook-form";
 import { createUserReport } from "@/lib/actions/profile";
 import type { CreateUserReportValues } from "@/lib/validations/profile";
 import { createUserReportSchema } from "@/lib/validations/profile";
@@ -26,7 +19,10 @@ interface LSUserReportOverlayProps {
 const REPORT_TYPES = [
   { value: "Impersonation", label: "Impersonation" },
   { value: "Inappropriate Name", label: "Inappropriate Name" },
-  { value: "Inappropriate Profile Picture", label: "Inappropriate Profile Picture" },
+  {
+    value: "Inappropriate Profile Picture",
+    label: "Inappropriate Profile Picture",
+  },
   { value: "Inappropriate Banner", label: "Inappropriate Banner" },
   { value: "Spam/Scam", label: "Spam/Scam" },
   { value: "Sexual Content", label: "Sexual Content" },
@@ -59,7 +55,8 @@ export function LSUserReportOverlay({
   const reportMutation = useMutation({
     mutationFn: async (values: CreateUserReportValues) => {
       const result = await createUserReport(targetUserId, values);
-      if (!result.success) throw new Error(result.error ?? "Failed to submit report");
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to submit report");
       return result;
     },
     onSuccess: () => {
@@ -74,7 +71,8 @@ export function LSUserReportOverlay({
     onError: (error) => {
       notifications.show({
         title: "Could not submit report",
-        message: error instanceof Error ? error.message : "Something went wrong",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
         color: "red",
       });
     },
@@ -91,7 +89,9 @@ export function LSUserReportOverlay({
       centered
       size="lg"
     >
-      <form onSubmit={handleSubmit((values) => reportMutation.mutateAsync(values))}>
+      <form
+        onSubmit={handleSubmit((values) => reportMutation.mutateAsync(values))}
+      >
         <Stack gap="md">
           <Controller
             name="type"

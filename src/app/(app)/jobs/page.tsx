@@ -8,7 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default async function JobsRoutePage() {
-  return (
-    <JobsPage />
-  );
+  return <JobsPage />;
 }

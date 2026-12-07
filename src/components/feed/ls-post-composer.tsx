@@ -1,19 +1,27 @@
 "use client";
 
-import { Button, Card, FileInput, Group, Select, Stack, Textarea } from "@mantine/core";
-import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Button,
+  Card,
+  FileInput,
+  Group,
+  Select,
+  Stack,
+  Textarea,
+} from "@mantine/core";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { SCIENCE_CATEGORIES } from "@/lib/constants/options";
 import {
-  createPostSchema,
   type CreatePostValues,
+  createPostSchema,
 } from "@/lib/validations/post";
 
 const postComposerSchema = createPostSchema.extend({
   mediaFile: z.any().optional().nullable(),
   imageWidth: z.number().optional().nullable(),
-  imageHeight: z.number().optional().nullable()
+  imageHeight: z.number().optional().nullable(),
 });
 
 /**
@@ -23,7 +31,9 @@ const postComposerSchema = createPostSchema.extend({
  * @param isPending - When true, submit button shows loading and form can be disabled.
  */
 export interface LSPostComposerProps {
-  onSubmit: (values: CreatePostValues & { mediaFile?: File | null }) => void | Promise<void>;
+  onSubmit: (
+    values: CreatePostValues & { mediaFile?: File | null },
+  ) => void | Promise<void>;
   isPending: boolean;
 }
 
@@ -31,7 +41,10 @@ export interface LSPostComposerProps {
  * Post creation form: scientific field, post content textarea, optional image upload.
  * Uses SCIENCE_CATEGORIES for field options. Used on home feed; parent wires onSubmit to createPost mutation.
  */
-export function LSPostComposer({ onSubmit: onSubmitProp, isPending }: LSPostComposerProps) {
+export function LSPostComposer({
+  onSubmit: onSubmitProp,
+  isPending,
+}: LSPostComposerProps) {
   const {
     control,
     setValue,

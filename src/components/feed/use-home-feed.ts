@@ -10,17 +10,22 @@ import {
 import { useState } from "react";
 import { getFeed } from "@/lib/actions/feed";
 import { feedKeys, postKeys } from "@/lib/query-keys";
-import { GetPostDetailResult, type FeedPostItem, type GetFeedPaginatedResult, type GetFeedResult } from "@/lib/types/feed";
+import type {
+  FeedPostItem,
+  GetFeedPaginatedResult,
+  GetFeedResult,
+  GetPostDetailResult,
+} from "@/lib/types/feed";
+import { getImageDims } from "@/lib/utils";
 import {
   type CreateCommentValues,
   type CreatePostValues,
   type CreateReportValues,
-  type UpdatePostValues,
   feedFilterSchema,
+  type UpdatePostValues,
 } from "@/lib/validations/post";
 import { createClient } from "@/supabase/client";
 import type { HomeFeedProps } from "./home-feed.types";
-import { getImageDims } from "@/lib/utils";
 
 const defaultFeedFilter = feedFilterSchema.parse({});
 const maxPostImageBytes = 5 * 1024 * 1024;
@@ -79,11 +84,17 @@ export function useHomeFeed({
   });
 
   const createPostMutation = useMutation({
-    mutationFn: async (values: CreatePostValues & { mediaFile?: File | null }) => {
-      let media: {mediaPath?: string, mediaWidth?: number, mediaHeight?: number} = {
+    mutationFn: async (
+      values: CreatePostValues & { mediaFile?: File | null },
+    ) => {
+      const media: {
+        mediaPath?: string;
+        mediaWidth?: number;
+        mediaHeight?: number;
+      } = {
         mediaPath: undefined,
         mediaWidth: undefined,
-        mediaHeight: undefined
+        mediaHeight: undefined,
       };
 
       if (values.mediaFile) {
@@ -131,7 +142,7 @@ export function useHomeFeed({
       if (!result.success) {
         throw new Error(result.error ?? "Failed to create post");
       }
-      
+
       return result;
     },
     onSuccess: () => {
@@ -176,7 +187,9 @@ export function useHomeFeed({
     },
     onSuccess: (_data, { postId }) => {
       queryClient.invalidateQueries({ queryKey: feedKeys.all });
-      queryClient.invalidateQueries({ queryKey: postKeys.detail(postId.toString()) });
+      queryClient.invalidateQueries({
+        queryKey: postKeys.detail(postId.toString()),
+      });
     },
     onError: (error) => {
       notifications.show({
@@ -231,12 +244,16 @@ export function useHomeFeed({
       return result;
     },
     onMutate: async (postId: string) => {
-      await queryClient.cancelQueries({queryKey: feedKeys.list(defaultFeedFilter),});
-      await queryClient.cancelQueries({queryKey: postKeys.detail(postId),});
+      await queryClient.cancelQueries({
+        queryKey: feedKeys.list(defaultFeedFilter),
+      });
+      await queryClient.cancelQueries({ queryKey: postKeys.detail(postId) });
 
-      const feedSnapshot = queryClient.getQueryData(feedKeys.list(defaultFeedFilter));
+      const feedSnapshot = queryClient.getQueryData(
+        feedKeys.list(defaultFeedFilter),
+      );
       const detailSnapshot = queryClient.getQueryData(postKeys.detail(postId));
-      
+
       queryClient.setQueryData<InfiniteData<GetFeedResult> | undefined>(
         feedKeys.list(defaultFeedFilter),
         (old) => {
@@ -258,25 +275,36 @@ export function useHomeFeed({
           };
         },
       );
-      queryClient.setQueryData<GetPostDetailResult>(postKeys.detail(postId.toString()), (old) => {
-        if(!old) return old;
-        return {
-          ...old,
-          data: {
-            ...old.data,
-            isLiked: !old.data.isLiked,
-            likeCount: (old.data?.likeCount ?? 0) + ((old.data?.isLiked ?? false) ? -1 : 1) 
-          }
-        }
-      })
+      queryClient.setQueryData<GetPostDetailResult>(
+        postKeys.detail(postId.toString()),
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            data: {
+              ...old.data,
+              isLiked: !old.data.isLiked,
+              likeCount:
+                (old.data?.likeCount ?? 0) +
+                ((old.data?.isLiked ?? false) ? -1 : 1),
+            },
+          };
+        },
+      );
       return { feedSnapshot, detailSnapshot };
     },
     onError: (error, postId, onMutateResult, context) => {
-      if(onMutateResult?.feedSnapshot) {
-        context.client.setQueryData(feedKeys.list(defaultFeedFilter), onMutateResult.feedSnapshot)
+      if (onMutateResult?.feedSnapshot) {
+        context.client.setQueryData(
+          feedKeys.list(defaultFeedFilter),
+          onMutateResult.feedSnapshot,
+        );
       }
-      if(onMutateResult?.detailSnapshot) {
-        context.client.setQueryData(postKeys.detail(postId.toString()), onMutateResult.detailSnapshot);
+      if (onMutateResult?.detailSnapshot) {
+        context.client.setQueryData(
+          postKeys.detail(postId.toString()),
+          onMutateResult.detailSnapshot,
+        );
       }
       notifications.show({
         title: "Could not update like",
@@ -287,7 +315,9 @@ export function useHomeFeed({
     },
     onSettled: (_data, _error, postId) => {
       queryClient.invalidateQueries({ queryKey: feedKeys.all });
-      queryClient.invalidateQueries({ queryKey: postKeys.detail(postId.toString()) });
+      queryClient.invalidateQueries({
+        queryKey: postKeys.detail(postId.toString()),
+      });
     },
   });
 
@@ -341,50 +371,65 @@ export function useHomeFeed({
       return result;
     },
     onMutate: async ({ postId, values }) => {
-      await queryClient.cancelQueries({ queryKey: feedKeys.list(defaultFeedFilter) });
-      await queryClient.cancelQueries({queryKey: postKeys.detail(postId),});
-      
-      const feedSnapshot = queryClient.getQueryData(feedKeys.list(defaultFeedFilter));
+      await queryClient.cancelQueries({
+        queryKey: feedKeys.list(defaultFeedFilter),
+      });
+      await queryClient.cancelQueries({ queryKey: postKeys.detail(postId) });
+
+      const feedSnapshot = queryClient.getQueryData(
+        feedKeys.list(defaultFeedFilter),
+      );
       const detailSnapshot = queryClient.getQueryData(postKeys.detail(postId));
-    
-      queryClient.setQueryData<GetFeedPaginatedResult>(feedKeys.list(defaultFeedFilter), (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          pages: old.pages.map((page) => ({ 
-            ...page,
-            posts: page.posts.map((p) =>
-              p.id === postId
-                ? 
-                {
-                  ...p,
-                  content: values.content
-                }
-                : p
+
+      queryClient.setQueryData<GetFeedPaginatedResult>(
+        feedKeys.list(defaultFeedFilter),
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              posts: page.posts.map((p) =>
+                p.id === postId
+                  ? {
+                      ...p,
+                      content: values.content,
+                    }
+                  : p,
               ),
-          }))
-        };
-      });
+            })),
+          };
+        },
+      );
 
-      queryClient.setQueryData<GetPostDetailResult>(postKeys.detail(postId), (old) => {
-        if(!old) return old;
-        return {
-          ...old,
-          data: {
-            ...old.data,
-            content: values.content
-          }
-        }
-      });
+      queryClient.setQueryData<GetPostDetailResult>(
+        postKeys.detail(postId),
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            data: {
+              ...old.data,
+              content: values.content,
+            },
+          };
+        },
+      );
 
-      return { feedSnapshot, detailSnapshot}
+      return { feedSnapshot, detailSnapshot };
     },
-  onError: (error, { postId }, onMutateResult, context) => {
-      if(onMutateResult?.feedSnapshot) {
-        context.client.setQueryData(feedKeys.list(defaultFeedFilter), onMutateResult.feedSnapshot)
+    onError: (error, { postId }, onMutateResult, context) => {
+      if (onMutateResult?.feedSnapshot) {
+        context.client.setQueryData(
+          feedKeys.list(defaultFeedFilter),
+          onMutateResult.feedSnapshot,
+        );
       }
-      if(onMutateResult?.detailSnapshot) {
-        context.client.setQueryData(postKeys.detail(postId.toString()), onMutateResult.detailSnapshot);
+      if (onMutateResult?.detailSnapshot) {
+        context.client.setQueryData(
+          postKeys.detail(postId.toString()),
+          onMutateResult.detailSnapshot,
+        );
       }
       console.error(error);
       notifications.show({
@@ -403,12 +448,20 @@ export function useHomeFeed({
     },
     onSettled: (_data, _error, { postId }) => {
       queryClient.invalidateQueries({ queryKey: feedKeys.all });
-      queryClient.invalidateQueries({ queryKey: postKeys.detail(postId.toString()) });
-    }
+      queryClient.invalidateQueries({
+        queryKey: postKeys.detail(postId.toString()),
+      });
+    },
   });
 
   const likeCommentMutation = useMutation({
-    mutationFn: async ({ postId, commentId }: { postId: string, commentId: string }) => {
+    mutationFn: async ({
+      postId,
+      commentId,
+    }: {
+      postId: string;
+      commentId: string;
+    }) => {
       const result = await likeCommentAction(commentId);
       if (!result.success) {
         throw new Error(result.error ?? "Failed to update like");
@@ -416,57 +469,70 @@ export function useHomeFeed({
       return result;
     },
     onMutate: async ({ postId, commentId }, context) => {
-      await context.client.cancelQueries({ queryKey: feedKeys.list(defaultFeedFilter) });
+      await context.client.cancelQueries({
+        queryKey: feedKeys.list(defaultFeedFilter),
+      });
       await context.client.cancelQueries({ queryKey: postKeys.detail(postId) });
 
-      const feedSnapshot = context.client.getQueryData<GetFeedResult>(feedKeys.list(defaultFeedFilter));
-      const detailSnapshot = context.client.getQueryData<GetFeedResult>(postKeys.detail(postId));
+      const feedSnapshot = context.client.getQueryData<GetFeedResult>(
+        feedKeys.list(defaultFeedFilter),
+      );
+      const detailSnapshot = context.client.getQueryData<GetFeedResult>(
+        postKeys.detail(postId),
+      );
 
-      context.client.setQueryData<GetFeedPaginatedResult>(feedKeys.list(defaultFeedFilter), (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          pages: old.pages.map((page) => ({ 
-            ...page,
-            posts: page.posts.map((p) =>
-              p.id === postId
-                ? 
-                {
-                  ...p,
-                  comments: p.comments.map((c) => 
-                    c.id === commentId
-                      ? {...c, isLiked: !c.isLiked}
-                      : c
-                  ) 
-                }
-                : p
+      context.client.setQueryData<GetFeedPaginatedResult>(
+        feedKeys.list(defaultFeedFilter),
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              posts: page.posts.map((p) =>
+                p.id === postId
+                  ? {
+                      ...p,
+                      comments: p.comments.map((c) =>
+                        c.id === commentId ? { ...c, isLiked: !c.isLiked } : c,
+                      ),
+                    }
+                  : p,
               ),
-          }))
-        };
-      });
+            })),
+          };
+        },
+      );
 
-      context.client.setQueryData<GetPostDetailResult>(postKeys.detail(postId.toString()), (old) => {
-        if(!old) return old;
-        return {
-          ...old,
-          data: {
-            ...old.data,
-            comments: old.data.comments.map((c) => 
-              c.id === commentId
-                ? {...c, isLiked: !c.isLiked}
-                : c
-            )
-          }
-        }
-      });
+      context.client.setQueryData<GetPostDetailResult>(
+        postKeys.detail(postId.toString()),
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            data: {
+              ...old.data,
+              comments: old.data.comments.map((c) =>
+                c.id === commentId ? { ...c, isLiked: !c.isLiked } : c,
+              ),
+            },
+          };
+        },
+      );
       return { feedSnapshot, detailSnapshot };
     },
     onError: (error, postId, onMutateResult, context) => {
-      if(onMutateResult?.feedSnapshot) {
-        context.client.setQueryData(feedKeys.list(defaultFeedFilter), onMutateResult.feedSnapshot)
+      if (onMutateResult?.feedSnapshot) {
+        context.client.setQueryData(
+          feedKeys.list(defaultFeedFilter),
+          onMutateResult.feedSnapshot,
+        );
       }
-      if(onMutateResult?.detailSnapshot) {
-        context.client.setQueryData(postKeys.detail(postId.toString()), onMutateResult.detailSnapshot);
+      if (onMutateResult?.detailSnapshot) {
+        context.client.setQueryData(
+          postKeys.detail(postId.toString()),
+          onMutateResult.detailSnapshot,
+        );
       }
       console.error(error);
       notifications.show({
@@ -478,7 +544,9 @@ export function useHomeFeed({
     },
     onSettled: (_data, _error, { postId }) => {
       queryClient.invalidateQueries({ queryKey: feedKeys.all });
-      queryClient.invalidateQueries({ queryKey: postKeys.detail(postId.toString()) });
+      queryClient.invalidateQueries({
+        queryKey: postKeys.detail(postId.toString()),
+      });
     },
   });
 
@@ -554,4 +622,3 @@ export function useHomeFeed({
     currentUserId,
   };
 }
-

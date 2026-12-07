@@ -1,17 +1,9 @@
 "use client";
 
-import { 
-  Box, 
-  Button, 
-  Divider, 
-  Flex, 
-  Stack, 
-  Tabs,
-  Text 
-} from "@mantine/core";
+import { Box, Button, Divider, Flex, Stack, Tabs, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { notifications } from "@mantine/notifications";
 import { useIsMobile } from "@/app/use-is-mobile";
 import { useCreateChat } from "@/components/chat/use-chat";
 import { LSCommentComposer } from "@/components/feed/ls-comment-composer";
@@ -19,12 +11,12 @@ import { LSPostCard } from "@/components/feed/ls-post-card";
 import { LSPostCommentCard } from "@/components/feed/ls-post-comment-card";
 import LSMiniProfileList from "@/components/profile/ls-mini-profile-list";
 import { LSProfileGroupsWidget } from "@/components/profile/ls-profile-groups-widget";
-import { LSUserReportOverlay } from "@/components/profile/ls-user-report-overlay";
-import { LSScrollToTopButton } from "@/components/profile/ls-scroll-to-top-button";
 import LSProfileHero from "@/components/profile/ls-profile-hero";
+import { LSScrollToTopButton } from "@/components/profile/ls-scroll-to-top-button";
+import { LSUserReportOverlay } from "@/components/profile/ls-user-report-overlay";
 import { LSSpinner } from "@/components/ui/ls-spinner";
 import type { createUserReport } from "@/lib/actions/profile";
-import classes from "./ls-profile-view.module.css"
+import classes from "./ls-profile-view.module.css";
 
 /**
  * Formats a date string as a relative time for post/comment display.
@@ -44,6 +36,8 @@ export function getTimeAgo(date: string): string {
   return postDate.toLocaleDateString();
 }
 
+import { IconBoxOff, IconMessageCircleOff } from "@tabler/icons-react";
+import StickyBox from "react-sticky-box";
 import type {
   CreateCommentAction,
   CreatePostAction,
@@ -73,15 +67,13 @@ import type {
   updateOwnProfilePicture,
   updateProfileAction,
 } from "@/lib/actions/profile";
-import LSPublicationsList from "./publications/ls-publications-list";
-import LSProductsList from "./products/ls-products-list";
-import LSGrantsList from "./grants/ls-grants-list";
 import { getLegacyPostText } from "@/lib/utils/post-content";
 import { FeedPostCard, RecommendedCollabsCard } from "../feed/home-feed";
-import StickyBox from "react-sticky-box";
-import { LSBookmarksTab } from "./bookmarks/ls-bookmarks-tab";
 import { useSetSavedPost } from "../feed/use-feed";
-import { IconBoxOff, IconMessageCircleOff } from "@tabler/icons-react";
+import { LSBookmarksTab } from "./bookmarks/ls-bookmarks-tab";
+import LSGrantsList from "./grants/ls-grants-list";
+import LSProductsList from "./products/ls-products-list";
+import LSPublicationsList from "./publications/ls-publications-list";
 
 type UpdateProfileAction = typeof updateProfileAction;
 type ToggleFollowAction = typeof toggleFollowAction;
@@ -89,7 +81,12 @@ type CreateProfilePictureUploadUrlAction = typeof createProfilePictureUploadUrl;
 type UpdateOwnProfilePictureAction = typeof updateOwnProfilePicture;
 type CreateProfileHeaderUploadUrlAction = typeof createProfileHeaderUploadUrl;
 type UpdateOwnProfileHeaderAction = typeof updateOwnProfileHeader;
-type ProfileTab = "posts" | "publications" | "grants" | "products" | "bookmarks";
+type ProfileTab =
+  | "posts"
+  | "publications"
+  | "grants"
+  | "products"
+  | "bookmarks";
 type ProfileAction = "add-publication" | "add-product";
 
 /**
@@ -392,7 +389,7 @@ const LSProfileDesktopLayout = ({
     })),
     isLiked: post.isLiked ?? false,
     likeCount: post.like_amount ?? 0,
-    isSaved: post.isSaved ?? false
+    isSaved: post.isSaved ?? false,
   }));
   const setSaved = useSetSavedPost(userId);
 
@@ -408,19 +405,24 @@ const LSProfileDesktopLayout = ({
   }
 
   return (
-    <Stack 
-      gap='lg' 
-      maw={MAX_PROFILE_PAGE_WIDTH} 
-      mx="auto" 
+    <Stack
+      gap="lg"
+      maw={MAX_PROFILE_PAGE_WIDTH}
+      mx="auto"
       // On screen shrink, use the x padding first, then clamp at 16px
-      px={`clamp(16px, calc((100vw - ${MAX_PROFILE_PAGE_WIDTH - 2 * PROFILE_PAGE_PADDING_X}px) / 2), ${PROFILE_PAGE_PADDING_X}px)`} 
-      pt='3vh' 
-      pb='200'
+      px={`clamp(16px, calc((100vw - ${MAX_PROFILE_PAGE_WIDTH - 2 * PROFILE_PAGE_PADDING_X}px) / 2), ${PROFILE_PAGE_PADDING_X}px)`}
+      pt="3vh"
+      pb="200"
     >
-      <Flex p={0} direction="row" w="100%" gap={{ base: 24, sm: 0, md: 24 }} align="flex-start">
+      <Flex
+        p={0}
+        direction="row"
+        w="100%"
+        gap={{ base: 24, sm: 0, md: 24 }}
+        align="flex-start"
+      >
         <Stack flex={6}>
-          {
-            profile ?
+          {profile ? (
             <LSProfileHero
               profile={profile}
               isOwnProfile={isOwnProfile}
@@ -434,10 +436,10 @@ const LSProfileDesktopLayout = ({
               onMessageClick={onMessageClick}
               isMessagePending={isMessagePending}
               onReportClick={onReportClick}
-            /> 
-            : 
+            />
+          ) : (
             <>No profile found for this user...</>
-          }
+          )}
           <Tabs
             value={activeTab}
             onChange={(value) => {
@@ -460,31 +462,28 @@ const LSProfileDesktopLayout = ({
               list: {
                 border: "1px solid var(--mantine-color-gray-3)",
                 borderRadius: "var(--mantine-radius-md)",
-                outline: 'none',
-                paddingLeft: '16px',
-                paddingRight: '16px',
-                boxShadow: "var(--mantine-shadow-xs)"
+                outline: "none",
+                paddingLeft: "16px",
+                paddingRight: "16px",
+                boxShadow: "var(--mantine-shadow-xs)",
               },
               tab: {
                 padding: "0px 10px 0px 10px",
               },
               tabLabel: {
                 padding: "10px 0px 10px 0px",
-                fontWeight: '600'
-              }
+                fontWeight: "600",
+              },
             }}
             classNames={classes}
-            w='100%'
+            w="100%"
           >
-            <Tabs.List mb={20} justify="start" bg='gray.0'>
+            <Tabs.List mb={20} justify="start" bg="gray.0">
               <Tabs.Tab value="posts">Posts</Tabs.Tab>
               <Tabs.Tab value="publications">Publications</Tabs.Tab>
               <Tabs.Tab value="grants">Grants</Tabs.Tab>
               <Tabs.Tab value="products">Research Products</Tabs.Tab>
-              {
-                isOwnProfile &&
-                <Tabs.Tab value="bookmarks">Saved</Tabs.Tab>
-              }
+              {isOwnProfile && <Tabs.Tab value="bookmarks">Saved</Tabs.Tab>}
             </Tabs.List>
 
             <Tabs.Panel value="posts">
@@ -502,12 +501,18 @@ const LSProfileDesktopLayout = ({
                       currentUserId={currentUserId}
                       commentOpen={activeCommentPostId === post.id}
                       onToggleComments={() =>
-                        setActiveCommentPostId((c) => (c === post.id ? null : post.id))
+                        setActiveCommentPostId((c) =>
+                          c === post.id ? null : post.id,
+                        )
                       }
-                      onAddComment={async (postId, values) => await actions.handleAddComment(postId, values)}
+                      onAddComment={async (postId, values) =>
+                        await actions.handleAddComment(postId, values)
+                      }
                       onLike={() => actions.handleTogglePostLike(post.id)}
                       onDelete={() => actions.handleDeletePost(post.id)}
-                      onSetSaved={(postId, save) => setSaved.mutate({ postId, save })}
+                      onSetSaved={(postId, save) =>
+                        setSaved.mutate({ postId, save })
+                      }
                       hideYourPostBadge
                     />
                   ))}
@@ -523,40 +528,48 @@ const LSProfileDesktopLayout = ({
                   >
                     Load more posts
                   </Button>
-                ) : 
-                feedPosts.length === 0 && 
-                <Stack justify='center' align='center'>
-                  <IconMessageCircleOff color='var(--mantine-color-dimmed)' size={64} stroke={1}/>
-                  <Text ta='center' c='dimmed'>
-                    No Posts Found...
-                  </Text>
-                </Stack>
-              }
+                ) : (
+                  feedPosts.length === 0 && (
+                    <Stack justify="center" align="center">
+                      <IconMessageCircleOff
+                        color="var(--mantine-color-dimmed)"
+                        size={64}
+                        stroke={1}
+                      />
+                      <Text ta="center" c="dimmed">
+                        No Posts Found...
+                      </Text>
+                    </Stack>
+                  )
+                )}
               </Stack>
             </Tabs.Panel>
 
-            <Tabs.Panel value='publications'>
+            <Tabs.Panel value="publications">
               <LSPublicationsList
                 userId={userId}
-                autoOpenOrcid={isOwnProfile && profileAction === "add-publication"}
+                autoOpenOrcid={
+                  isOwnProfile && profileAction === "add-publication"
+                }
               />
             </Tabs.Panel>
 
-            <Tabs.Panel value='grants'>
+            <Tabs.Panel value="grants">
               <LSGrantsList userId={userId} />
             </Tabs.Panel>
 
-            <Tabs.Panel value='products'>
+            <Tabs.Panel value="products">
               <LSProductsList
                 userId={userId}
-                autoOpenAddProduct={isOwnProfile && profileAction === "add-product"}
+                autoOpenAddProduct={
+                  isOwnProfile && profileAction === "add-product"
+                }
               />
             </Tabs.Panel>
 
-            <Tabs.Panel value='bookmarks'>
-              <LSBookmarksTab userId={userId}/>
+            <Tabs.Panel value="bookmarks">
+              <LSBookmarksTab userId={userId} />
             </Tabs.Panel>
-
           </Tabs>
         </Stack>
 
@@ -566,10 +579,7 @@ const LSProfileDesktopLayout = ({
               userId={userId}
               isOwnProfile={isOwnProfile}
             />
-            {
-              isOwnProfile &&
-              <RecommendedCollabsCard currentUserId={userId}/>
-            }
+            {isOwnProfile && <RecommendedCollabsCard currentUserId={userId} />}
           </Stack>
         </StickyBox>
       </Flex>
@@ -586,8 +596,7 @@ export function LSProfileView(props: LSProfileViewProps) {
   const isMobile = useIsMobile();
   const router = useRouter();
   const createChatMutation = useCreateChat();
-  const { actions, followProfile, mediaUpload } =
-    useLSProfileView(props);
+  const { actions, followProfile, mediaUpload } = useLSProfileView(props);
 
   const [reportOverlayOpen, setReportOverlayOpen] = useState(false);
 
@@ -633,7 +642,7 @@ export function LSProfileView(props: LSProfileViewProps) {
         });
       };
 
-    return (
+  return (
     <Box mih="calc(100vh - 56px)">
       {!props.isOwnProfile && (
         <LSUserReportOverlay

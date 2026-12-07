@@ -21,8 +21,8 @@ import {
 import Link from "next/link";
 import { LSSpinner } from "@/components/ui/ls-spinner";
 import type { GroupListItem } from "@/lib/types/groups";
-import type { GroupActivity } from "./use-group-activity";
 import { groupsPath } from "@/lib/utils/groups-url";
+import type { GroupActivity } from "./use-group-activity";
 
 function initials(name: string) {
   return (name || "?")
@@ -204,7 +204,12 @@ export function LSGroupsOverview({
                       {summary}
                     </Text>
                     {activity.latestPost ? (
-                      <Text size="sm" c="var(--ls-text-muted)" lineClamp={2} mt={4}>
+                      <Text
+                        size="sm"
+                        c="var(--ls-text-muted)"
+                        lineClamp={2}
+                        mt={4}
+                      >
                         {activity.latestPost.author_name}:{" "}
                         {activity.latestPost.text} ·{" "}
                         {timeAgo(activity.latestPost.created_at)}
@@ -214,7 +219,10 @@ export function LSGroupsOverview({
                   <Stack gap={6}>
                     <Button
                       component={Link}
-                      href={groupsPath({ tab: "mine", groupId: group.group_id })}
+                      href={groupsPath({
+                        tab: "mine",
+                        groupId: group.group_id,
+                      })}
                       size="compact-md"
                     >
                       View group
@@ -224,7 +232,9 @@ export function LSGroupsOverview({
                         size="compact-md"
                         variant="default"
                         leftSection={<IconMessageCircle size={14} />}
-                        onClick={() => onOpenChat(group.conversation_id as number)}
+                        onClick={() =>
+                          onOpenChat(group.conversation_id as number)
+                        }
                       >
                         Open chat
                       </Button>

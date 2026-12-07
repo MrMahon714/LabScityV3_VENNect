@@ -1,16 +1,16 @@
 .list::before {
-    border: none; 
+  border: none;
 }
 .list {
-    background: var(--ls-surface);
-    border: 1px solid var(--ls-border);
+  background: var(--ls-surface);
+  border: 1px solid var(--ls-border);
 }
 .tab:hover {
-    background: var(--mantine-color-gray-2);
+  background: var(--mantine-color-gray-2);
 }
 .tab:not([data-active]):hover {
-    border-bottom: 2px solid var(--mantine-color-gray-2);
+  border-bottom: 2px solid var(--mantine-color-gray-2);
 }
 .tab {
-    border-radius: 0px;
+  border-radius: 0px;
 }

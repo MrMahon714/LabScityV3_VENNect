@@ -1,6 +1,7 @@
 // Fills in missing publication abstracts from OpenAlex, using each publication's DOI.
-import { createScriptClient } from "./script-supabase-client";
+
 import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
+import { createScriptClient } from "./script-supabase-client";
 
 const BATCH_SIZE = 50;
 const DELAY_MS = 200;
@@ -35,12 +36,12 @@ function reconstructAbstract(
 
 async function fetchAbstracts(dois: string[]): Promise<Map<string, string>> {
   const res = await fetch(
-  buildOpenAlexUrl("/works", {
-    filter: `doi:${dois.join("|")}`,
-    select: "doi,abstract_inverted_index",
-    "per-page": BATCH_SIZE,
-  })
-);
+    buildOpenAlexUrl("/works", {
+      filter: `doi:${dois.join("|")}`,
+      select: "doi,abstract_inverted_index",
+      "per-page": BATCH_SIZE,
+    }),
+  );
 
   const json = (await res.json()) as { results?: OpenAlexWork[] };
   const abstracts = new Map<string, string>();

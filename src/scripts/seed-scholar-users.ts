@@ -45,7 +45,11 @@ import { createScriptClient } from "./script-supabase-client";
 
 const SEED_EMAIL_DOMAIN = "labscity-test.edu";
 const SEED_MARKER = "google_scholar";
-const MANIFEST_PATH = path.join(process.cwd(), "seed-data", "seed-manifest.json");
+const MANIFEST_PATH = path.join(
+  process.cwd(),
+  "seed-data",
+  "seed-manifest.json",
+);
 const SCRAPINGDOG_BASE = "https://api.scrapingdog.com/google_scholar";
 
 //Spread across disciplines so the matching test isn't all one field
@@ -166,7 +170,9 @@ async function scrapingdog(
   params: Record<string, string>,
 ) {
   const url = new URL(
-    endpoint === "search" ? SCRAPINGDOG_BASE : `${SCRAPINGDOG_BASE}/${endpoint}`,
+    endpoint === "search"
+      ? SCRAPINGDOG_BASE
+      : `${SCRAPINGDOG_BASE}/${endpoint}`,
   );
   url.searchParams.set("api_key", requireEnv("SCRAPINGDOG_API_KEY"));
   for (const [key, value] of Object.entries(params)) {
@@ -188,7 +194,9 @@ const AUTHOR_ID_PATTERN = /(?:user=|"author_id"\s*:\s*")([A-Za-z0-9_-]{12})/g;
 async function searchAuthorIds(query: string): Promise<string[]> {
   const data = await scrapingdog("search", { query });
   const text = JSON.stringify(data);
-  const ids = [...new Set([...text.matchAll(AUTHOR_ID_PATTERN)].map((m) => m[1]))];
+  const ids = [
+    ...new Set([...text.matchAll(AUTHOR_ID_PATTERN)].map((m) => m[1])),
+  ];
 
   if (ids.length === 0) {
     console.warn(
@@ -215,7 +223,11 @@ async function fetchScholarProfile(scholarId: string): Promise<ScholarProfile> {
 
 const DUPLICATE = "23505";
 
-async function getOrCreateAuthorId(supabase: Supabase, userId: string, scholarId: string) {
+async function getOrCreateAuthorId(
+  supabase: Supabase,
+  userId: string,
+  scholarId: string,
+) {
   const { data: existing, error: findError } = await supabase
     .from("authors")
     .select("id")
@@ -234,7 +246,11 @@ async function getOrCreateAuthorId(supabase: Supabase, userId: string, scholarId
 }
 
 //inserts link rows; if the batch hits a duplicate, retries one by one and skips the duplicates
-async function insertLinks(supabase: Supabase, table: string, rows: Record<string, unknown>[]) {
+async function insertLinks(
+  supabase: Supabase,
+  table: string,
+  rows: Record<string, unknown>[],
+) {
   if (rows.length === 0) return;
   const { error } = await supabase.from(table).insert(rows);
   if (!error) return;
@@ -255,7 +271,7 @@ async function importPublications(
   scholarId: string,
   articles: ScholarArticle[],
 ): Promise<number> {
-    const byDoi = new Map<string, Record<string, unknown>>();
+  const byDoi = new Map<string, Record<string, unknown>>();
   for (const a of articles) {
     const title = a.title?.trim();
     if (!title || !a.citation_id) continue;
@@ -265,7 +281,10 @@ async function importPublications(
       title,
       journal: a.publication?.trim() || null,
       authors: a.authors
-        ? a.authors.split(",").map((s) => s.trim()).filter(Boolean)
+        ? a.authors
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
         : [],
       pdf_url: a.link || null,
       date_published: /^\d{4}$/.test(a.year ?? "") ? `${a.year}-01-01` : null,
@@ -287,12 +306,19 @@ async function importPublications(
   await insertLinks(
     supabase,
     "user_publications",
-    pubs.map((p) => ({ user_id: userId, publication_id: p.publication_id, is_featured: false })),
+    pubs.map((p) => ({
+      user_id: userId,
+      publication_id: p.publication_id,
+      is_featured: false,
+    })),
   );
   await insertLinks(
     supabase,
     "authors_publications",
-    pubs.map((p) => ({ author_id: authorId, publication_id: p.publication_id })),
+    pubs.map((p) => ({
+      author_id: authorId,
+      publication_id: p.publication_id,
+    })),
   );
 
   return pubs.length;
@@ -307,9 +333,17 @@ async function countUserPublications(supabase: Supabase, userId: string) {
   return count ?? 0;
 }
 
-async function saveInterests(supabase: Supabase, userId: string, interests: string[]) {
+async function saveInterests(
+  supabase: Supabase,
+  userId: string,
+  interests: string[],
+) {
   const result = { expertise: 0, skills: 0, errors: [] as string[] };
-  const declaredRows: { user_id: string; tag_id: number | null; name: string | null }[] = [];
+  const declaredRows: {
+    user_id: string;
+    tag_id: number | null;
+    name: string | null;
+  }[] = [];
   const skillRows: { profile_user_id: string; skill_id: number }[] = [];
 
   for (const interest of interests) {
@@ -340,7 +374,9 @@ async function saveInterests(supabase: Supabase, userId: string, interests: stri
   }
 
   if (declaredRows.length > 0) {
-    const { error } = await supabase.from("declared_profile_tags").insert(declaredRows);
+    const { error } = await supabase
+      .from("declared_profile_tags")
+      .insert(declaredRows);
     if (error) result.errors.push(`declared_profile_tags: ${error.message}`);
     else result.expertise = declaredRows.length;
   }
@@ -360,7 +396,8 @@ async function seedOne(
   manifest: ManifestEntry[],
   options: { dryRun: boolean; skipPublications: boolean },
 ): Promise<string[]> {
-  const { author, articles, coAuthorIds } = await fetchScholarProfile(scholarId);
+  const { author, articles, coAuthorIds } =
+    await fetchScholarProfile(scholarId);
   const { first_name, last_name } = splitName(author.name ?? "");
   const { occupation, workplace } = splitAffiliation(author.affiliations);
   const interests = (author.interests ?? [])
@@ -395,7 +432,6 @@ async function seedOne(
   }
   const userId = created.user.id;
 
-
   const entry: ManifestEntry = {
     n,
     email,
@@ -415,9 +451,9 @@ async function seedOne(
     .from("profile")
     .update({ occupation, workplace })
     .eq("user_id", userId);
-if (profileError) entry.errors.push(`profile: ${profileError.message}`);
-  
-const saved = await saveInterests(supabase, userId, interests);
+  if (profileError) entry.errors.push(`profile: ${profileError.message}`);
+
+  const saved = await saveInterests(supabase, userId, interests);
   entry.expertise_count = saved.expertise;
   entry.skills_count = saved.skills;
   entry.errors.push(...saved.errors);
@@ -443,7 +479,10 @@ const saved = await saveInterests(supabase, userId, interests);
   return coAuthorIds;
 }
 
-async function backfillPublications(supabase: Supabase, onlyIds: string[] | null) {
+async function backfillPublications(
+  supabase: Supabase,
+  onlyIds: string[] | null,
+) {
   const manifest = loadManifest();
   const targets = onlyIds
     ? manifest.filter((e) => onlyIds.includes(e.scholar_id))
@@ -453,7 +492,9 @@ async function backfillPublications(supabase: Supabase, onlyIds: string[] | null
     try {
       const existing = await countUserPublications(supabase, entry.user_id);
       if (existing > 0) {
-        console.log(`- skipping ${entry.email} (already has ${existing} publications)`);
+        console.log(
+          `- skipping ${entry.email} (already has ${existing} publications)`,
+        );
         continue;
       }
       const { articles } = await fetchScholarProfile(entry.scholar_id);
@@ -464,7 +505,9 @@ async function backfillPublications(supabase: Supabase, onlyIds: string[] | null
         articles,
       );
       entry.errors = entry.errors.filter((e) => !e.startsWith("publications:"));
-      console.log(`✓ ${entry.email}  ${entry.name}  publications=${entry.publications_imported}`);
+      console.log(
+        `✓ ${entry.email}  ${entry.name}  publications=${entry.publications_imported}`,
+      );
     } catch (err) {
       entry.errors.push(`publications: ${(err as Error).message}`);
       console.error(`✗ ${entry.email}: ${(err as Error).message}`);
@@ -474,7 +517,10 @@ async function backfillPublications(supabase: Supabase, onlyIds: string[] | null
 }
 
 function splitList(value: string) {
-  return value.split(",").map((s) => s.trim()).filter(Boolean);
+  return value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 async function backfillExpertise(supabase: Supabase, onlyIds: string[] | null) {
@@ -489,7 +535,8 @@ async function backfillExpertise(supabase: Supabase, onlyIds: string[] | null) {
         .from("declared_profile_tags")
         .select("*", { count: "exact", head: true })
         .eq("user_id", entry.user_id);
-      if (error) throw new Error(`declared_profile_tags count: ${error.message}`);
+      if (error)
+        throw new Error(`declared_profile_tags count: ${error.message}`);
       if ((count ?? 0) > 0) continue;
 
       const { author } = await fetchScholarProfile(entry.scholar_id);
@@ -505,12 +552,18 @@ async function backfillExpertise(supabase: Supabase, onlyIds: string[] | null) {
       entry.expertise_count = saved.expertise;
       entry.skills_count = saved.skills;
       entry.errors = [
-        ...entry.errors.filter((e) => !e.startsWith("declared_profile_tags:") && !e.startsWith("profile_skills:")),
+        ...entry.errors.filter(
+          (e) =>
+            !e.startsWith("declared_profile_tags:") &&
+            !e.startsWith("profile_skills:"),
+        ),
         ...saved.errors,
       ];
       console.log(
         `✓ ${entry.email}  ${entry.name}  expertise=${saved.expertise} skills=${saved.skills}` +
-          (saved.errors.length ? `\n    errors: ${saved.errors.join(" | ")}` : ""),
+          (saved.errors.length
+            ? `\n    errors: ${saved.errors.join(" | ")}`
+            : ""),
       );
     } catch (err) {
       console.error(`✗ ${entry.email}: ${(err as Error).message}`);
@@ -519,7 +572,11 @@ async function backfillExpertise(supabase: Supabase, onlyIds: string[] | null) {
   }
 }
 
-type Group = { name: string; target: number; starters: () => Promise<string[]> };
+type Group = {
+  name: string;
+  target: number;
+  starters: () => Promise<string[]>;
+};
 
 async function main() {
   const dryRun = hasFlag("dry-run");
@@ -530,15 +587,21 @@ async function main() {
 
   requireEnv("SCRAPINGDOG_API_KEY");
 
-    if (hasFlag("backfill-expertise")) {
-        await backfillExpertise(createScriptClient(), idsArg ? splitList(idsArg) : null);
-        return;
-    }
-    
-    if (hasFlag("backfill-publications")) {
-        await backfillPublications(createScriptClient(), idsArg ? splitList(idsArg) : null);
-        return;
-    }
+  if (hasFlag("backfill-expertise")) {
+    await backfillExpertise(
+      createScriptClient(),
+      idsArg ? splitList(idsArg) : null,
+    );
+    return;
+  }
+
+  if (hasFlag("backfill-publications")) {
+    await backfillPublications(
+      createScriptClient(),
+      idsArg ? splitList(idsArg) : null,
+    );
+    return;
+  }
 
   if (!dryRun) requireEnv("SEED_USER_PASSWORD");
 
@@ -549,14 +612,17 @@ async function main() {
     const limit = Number(getArg("limit") ?? String(ids.length));
     groups = [{ name: "ids", target: limit, starters: async () => ids }];
   } else if (fieldsArg) {
-    const fields = fieldsArg === "default" ? DEFAULT_FIELDS : splitList(fieldsArg);
+    const fields =
+      fieldsArg === "default" ? DEFAULT_FIELDS : splitList(fieldsArg);
     groups = fields.map((field) => ({
       name: field,
       target: perField,
       starters: () => searchAuthorIds(field),
     }));
   } else {
-    throw new Error('Pass --fields default (or "a,b,c") [--per-field n], or --ids a,b,c [--limit n]');
+    throw new Error(
+      'Pass --fields default (or "a,b,c") [--per-field n], or --ids a,b,c [--limit n]',
+    );
   }
 
   const supabase = createScriptClient();
@@ -572,10 +638,14 @@ async function main() {
     try {
       starters = await group.starters();
     } catch (err) {
-      console.error(`✗ [${group.name}] search failed: ${(err as Error).message}`);
+      console.error(
+        `✗ [${group.name}] search failed: ${(err as Error).message}`,
+      );
       continue;
     }
-    console.log(`\n== ${group.name}: ${starters.length} starting researcher(s), target ${group.target} ==`);
+    console.log(
+      `\n== ${group.name}: ${starters.length} starting researcher(s), target ${group.target} ==`,
+    );
 
     const queue = [...starters];
     let groupCreated = 0;
@@ -612,7 +682,9 @@ async function main() {
     }
 
     if (groupCreated < group.target) {
-      console.log(`  [${group.name}] ran out of researchers at ${groupCreated}/${group.target}`);
+      console.log(
+        `  [${group.name}] ran out of researchers at ${groupCreated}/${group.target}`,
+      );
     }
   }
 

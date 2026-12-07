@@ -5,7 +5,7 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 async function generateWithRetry(
   prompt: string,
-  maxAttempts: number = 3
+  maxAttempts: number = 3,
 ): Promise<string> {
   let lastError: unknown;
 
@@ -23,7 +23,9 @@ async function generateWithRetry(
       if (!isRetryable || attempt === maxAttempts) throw err;
 
       const delay = 1000 * 2 ** (attempt - 1); // 1s, 2s, 4s
-      console.log(`Retrying after ${delay}ms (attempt ${attempt}/${maxAttempts})...`);
+      console.log(
+        `Retrying after ${delay}ms (attempt ${attempt}/${maxAttempts})...`,
+      );
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
@@ -33,7 +35,7 @@ async function generateWithRetry(
 
 export async function extractTopicsFromAbstract(
   abstract: string | null,
-  title: string
+  title: string,
 ): Promise<string[]> {
   const isTitleOnly = !abstract;
   const textToAnalyze = abstract ?? title;

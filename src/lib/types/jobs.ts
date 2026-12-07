@@ -1,8 +1,18 @@
-import z from "zod";
-import { jobFiltersSchema } from "../validations/job";
+import type z from "zod";
+import type { jobFiltersSchema } from "../validations/job";
 
-export const ACADEMIC_ROLES = ["postdoc", "faculty", "phd", "grad_student"] as const;
-export const EMPLOYMENT_TYPES = ["full-time", "part-time", "internship", "contract"] as const;
+export const ACADEMIC_ROLES = [
+  "postdoc",
+  "faculty",
+  "phd",
+  "grad_student",
+] as const;
+export const EMPLOYMENT_TYPES = [
+  "full-time",
+  "part-time",
+  "internship",
+  "contract",
+] as const;
 export const JOB_TYPES = [...ACADEMIC_ROLES, ...EMPLOYMENT_TYPES] as const;
 export const WORK_MODES = ["on-site", "hybrid", "remote"] as const;
 

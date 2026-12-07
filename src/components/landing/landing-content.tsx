@@ -118,9 +118,11 @@ export function LandingContent() {
                 Explore Top Content
               </Text>
               <Text size="sm" fw={400}>
-                Discover what’s next in science and who’s doing it. LabScity transforms how
+                Discover what’s next in science and who’s doing it. LabScity
+                transforms how
                 <br />
-                researchers connect, find collaborators, and keep up with the latest discoveries.
+                researchers connect, find collaborators, and keep up with the
+                latest discoveries.
               </Text>
             </Flex>
 
@@ -159,7 +161,12 @@ export function LandingContent() {
 
             <Stack gap={4} w="320">
               {whoFor.map((subj, i) => (
-                <Button key={i} radius="xl" variant="light" c="var(--ls-text-strong)">
+                <Button
+                  key={i}
+                  radius="xl"
+                  variant="light"
+                  c="var(--ls-text-strong)"
+                >
                   {subj}
                 </Button>
               ))}

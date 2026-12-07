@@ -48,9 +48,9 @@ import {
   useDeleteJob,
   useJobs,
   useMyJobs,
+  useRecommendedJobs,
   useSetSavedJob,
   useTrendingJobTags,
-  useRecommendedJobs,
 } from "./use-jobs";
 
 type SortMode = "newest" | "relevance";
@@ -89,7 +89,10 @@ export function JobsPage() {
   const currentUserId = user?.id;
 
   const jobsQuery = useJobs(filters);
-  const recommendedQuery = useRecommendedJobs(filters, Boolean(currentUserId) && isRelevance);
+  const recommendedQuery = useRecommendedJobs(
+    filters,
+    Boolean(currentUserId) && isRelevance,
+  );
   const myJobsQuery = useMyJobs(!!currentUserId);
   const trendingJobTagsQuery = useTrendingJobTags();
   const setSavedJob = useSetSavedJob(currentUserId ?? "");
@@ -102,7 +105,7 @@ export function JobsPage() {
     return (jobsQuery.data?.pages.flat() ?? []).map(toJobViewModel);
   }, [isRelevance, recommendedQuery.data, jobsQuery.data]);
 
-  const activeQuery =  isRelevance ? recommendedQuery : jobsQuery;
+  const activeQuery = isRelevance ? recommendedQuery : jobsQuery;
 
   const myPostings = useMemo(
     () => (myJobsQuery.data ?? []).map(toJobViewModel),
@@ -213,7 +216,6 @@ export function JobsPage() {
 
         <Flex gap="lg" align="flex-start">
           <Stack flex={1} gap="md" miw={0}>
-
             {activeQuery.isError ? (
               <Card radius="md" shadow="xs" padding="lg" withBorder>
                 <Text fw={700} c="red.7">
@@ -228,7 +230,9 @@ export function JobsPage() {
               </Group>
             ) : null}
 
-            {!activeQuery.isLoading && !activeQuery.isError && jobs.length === 0 ? (
+            {!activeQuery.isLoading &&
+            !activeQuery.isError &&
+            jobs.length === 0 ? (
               <Card radius="md" shadow="xs" padding="lg" withBorder>
                 <Text fw={700} c="gray.8">
                   No jobs found
@@ -266,7 +270,9 @@ export function JobsPage() {
               />
             ))}
 
-            {!isRelevance && jobsQuery.hasNextPage ? <Box ref={loadMoreRef} h={1} /> : null}
+            {!isRelevance && jobsQuery.hasNextPage ? (
+              <Box ref={loadMoreRef} h={1} />
+            ) : null}
             {!isRelevance && jobsQuery.isFetchingNextPage ? (
               <Group justify="center" py="md">
                 <Loader size="sm" />
@@ -402,7 +408,13 @@ export function JobCard({
   const isOwner = Boolean(onDeleteClick);
 
   return (
-    <Card radius="md" shadow="xs" padding="lg" withBorder bg="var(--ls-surface)">
+    <Card
+      radius="md"
+      shadow="xs"
+      padding="lg"
+      withBorder
+      bg="var(--ls-surface)"
+    >
       <Group align="flex-start" justify="space-between" gap="md" wrap="nowrap">
         <Box flex={1} miw={0}>
           <Group gap="xs" align="center">
@@ -417,12 +429,7 @@ export function JobCard({
               {job.title}
             </Text>
             {isOwner ? (
-              <Badge
-                variant="light"
-                color="yellow"
-                radius="xl"
-                c="yellow.9"
-              >
+              <Badge variant="light" color="yellow" radius="xl" c="yellow.9">
                 Your job
               </Badge>
             ) : null}

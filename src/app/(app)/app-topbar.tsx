@@ -40,18 +40,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useGetUser } from "@/components/data/use-data";
+import { initials } from "@/components/feed/post-detail-card.utils";
 import { useSetNotificationPreference } from "@/components/notifications/use-notifications";
 import { LSSpinner } from "@/components/ui/ls-spinner";
+import { LSThemeToggle } from "@/components/ui/ls-theme-toggle";
 import { getUser, searchUserContent } from "@/lib/actions/data";
 import type { searchResult } from "@/lib/types/data";
+import { parsePostContent } from "@/lib/utils/post-content";
 import { useNotificationStore } from "@/store/notificationStore";
 import { createClient } from "@/supabase/client";
 import { useIsMobile } from "../use-is-mobile";
-import { useGetUser } from "@/components/data/use-data";
-import classes from './app-topbar.module.css';
-import { initials } from "@/components/feed/post-detail-card.utils";
-import { parsePostContent } from "@/lib/utils/post-content";
-import { LSThemeToggle } from "@/components/ui/ls-theme-toggle";
+import classes from "./app-topbar.module.css";
 
 type NotificationType =
   | "post_like"
@@ -337,7 +337,7 @@ export default function LSAppTopBar({ userId, isModerator }: LSAppTopBarProps) {
           )}
 
           {!isMobile && (
-            <Group gap={0} ml="auto" h='100%'>
+            <Group gap={0} ml="auto" h="100%">
               {navItems.map((item) => {
                 const active = isActive(item.href);
                 const href = getHref(item.href);
@@ -363,7 +363,7 @@ export default function LSAppTopBar({ userId, isModerator }: LSAppTopBarProps) {
                           : "2px solid transparent",
                       },
                     }}
-                    h='100%'
+                    h="100%"
                     className={classes.navItems}
                   >
                     {item.label}
@@ -464,9 +464,19 @@ export default function LSAppTopBar({ userId, isModerator }: LSAppTopBarProps) {
 
             {!isMobile && (
               <UnstyledButton component={Link} href={`/profile/${userId}`}>
-                <Avatar size={34} radius="xl" bg="var(--ls-navy-tint)" color="navy.6" src={profile?.avatar_url}>
-                  {initials([profile?.first_name, profile?.last_name].filter(Boolean).join(" "))}
-                </Avatar> 
+                <Avatar
+                  size={34}
+                  radius="xl"
+                  bg="var(--ls-navy-tint)"
+                  color="navy.6"
+                  src={profile?.avatar_url}
+                >
+                  {initials(
+                    [profile?.first_name, profile?.last_name]
+                      .filter(Boolean)
+                      .join(" "),
+                  )}
+                </Avatar>
               </UnstyledButton>
             )}
 
@@ -658,43 +668,41 @@ function ResultGroup({
   rows: searchResult[];
   getHref: (row: searchResult) => string;
   onSelect: (href: string) => void;
-}) {  
+}) {
   return (
     <Stack gap={2}>
       <Text size="xs" fw={700} c="gray.5" tt="uppercase" px={6}>
         {title}
       </Text>
-      {
-        rows.map((row) => { 
-          const postTitle = parsePostContent(row.content).title;
-          return (
-            <UnstyledButton
-              key={`${title}-${row.id}`}
-              w="100%"
-              px="xs"
-              py={6}
-              style={{ borderRadius: 6 }}
-              onClick={() => onSelect(getHref(row))}
-            >
-              <Group gap="sm" wrap="nowrap">
-                <Avatar size="sm" radius="xl" color="navy.7">
-                  {(row.names || postTitle|| title).slice(0, 1)}
-                </Avatar>
-                <Box miw={0}>
-                  <Text size="sm" fw={500} c="var(--ls-text-strong)" truncate>
-                    {row.names || postTitle}
+      {rows.map((row) => {
+        const postTitle = parsePostContent(row.content).title;
+        return (
+          <UnstyledButton
+            key={`${title}-${row.id}`}
+            w="100%"
+            px="xs"
+            py={6}
+            style={{ borderRadius: 6 }}
+            onClick={() => onSelect(getHref(row))}
+          >
+            <Group gap="sm" wrap="nowrap">
+              <Avatar size="sm" radius="xl" color="navy.7">
+                {(row.names || postTitle || title).slice(0, 1)}
+              </Avatar>
+              <Box miw={0}>
+                <Text size="sm" fw={500} c="var(--ls-text-strong)" truncate>
+                  {row.names || postTitle}
+                </Text>
+                {postTitle && row.names && (
+                  <Text size="xs" c="dimmed" truncate>
+                    {postTitle}
                   </Text>
-                  {postTitle && row.names && (
-                    <Text size="xs" c="dimmed" truncate>
-                      {postTitle}
-                    </Text>
-                  )}
-                </Box>
-              </Group>
-            </UnstyledButton>
-          )
-        })
-      }
+                )}
+              </Box>
+            </Group>
+          </UnstyledButton>
+        );
+      })}
     </Stack>
   );
 }
