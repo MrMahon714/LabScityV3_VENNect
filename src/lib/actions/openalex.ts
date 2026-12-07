@@ -1,5 +1,6 @@
 "use server"
 import { createClient } from "@/supabase/server";
+import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 
 interface OpenAlexTopic {
     id: string;
@@ -35,12 +36,10 @@ export async function syncOpenAlexTopics(
     if (!cleanOrcid || !profile_user_id) {
         return { success: false, error: "Missing orcid or user_id"};
     }
-    
-    console.log("OPENALEX_API_KEY present:", !!process.env.OPENALEX_API_KEY, "length:", process.env.OPENALEX_API_KEY?.length ?? 0);
 
     const response = await fetch(
-       `https://api.openalex.org/authors?filter=orcid:${cleanOrcid}&mailto=noreply@mail.labscity.org&api_key=${process.env.OPENALEX_API_KEY}`
-)
+        buildOpenAlexUrl("/authors", { filter: `orcid:${cleanOrcid}` })
+    );
 
     if (!response.ok){
         return {success: false, error: "OpenAlex request failed"};

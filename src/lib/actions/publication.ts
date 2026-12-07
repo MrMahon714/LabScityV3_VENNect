@@ -20,6 +20,7 @@ import { syncOpenAlexTopics } from "./openalex";
 import { generateTopicsForUnprocessedPublications } from "./generate-publication-topics";
 import { generateProfileEmbeddings } from "./generate-embeddings";
 import { importOrcidKeywordsForUser } from "../utils/orcid-keywords";
+import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 
 export async function addPublicationByDoi(
   doi: string
@@ -33,10 +34,7 @@ export async function addPublicationByDoi(
     }
 
     const parsedDoi = doiSchema.parse(doi);
-    console.log("OPENALEX_API_KEY present:", !!process.env.OPENALEX_API_KEY, "length:", process.env.OPENALEX_API_KEY?.length ?? 0);
-    const res = await fetch(
-  `https://api.openalex.org/works/doi:${parsedDoi}?mailto=noreply@mail.labscity.org&api_key=${process.env.OPENALEX_API_KEY}`
-);
+    const res = await fetch(buildOpenAlexUrl(`/works/doi:${parsedDoi}`, {}));
     if(!res.ok) {
         if (res.status === 429) {
             throw new Error("OpenAlex is rate-limiting requests right now. Please wait a few seconds and try again.");

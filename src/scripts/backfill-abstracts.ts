@@ -1,5 +1,6 @@
 // Fills in missing publication abstracts from OpenAlex, using each publication's DOI.
 import { createScriptClient } from "./script-supabase-client";
+import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 
 const BATCH_SIZE = 50;
 const DELAY_MS = 200;
@@ -33,17 +34,13 @@ function reconstructAbstract(
 }
 
 async function fetchAbstracts(dois: string[]): Promise<Map<string, string>> {
-  const params = new URLSearchParams({
+  const res = await fetch(
+  buildOpenAlexUrl("/works", {
     filter: `doi:${dois.join("|")}`,
     select: "doi,abstract_inverted_index",
-    "per-page": String(BATCH_SIZE),
-  });
-  if (process.env.OPENALEX_MAILTO) {
-    params.set("mailto", process.env.OPENALEX_MAILTO);
-  }
-
-  const res = await fetch(`https://api.openalex.org/works?${params}`);
-  if (!res.ok) throw new Error(`OpenAlex request failed: ${res.status}`);
+    "per-page": BATCH_SIZE,
+  })
+);
 
   const json = (await res.json()) as { results?: OpenAlexWork[] };
   const abstracts = new Map<string, string>();

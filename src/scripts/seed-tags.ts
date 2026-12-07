@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
 import { createClient } from "@supabase/supabase-js";
+import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!, 
@@ -20,7 +21,7 @@ function cleanId(id: string){
 }
 
 async function fetchAllTopics() {
-  let url = "https://api.openalex.org/topics?per-page=200&cursor=*";
+  let url = buildOpenAlexUrl("/topics", { "per-page": 200, cursor: "*" });
   const allTopics: any[] = [];
 
   while (url) {
@@ -30,7 +31,7 @@ async function fetchAllTopics() {
     allTopics.push(...(data.results ?? []));
 
     url = data.meta?.next_cursor
-      ? `https://api.openalex.org/topics?per-page=200&cursor=${encodeURIComponent(data.meta.next_cursor)}`
+      ? buildOpenAlexUrl("/topics", { "per-page": 200, cursor: data.meta.next_cursor })
       : "";
   }
 

@@ -4,6 +4,7 @@ import { OpenAlexWork, ParsedOpenAlexWork } from "@/lib/types/publication";
 import { orcidSchema } from "@/lib/validations/publication";
 import { parseOpenAlexWork, resolveOpenAlexTypeDesignation } from "@/lib/utils/openalex";
 import { OPENALEX_TYPE_DESIGNATIONS, OpenAlexTypeDesignation } from "@/lib/types/openalex";
+import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -39,14 +40,19 @@ export async function GET(request: Request) {
 
   const normalizedOrcid = parsed.data;
 
-  const url = `https://api.openalex.org/works?filter=authorships.author.orcid:${normalizedOrcid}&per_page=200&sort=publication_date:desc`;
+  const url = buildOpenAlexUrl("/works", {
+    filter: `authorships.author.orcid:${normalizedOrcid}`,
+    per_page: 200,
+    sort: "publication_date:desc",
+  });
+  
   try {
     const res = await fetch(url);
     if(!res.ok) {
       const errorBody = await res.json().catch(() => null);
       return NextResponse.json<ApiResponse<ParsedOpenAlexWork[]>>(
         {success:false, error: errorBody?.message ?? `OpenAlex request failed with status ${res.status}`},
-        {status: 502}
+        {status: res.status === 429 ? 429 : 502}
       )
     }
     const data = await res.json();
