@@ -17,7 +17,7 @@ import { cssVariablesResolver, theme } from "@/lib/constants/theme";
 const inter = Inter({ subsets: ["latin"] }); // due to bundler ordering, globals.css doesnt import font; this does
 export const metadata: Metadata = {
   title: "LabScity",
-  description: "Social Media for Scientists",
+  description: "Discover what's next in science and who's doing it. LabScity transforms how researchers connect, find collaborators, and keep up with the latest discoveries.",
   icons: {
     icon: "/logo-sm.png",
   },
