@@ -9,6 +9,8 @@ import {
   updateProfileSchema,
   toggleFollowSchema,
   createUserReportSchema,
+  updateCollaborationIntentSchema,
+  type UpdateCollaborationIntentValues,
   type UpdateProfileValues,
   type ToggleFollowValues,
   type CreateUserReportValues,
@@ -17,6 +19,7 @@ import {
   UpdateDeclaredTagsValues,
   updateDeclaredTagsSchema,
 } from "@/lib/validations/profile";
+import { generateProfileEmbeddings } from "@/lib/actions/generate-embeddings";
 
 const profilePictureBucket = "profile_pictures";
 const profileHeaderBucket = "profile_header";
@@ -381,6 +384,9 @@ export async function updateProfileAction(
       timezone: emptyToNull(validated.timezone),
       lab_department: emptyToNull(validated.labDepartment),
       location: emptyToNull(validated.location),
+      ...(validated.careerStage !== undefined && {
+        career_stage: validated.careerStage || null,
+      }),
     };
 
     const { error: profileError } = await supabase
@@ -400,6 +406,10 @@ export async function updateProfileAction(
     if (updateUsersError) {
       return { success: false, error: updateUsersError.message };
     }
+
+    generateProfileEmbeddings(userId, supabase).catch((err) =>
+      console.error("Background embedding generation failed:", err)
+    );
 
     return { success: true };
   } catch (err) {
@@ -433,6 +443,10 @@ export async function updateProfileSkills(
     });
     if (error) return { success: false, error: error.message };
 
+    generateProfileEmbeddings(authData.user.id, supabase).catch((err) =>
+      console.error("Background embedding generation failed:", err)
+    );
+
     return { success: true };
   } catch (err) {
     if (err instanceof z.ZodError) {
@@ -461,6 +475,10 @@ export async function updateDeclaredTagsAction(
     });
     if (error) return { success: false, error: error.message };
 
+    generateProfileEmbeddings(authData.user.id, supabase).catch((err) =>
+      console.error("Background embedding generation failed:", err)
+    );
+
     return { success: true };
   } catch (err) {
     if (err instanceof z.ZodError) {
@@ -469,6 +487,41 @@ export async function updateDeclaredTagsAction(
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to update research areas",
+    };
+  }
+}
+
+export async function updateCollaborationIntentAction(
+  input: UpdateCollaborationIntentValues,
+  supabaseClient?: SupabaseClient,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const validated = updateCollaborationIntentSchema.parse(input);
+    const supabase = supabaseClient ?? (await createClient());
+    const { data: authData } = await supabase.auth.getUser();
+    if (!authData.user) return { success: false, error: "Authentication required" };
+
+    const { error } = await supabase
+      .from("profile")
+      .update({
+        seeking_description: validated.seekingDescription || null,
+        seeking_visible: validated.seekingVisible,
+      })
+      .eq("user_id", authData.user.id);
+    if (error) return { success: false, error: error.message };
+
+    generateProfileEmbeddings(authData.user.id, supabase).catch((err) =>
+      console.error("Background embedding generation failed:", err)
+    );
+
+    return { success: true };
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return { success: false, error: err.issues[0]?.message ?? "Validation failed" };
+    }
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to update collaboration intent",
     };
   }
 }
@@ -758,5 +811,33 @@ export async function createUserReport(
       };
     }
     return { success: false, error: "Failed to submit report" };
+  }
+}
+
+export async function extractResumeAction(formData: FormData) {
+  try {
+    const response = await fetch('/api/profile/extract-resume', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const json = await response.json();
+
+    if (!response.ok) {
+      return { 
+        success: false, 
+        error: json.error ?? 'Failed to extract resume' 
+      };
+    }
+
+    return { 
+      success: true, 
+      data: json 
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to extract resume'
+    };
   }
 }

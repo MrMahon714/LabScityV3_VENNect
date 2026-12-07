@@ -1,5 +1,12 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { notifications } from "@mantine/notifications";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/use-auth";
+import { mergeWithExisting } from "@/components/profile/extract-resume-utils";
 import { getUser, getUserPosts } from "@/lib/actions/data";
 import { getProfileVisibleGroups } from "@/lib/actions/groups";
 import {
@@ -9,9 +16,12 @@ import {
   updateDeclaredTagsAction,
   updateProfileSkills,
 } from "@/lib/actions/profile";
+import { MAX_PROFILE_SKILLS, MAX_PROFILE_TAGS } from "@/lib/constants/profile";
 import { profileKeys } from "@/lib/query-keys";
-import { UpdateDeclaredTagsValues, UpdateSkillsValues } from "@/lib/validations/profile";
-import { notifications } from "@mantine/notifications";
+import type {
+  UpdateDeclaredTagsValues,
+  UpdateSkillsValues,
+} from "@/lib/validations/profile";
 
 // NOTE: Profile hooks now return the full React Query result objects
 // so server prefetch and client usage share the same data shape.
@@ -175,7 +185,8 @@ export function useUpdateDeclaredTags(userId: string, onSuccess?: () => void) {
   return useMutation({
     mutationFn: async (values: UpdateDeclaredTagsValues) => {
       const res = await updateDeclaredTagsAction(values);
-      if (!res.success) throw new Error(res.error ?? "Failed to update research areas");
+      if (!res.success)
+        throw new Error(res.error ?? "Failed to update research areas");
       return res;
     },
     onSuccess: () => {
@@ -186,6 +197,113 @@ export function useUpdateDeclaredTags(userId: string, onSuccess?: () => void) {
     onError: (err) =>
       notifications.show({
         title: "Could not update research areas",
+        message: err instanceof Error ? err.message : "Something went wrong",
+        color: "red",
+      }),
+  });
+}
+
+export function useExtractResume() {
+  return useMutation({
+    mutationFn: async (formData: FormData) => {
+      const res = await fetch("/api/profile/extract-resume", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.error ?? "Failed to extract resume");
+      }
+      return json;
+    },
+    onError: (err) =>
+      notifications.show({
+        title: "Could not extract resume",
+        message: err instanceof Error ? err.message : "Something went wrong",
+        color: "red",
+      }),
+  });
+}
+
+export function useConfirmExtractedData(userId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: { skills: string[]; researchAreas: string[] }) => {
+      const profile = await getUser(userId);
+      if (!profile.success || !profile.data) {
+        throw new Error(
+          "Couldn't load your current profile. Please try again.",
+        );
+      }
+
+      const skills = mergeWithExisting(profile.data.skills ?? [], data.skills, {
+        min: 1,
+        max: 60,
+        maxCount: MAX_PROFILE_SKILLS,
+      });
+      const areas = mergeWithExisting(
+        profile.data.declared_tags ?? [],
+        data.researchAreas,
+        {
+          min: 1,
+          max: 200,
+          maxCount: MAX_PROFILE_TAGS,
+        },
+      );
+
+      const errors: string[] = [];
+
+      if (skills.added > 0) {
+        const skillsRes = await updateProfileSkills({ skills: skills.items });
+        if (!skillsRes.success) {
+          console.error("Skills save failed:", skillsRes.error);
+          errors.push(
+            skillsRes.error?.includes("Too many")
+              ? `Skills: the database still allows only 20 (you'd have ${skills.items.length}). This is fixed once the new migration is applied.`
+              : "Skills couldn't be saved.",
+          );
+          skills.added = 0;
+        }
+      }
+
+      if (areas.added > 0) {
+        const tagsRes = await updateDeclaredTagsAction({ tags: areas.items });
+        if (!tagsRes.success) {
+          console.error("Research areas save failed:", tagsRes.error);
+          errors.push(
+            tagsRes.error?.includes("at most")
+              ? `Research areas: the database still allows only 20 (you'd have ${areas.items.length}).`
+              : "Research areas couldn't be saved.",
+          );
+          areas.added = 0;
+        }
+      }
+
+      if (errors.length > 0 && skills.added === 0 && areas.added === 0) {
+        throw new Error(errors.join(" "));
+      }
+
+      return { skills, areas };
+    },
+    onSuccess: ({ skills, areas }) => {
+      queryClient.invalidateQueries({ queryKey: profileKeys.user(userId) });
+
+      const leftOut = skills.leftOut + areas.leftOut;
+      notifications.show({
+        title: "Profile updated from your CV",
+        message:
+          `Added ${skills.added} skill${skills.added === 1 ? "" : "s"} and ` +
+          `${areas.added} research area${areas.added === 1 ? "" : "s"}.` +
+          (leftOut > 0
+            ? ` ${leftOut} item${leftOut === 1 ? " was" : "s were"} left out (profile limit reached).`
+            : ""),
+        color: "green",
+      });
+    },
+    onError: (err) =>
+      notifications.show({
+        title: "Could not update profile",
         message: err instanceof Error ? err.message : "Something went wrong",
         color: "red",
       }),

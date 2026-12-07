@@ -5,6 +5,7 @@ import { createClient } from "@/supabase/server";
 import {
     createPublicationSchema,
     doiSchema,
+    orcidSchema,
     parsedOpenAlexWorkSchema,
     updatePublicationSchema,
     type CreatePublicationValues,
@@ -16,6 +17,9 @@ import { OpenAlexWork, ParsedOpenAlexWork } from "../types/publication";
 import { MAX_FEATURED_PUBLICATIONS } from "../constants/publications";
 import { parseOpenAlexWork } from "../utils/openalex";
 import { syncOpenAlexTopics } from "./openalex";
+import { generateTopicsForUnprocessedPublications } from "./generate-publication-topics";
+import { generateProfileEmbeddings } from "./generate-embeddings";
+import { importOrcidKeywordsForUser } from "../utils/orcid-keywords";
 
 export async function addPublicationByDoi(
   doi: string
@@ -29,8 +33,15 @@ export async function addPublicationByDoi(
     }
 
     const parsedDoi = doiSchema.parse(doi);
-    const res = await fetch(`https://api.openalex.org/works/doi:${parsedDoi}`);
-    if(!res.ok) throw new Error(`OpenAlex Error: ${res.status}`);
+    const res = await fetch(
+  `https://api.openalex.org/works/doi:${parsedDoi}?mailto=noreply@mail.labscity.org&api_key=${process.env.OPENALEX_API_KEY}`
+);
+    if(!res.ok) {
+        if (res.status === 429) {
+            throw new Error("OpenAlex is rate-limiting requests right now. Please wait a few seconds and try again.");
+        }
+        throw new Error(`OpenAlex Error: ${res.status}`);
+    }
     const data: OpenAlexWork = await res.json();
 
     const parsed: ParsedOpenAlexWork = parseOpenAlexWork(data);
@@ -59,6 +70,17 @@ export async function addPublicationByDoi(
 
     if(!createPubResult.success) return createPubResult;
 
+    if (parsed.abstract) {
+      const { error: abstractError } = await supabase
+        .from("publications")
+        .update({ abstract: parsed.abstract })
+        .eq("publication_id", createPubResult.data!.publication_id)
+        .is("abstract", null);
+      if (abstractError) {
+        console.warn("Failed to save abstract:", abstractError.message);
+      }
+    }
+
     if(parsed?.openAlexTopicIds && parsed.openAlexTopicIds.length > 0) {
       await linkPublicationTopics(
         createPubResult.data!.publication_id,
@@ -78,13 +100,18 @@ export async function addPublicationByDoi(
       await syncOpenAlexTopics(profile.orcid, authData.user.id);
     }
 
+    generateTopicsForUnprocessedPublications(1, supabase)
+      .then(() => generateProfileEmbeddings(authData.user.id, supabase))
+      .catch((err) => console.error("Background post-import processing failed:", err));
+
     return createPubResult;
   } catch(err) {
     if (err instanceof z.ZodError) {
       return { success: false, error: err.issues[0]?.message ?? "Malformed publication shape"};
     }
-    return { success: false, error: 'Failed to add publication'};
-  }
+    console.error("[addPublicationByDoi] unexpected error:", err);
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to add publication'};
+ }
 }
 
 export interface BulkInsertPublicationsResponse {
@@ -93,7 +120,8 @@ export interface BulkInsertPublicationsResponse {
 }
 
 export async function bulkInsertPublications(
-  publications: ParsedOpenAlexWork[]
+  publications: ParsedOpenAlexWork[],
+  orcid?: string
 ): Promise<DataResponse<BulkInsertPublicationsResponse>> {
   try {
     const supabase = await createClient(); 
@@ -117,6 +145,27 @@ export async function bulkInsertPublications(
         error: error.message
       };
     }
+
+    // Public ORCID keywords go to profile.orcid_keywords (hidden, matching only).
+    // Runs BEFORE the embedding chain below, so the regenerated offers embedding
+    // already includes them. Never throws.
+    const parsedOrcid = orcid ? orcidSchema.safeParse(orcid) : null;
+    if (parsedOrcid?.success) {
+      // Remember the ID so ORCID keywords can be refreshed later.
+      const { error: orcidError } = await supabase
+        .from("profile")
+        .update({ orcid: parsedOrcid.data })
+        .eq("user_id", authData.user.id);
+      if (orcidError) {
+        console.warn("Failed to save ORCID ID:", orcidError.message);
+      }
+
+      await importOrcidKeywordsForUser(supabase, authData.user.id, parsedOrcid.data);
+    }
+
+    generateTopicsForUnprocessedPublications(parsedPubs.length, supabase)
+      .then(() => generateProfileEmbeddings(authData.user.id, supabase))
+      .catch((err) => console.error("Background post-import processing failed:", err));
 
     return {
       success: true,

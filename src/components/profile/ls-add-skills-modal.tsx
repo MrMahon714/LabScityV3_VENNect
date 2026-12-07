@@ -22,6 +22,7 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { useUpdateProfileSkills, useUserProfile } from "./use-profile";
 import { IconSparkles, IconSparklesFilled, IconTool } from "@tabler/icons-react";
 import { MAX_PROFILE_SKILLS } from "@/lib/constants/profile";
+import { FileButton } from "@mantine/core";
 
 export interface LSAddSkillsModalProps {
   opened: boolean;
@@ -46,7 +47,7 @@ export function LSAddSkillsModal({ opened, onClose, userId }: LSAddSkillsModalPr
         <Group align="flex-start" justify="space-between" w="100%">
           <Modal.Title>
             <Group>
-              <Box bg="navy.3" bdrs="md" p="8">
+              <Box bg="var(--ls-icon-badge-bg)" c="var(--ls-icon-badge-color)" bdrs="md" p="8">
                 <IconTool />
               </Box>
               <Stack gap="0">
@@ -64,15 +65,33 @@ export function LSAddSkillsModal({ opened, onClose, userId }: LSAddSkillsModalPr
       <Modal.Body>
         <Stack gap="lg">
           <LSSkillsInput value={skills} onChange={setSkills} />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>Cancel</Button>
-            <Button
-              onClick={() => updateSkills.mutate({ skills })}
-              loading={updateSkills.isPending}
-            >
-              Save
-            </Button>
-          </Group>
+                        <Group justify="space-between">
+              <FileButton
+                onChange={(file) => console.log("Resume uploaded for Skills:", file)}
+                accept=".pdf,.doc,.docx,.txt"
+              >
+                {(props) => (
+                  <Button
+                    {...props}
+                    variant="subtle"
+                    size="sm"
+                    leftSection={<IconSparkles size="0.9rem" />}
+                  >
+                    Generate Skills From File
+                  </Button>
+                )}
+              </FileButton>
+              
+              <Group>
+                <Button variant="default" onClick={onClose}>Cancel</Button>
+                <Button
+                  onClick={() => updateSkills.mutate({ skills })}
+                  loading={updateSkills.isPending}
+                >
+                  Save
+                </Button>
+              </Group>
+            </Group>
         </Stack>
       </Modal.Body>
     </Modal.Content>
@@ -204,7 +223,7 @@ export function LSSkillsInput({ value, onChange }: LSSkillsInputProps) {
                   // onClick={() => beginEdit(i)}
                   // style={{ cursor: skill.id === null ? "pointer" : undefined }}
                   bg={skill.id === null ? "gray.2" : "blue.0"}
-                  c={skill.id === null ? "navy.7" : "indigo.9"}
+                  c={skill.id === null ? "var(--ls-text-strong)" : "indigo.9"}
                 >
                   <Group gap={4} wrap="nowrap">
                     {skill.id === null && <IconSparklesFilled size='1rem' opacity={0.6} />}

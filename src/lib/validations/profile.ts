@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAREER_STAGES } from "../constants/matching";
 import { MAX_PROFILE_SKILLS, MAX_PROFILE_TAGS } from "../constants/profile";
 
 /**
@@ -49,6 +50,10 @@ export const updateProfileSchema = z.object({
     .max(120, { message: "Location must be at most 120 characters" })
     .optional()
     .or(z.literal("")),
+  careerStage: z
+    .union([z.enum(CAREER_STAGES), z.literal("")])
+    .nullable()
+    .optional(),
 });
 
 /** Inferred type from updateProfileSchema. Use for form values and updateProfileAction input. */
@@ -96,11 +101,13 @@ export const createUserReportSchema = z.object({
 export type CreateUserReportValues = z.infer<typeof createUserReportSchema>;
 
 
-export const skillValueSchema = z.object({
-  // null means custom skill
-  id: z.number().int().positive().nullable(),
-  name: z.string().trim().min(2).max(60)
-});
+export const skillValueSchema = z.union([
+  z.object({
+      id: z.number().int().positive().nullable(),
+      name: z.string().trim().min(1).max(60),
+  }),
+  z.string().trim().min(1).max(60).transform((name) => ({ id: null, name })),
+]);
 
 export const updateSkillsSchema = z.object({
   skills: z.array(skillValueSchema).max(MAX_PROFILE_SKILLS, `Up to ${MAX_PROFILE_SKILLS} skills`),
@@ -128,3 +135,17 @@ export const updateDeclaredTagsSchema = z.object({
 
 export type DeclaredTagValue = z.infer<typeof declaredTagSchema>;
 export type UpdateDeclaredTagsValues = z.infer<typeof updateDeclaredTagsSchema>;
+
+export const MAX_COLLAB_INTENT_LENGTH = 1000;
+
+export const updateCollaborationIntentSchema = z.object({
+  seekingDescription: z
+    .string()
+    .trim()
+    .max(MAX_COLLAB_INTENT_LENGTH, {
+      message: `Collaboration intent must be at most ${MAX_COLLAB_INTENT_LENGTH} characters`,
+    }),
+  seekingVisible: z.boolean(),
+});
+
+export type UpdateCollaborationIntentValues = z.infer<typeof updateCollaborationIntentSchema>;

@@ -19,8 +19,9 @@ import { LSPostCard } from "@/components/feed/ls-post-card";
 import { LSPostCommentCard } from "@/components/feed/ls-post-comment-card";
 import LSMiniProfileList from "@/components/profile/ls-mini-profile-list";
 import { LSProfileGroupsWidget } from "@/components/profile/ls-profile-groups-widget";
-import LSProfileHero from "@/components/profile/ls-profile-hero";
 import { LSUserReportOverlay } from "@/components/profile/ls-user-report-overlay";
+import { LSScrollToTopButton } from "@/components/profile/ls-scroll-to-top-button";
+import LSProfileHero from "@/components/profile/ls-profile-hero";
 import { LSSpinner } from "@/components/ui/ls-spinner";
 import type { createUserReport } from "@/lib/actions/profile";
 import classes from "./ls-profile-view.module.css"
@@ -74,6 +75,7 @@ import type {
 } from "@/lib/actions/profile";
 import LSPublicationsList from "./publications/ls-publications-list";
 import LSProductsList from "./products/ls-products-list";
+import LSGrantsList from "./grants/ls-grants-list";
 import { getLegacyPostText } from "@/lib/utils/post-content";
 import { FeedPostCard, RecommendedCollabsCard } from "../feed/home-feed";
 import StickyBox from "react-sticky-box";
@@ -87,7 +89,7 @@ type CreateProfilePictureUploadUrlAction = typeof createProfilePictureUploadUrl;
 type UpdateOwnProfilePictureAction = typeof updateOwnProfilePicture;
 type CreateProfileHeaderUploadUrlAction = typeof createProfileHeaderUploadUrl;
 type UpdateOwnProfileHeaderAction = typeof updateOwnProfileHeader;
-type ProfileTab = "posts" | "publications" | "products" | "bookmarks";
+type ProfileTab = "posts" | "publications" | "grants" | "products" | "bookmarks";
 type ProfileAction = "add-publication" | "add-product";
 
 /**
@@ -442,6 +444,7 @@ const LSProfileDesktopLayout = ({
               if (
                 value === "posts" ||
                 value === "publications" ||
+                value === "grants" ||
                 value === "products" ||
                 value === "bookmarks"
               ) {
@@ -476,6 +479,7 @@ const LSProfileDesktopLayout = ({
             <Tabs.List mb={20} justify="start" bg='gray.0'>
               <Tabs.Tab value="posts">Posts</Tabs.Tab>
               <Tabs.Tab value="publications">Publications</Tabs.Tab>
+              <Tabs.Tab value="grants">Grants</Tabs.Tab>
               <Tabs.Tab value="products">Research Products</Tabs.Tab>
               {
                 isOwnProfile &&
@@ -536,6 +540,10 @@ const LSProfileDesktopLayout = ({
                 userId={userId}
                 autoOpenOrcid={isOwnProfile && profileAction === "add-publication"}
               />
+            </Tabs.Panel>
+
+            <Tabs.Panel value='grants'>
+              <LSGrantsList userId={userId} />
             </Tabs.Panel>
 
             <Tabs.Panel value='products'>
@@ -625,7 +633,7 @@ export function LSProfileView(props: LSProfileViewProps) {
         });
       };
 
-  return (
+    return (
     <Box mih="calc(100vh - 56px)">
       {!props.isOwnProfile && (
         <LSUserReportOverlay
@@ -661,6 +669,7 @@ export function LSProfileView(props: LSProfileViewProps) {
           profileAction={props.profileAction}
         />
       )}
+      <LSScrollToTopButton />
     </Box>
   );
 }

@@ -35,18 +35,32 @@ export function LandingContent() {
     <Box h="100vh">
       <Flex justify="space-between" align="center" p={16}>
         {/* navbar logo */}
-        <Image src="/logo-sm.png" alt="LabScity logo" h={50} w="auto" />
+        <Image
+          src="/logo-sm.png"
+          alt="LabScity logo"
+          h={50}
+          w="auto"
+          className="ls-invert-in-dark"
+        />
 
         {/* login signup buttons */}
         <Flex gap={8}>
           <Link href="/login">
-            <Button variant="outline" color="navy.8" radius="xl">
+            <Button
+              variant="outline"
+              color="navy.8"
+              radius="xl"
+              style={{
+                "--button-color": "var(--ls-text-strong)",
+                "--button-bd": "1px solid var(--ls-text-strong)",
+              }}
+            >
               Sign in
             </Button>
           </Link>
 
           <Link href="/signup">
-            <Button variant="filled" color="navy.8" radius="xl">
+            <Button variant="filled" radius="xl">
               Join now
             </Button>
           </Link>
@@ -55,7 +69,7 @@ export function LandingContent() {
 
       {/* big title */}
       <Box pt={32} pb={16}>
-        <Text size="2rem" ta="center" c="navy.8">
+        <Text size="2rem" ta="center" c="var(--ls-text-strong)">
           Share your work,
           <br />
           <Text span fw="800">
@@ -66,7 +80,13 @@ export function LandingContent() {
 
       {/* navbar logo */}
       <Flex justify="center" pb={32}>
-        <Image src="/landing.png" alt="LabScity logo" h={300} w="auto" />
+        <Image
+          src="/landing.png"
+          alt="LabScity logo"
+          h={300}
+          w="auto"
+          className="ls-landing-art"
+        />
       </Flex>
 
       {/* presentation cards */}
@@ -76,7 +96,7 @@ export function LandingContent() {
           radius="lg"
           bg="navy.7"
           p={32}
-          c="gray.0"
+          c="white"
           flex={1}
           py={isMobile ? 32 : 64}
         >
@@ -112,7 +132,7 @@ export function LandingContent() {
               {" "}
               {/* NOTE: make sure wrap is on here so badges fit text */}
               {topContent.map((skill: any, i: any) => (
-                <Badge key={i} color="gray.0" variant="outline" p={16}>
+                <Badge key={i} color="white" variant="outline" p={16}>
                   {skill}
                 </Badge>
               ))}
@@ -125,7 +145,7 @@ export function LandingContent() {
           radius="lg"
           bg="gray.2"
           p={32}
-          c="navy.7"
+          c="var(--ls-text-strong)"
           flex={1}
           py={isMobile ? 32 : 64}
         >
@@ -137,7 +157,7 @@ export function LandingContent() {
 
             <Stack gap={4} w="320">
               {whoFor.map((subj, i) => (
-                <Button key={i} radius="xl" variant="light" c="navy.7">
+                <Button key={i} radius="xl" variant="light" c="var(--ls-text-strong)">
                   {subj}
                 </Button>
               ))}

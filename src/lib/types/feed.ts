@@ -3,9 +3,15 @@
  * Based on Supabase database schema
  */
 
-import { DeclaredTagValue, Skill } from "../validations/profile";
+import type { CareerStage } from "../constants/matching";
+import type { DeclaredTagValue, Skill } from "../validations/profile";
 
-export type PostCategory = "formal" | "natural" | "social" | "applied" | "general";
+export type PostCategory =
+  | "formal"
+  | "natural"
+  | "social"
+  | "applied"
+  | "general";
 
 export interface User {
   user_id: string;
@@ -24,6 +30,9 @@ export interface User {
   timezone?: string | null;
   lab_department?: string | null;
   location?: string | null;
+  career_stage?: CareerStage | null;
+  seeking_description?: string | null;
+  seeking_visible?: boolean;
 }
 
 /**

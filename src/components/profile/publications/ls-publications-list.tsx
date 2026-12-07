@@ -17,6 +17,7 @@ import { PubFilters } from "@/lib/types/publication";
 import { Publication } from "@/lib/types/data";
 import { useUserProfile } from "../use-profile";
 import { OPENALEX_WORK_TYPE_LABELS } from "@/lib/constants/openalex";
+import LSScholarLinker from "./ls-scholar-link-modal";
 
 export default function LSPublicationsList({
   userId,
@@ -103,9 +104,10 @@ export default function LSPublicationsList({
     },
   });
     
-  const handleDoiSubmit = doiForm.onSubmit((vals) => {
-    if (!vals.doi.trim()) return;
-    addPubByDoi.mutate(vals.doi);
+  const handleDoiSubmit = doiForm.onSubmit(() => {
+    const currentDoi = doiForm.getValues().doi;
+    if (!currentDoi.trim()) return;
+    addPubByDoi.mutate(currentDoi);
   });
   
   const deletePub = useDeletePublication(userId);
@@ -176,12 +178,12 @@ export default function LSPublicationsList({
                   <Group align='flex-start' justify='space-between' w='100%'>
                     <Modal.Title>
                       <Group>
-                        <Box bg='navy.3' bdrs='md' p='8'>
+                        <Box bg="var(--ls-icon-badge-bg)" c="var(--ls-icon-badge-color)" bdrs="md" p="8">
                           <IconLink />
                         </Box>
                         <Stack gap='0'>
                           <Text fw='700'>Add Research via DOI</Text>
-                          <Text fz='xs' c='dimmed'>Fetch publiation metadata from OpenAlex</Text>
+                          <Text fz='xs' c='dimmed'>Fetch publication metadata from OpenAlex</Text>
                         </Stack>                 
                       </Group>
                     </Modal.Title>
@@ -223,8 +225,9 @@ export default function LSPublicationsList({
             </Button>
           </Group>
           <Group wrap='nowrap'>
+            <LSScholarLinker userId={userId} />
             <LSOrcidLinker userId={userId} autoOpen={autoOpenOrcid}/>
-            <OrcidInfo size='2rem' />
+            {/*<OrcidInfo size='2rem' />*/}
           </Group>
           </>
         }

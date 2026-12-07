@@ -49,7 +49,7 @@ export default function CollabRecommendations() {
       return data;
     },
     select: (collabs) => collabs.map((c, i) => ({
-      percentMatch: parseInt((c.cosine_similarity*100).toFixed(2)),
+      percentMatch: Math.round(c.match_percent),
       collabUserId: c.profile_user_id,
       firstName: c.first_name,
       lastName: c.last_name,
@@ -106,7 +106,7 @@ export default function CollabRecommendations() {
                   lh='1.2rem'
                   style={{ wordBreak: 'break-word' }}
                 >
-                  Recommended Collaborators
+                  Find a Collaborator
                 </Text>
                 <Text
                   c='dimmed'
@@ -204,7 +204,7 @@ export default function CollabRecommendations() {
               lh='1.2rem'
               style={{ wordBreak: 'break-word' }}
             >
-              Recommended Collaborators
+              Find a Collaborator
             </Text>
             <Text
               c='dimmed'

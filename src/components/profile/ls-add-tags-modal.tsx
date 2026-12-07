@@ -36,7 +36,7 @@ export function LSAddTagsModal({ opened, onClose, userId }: LSAddTagsModalProps)
           <Group align="flex-start" justify="space-between" w="100%">
             <Modal.Title>
               <Group>
-                <Box bg="navy.3" bdrs="md" p="8">
+                <Box bg="var(--ls-icon-badge-bg)" c="var(--ls-icon-badge-color)" bdrs="md" p="8">
                   <IconTags />
                 </Box>
                 <Stack gap="0">
@@ -141,7 +141,7 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
                   withRemoveButton
                   onRemove={() => remove(tag)}
                   bg={tag.id === null ? "gray.2" : "blue.0"}
-                  c={tag.id === null ? "navy.7" : "indigo.9"}
+                  c={tag.id === null ? "var(--ls-text-strong)" : "indigo.9"}
                 >
                   <Group gap={4} wrap="nowrap">
                     {tag.id === null && <IconSparklesFilled size='1rem' opacity={0.6} />}
