@@ -1,14 +1,14 @@
 .viewBtn:hover {
-    background: var(--ls-accent) !important;
+  background: var(--ls-accent) !important;
 }
 .featuredViewBtn:hover {
-    background: var(--mantine-color-blue-6) !important;
+  background: var(--mantine-color-blue-6) !important;
 }
 
 .authorOverflow {
-    text-decoration: none;
-    cursor: pointer;
+  text-decoration: none;
+  cursor: pointer;
 }
 .authorOverflow:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }

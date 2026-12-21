@@ -1,7 +1,7 @@
 import type { FeedFilterValues } from "@/lib/validations/post";
-import { PubFilters } from "./types/publication";
-import { ProductFilters } from "./types/products";
-import { JobFilters } from "./types/jobs";
+import type { JobFilters } from "./types/jobs";
+import type { ProductFilters } from "./types/products";
+import type { PubFilters } from "./types/publication";
 
 /**
  * Query key factory for the feed.
@@ -63,30 +63,31 @@ export const groupKeys = {
 
 export const publicationKeys = {
   all: ["publications"] as const,
-  lists: () => [...publicationKeys.all, 'list'] as const,
+  lists: () => [...publicationKeys.all, "list"] as const,
   list: (userId: string, filters?: PubFilters) =>
     [...publicationKeys.lists(), userId, filters ?? {}] as const,
-  facets: (userId: string) => [...publicationKeys.all, 'facets', userId] as const
-}
+  facets: (userId: string) =>
+    [...publicationKeys.all, "facets", userId] as const,
+};
 
 export const productKeys = {
   all: ["products"] as const,
-  lists: () => [...productKeys.all, 'list'] as const,
-  list: (userId: string, filters?: ProductFilters) => 
+  lists: () => [...productKeys.all, "list"] as const,
+  list: (userId: string, filters?: ProductFilters) =>
     [...productKeys.lists(), userId, filters ?? {}] as const,
-  facets: (userId: string) => [...productKeys.all, 'facets', userId] as const
-}
+  facets: (userId: string) => [...productKeys.all, "facets", userId] as const,
+};
 
 export const tagKeys = {
   all: ["tags"] as const,
-  search: (q: string) => [...tagKeys.all, 'search', q] as const,
-}
+  search: (q: string) => [...tagKeys.all, "search", q] as const,
+};
 
 export const bookmarkKeys = {
   all: ["bookmarks"] as const,
   list: (userId: string) => [...bookmarkKeys.all, userId],
   counts: (userId: string) => [...bookmarkKeys.all, "counts", userId],
-}
+};
 
 export const jobKeys = {
   all: ["jobs"] as const,
@@ -94,7 +95,8 @@ export const jobKeys = {
   list: (filters: JobFilters) => [...jobKeys.lists(), filters] as const,
   mine: () => [...jobKeys.all, "mine"] as const,
   trending: () => [...jobKeys.all, "trending"] as const,
-  recommended: (filters: JobFilters) => [...jobKeys.all, "recommended", filters] as const,
+  recommended: (filters: JobFilters) =>
+    [...jobKeys.all, "recommended", filters] as const,
   details: () => [...jobKeys.all, "detail"] as const,
   detail: (id: number) => [...jobKeys.details(), id] as const,
   // TODO: Think about using this for some sort of dedicated saved jobs page or card

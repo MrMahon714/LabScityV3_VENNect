@@ -2,9 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  useGetChatsWithPreview,
-} from "@/components/chat/use-chat";
+import { useGetChatsWithPreview } from "@/components/chat/use-chat";
 import { getGroupsActivity } from "@/lib/actions/groups";
 import { groupKeys } from "@/lib/query-keys";
 import type { GroupActivityItem, GroupListItem } from "@/lib/types/groups";
@@ -91,7 +89,10 @@ export function useGroupActivity(groups: GroupListItem[]) {
   }, [groups, postsQuery.data, chatsData]);
 
   const markSeen = useCallback((groupId: number) => {
-    const next = { ...readLastSeen(), [String(groupId)]: new Date().toISOString() };
+    const next = {
+      ...readLastSeen(),
+      [String(groupId)]: new Date().toISOString(),
+    };
     try {
       window.localStorage.setItem(LAST_SEEN_KEY, JSON.stringify(next));
     } catch {
@@ -100,5 +101,9 @@ export function useGroupActivity(groups: GroupListItem[]) {
     setLastSeen(next);
   }, []);
 
-  return { activityByGroup, markSeen, isLoading: !ready || postsQuery.isLoading };
+  return {
+    activityByGroup,
+    markSeen,
+    isLoading: !ready || postsQuery.isLoading,
+  };
 }

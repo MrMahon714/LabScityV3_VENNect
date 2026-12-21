@@ -15,10 +15,10 @@ import {
 } from "@/lib/actions/feed";
 import { feedKeys } from "@/lib/query-keys";
 import { feedFilterSchema } from "@/lib/validations/post";
-import { createTestQueryClient } from "@/tests/utils/TestProviders";
-import { renderWithProviders } from "@/tests/utils/render";
 import { makeFeedPost } from "@/tests/fixtures/feed";
 import { resetFeedStore } from "@/tests/mocks/feedActions.mock";
+import { renderWithProviders } from "@/tests/utils/render";
+import { createTestQueryClient } from "@/tests/utils/TestProviders";
 
 const defaultFeedFilter = feedFilterSchema.parse({});
 

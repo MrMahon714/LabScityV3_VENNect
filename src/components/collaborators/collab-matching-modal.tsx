@@ -15,8 +15,8 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  CAREER_STAGES,
   CAREER_STAGE_LABELS,
+  CAREER_STAGES,
   MATCHING_PRODUCT_TYPES,
   MAX_FILTER_CHIPS,
   MAX_FILTER_TEXT_LENGTH,
@@ -24,17 +24,17 @@ import {
 } from "@/lib/constants/matching";
 import { PRODUCT_TYPE_LABELS } from "@/lib/constants/product";
 import type { GetCollaboratorsResult } from "@/lib/types/collab";
+import { getMatchColor } from "@/lib/utils/match-badge";
 import type {
   MatchFilters,
   MatchFiltersInput,
 } from "@/lib/validations/matching";
+import { LocationFilter } from "./location-filter";
 import {
   type ChipOption,
   ExpertiseFilter,
   SkillsFilter,
 } from "./searchable-chip-select";
-import { LocationFilter } from "./location-filter";
-import { getMatchColor } from "@/lib/utils/match-badge";
 
 //Filter options
 const PRODUCT_TYPE_OPTIONS = MATCHING_PRODUCT_TYPES.map((type) => ({
@@ -62,15 +62,19 @@ export default function CollabMatchingModal({
   opened: boolean;
   onClose: () => void;
 }) {
-  
   //searchable dropdown from /api/skills/ and /api/tags/.
   const [skills, setSkills] = useState<ChipOption[]>([]);
   const [expertise, setExpertise] = useState<ChipOption[]>([]);
   const [publicationKeywords, setPublicationKeywords] = useState<string[]>([]);
-  const [productTypes, setProductTypes] = useState<MatchFilters["productTypes"]>([]);
+  const [productTypes, setProductTypes] = useState<
+    MatchFilters["productTypes"]
+  >([]);
   const [productKeywords, setProductKeywords] = useState<string[]>([]);
-  const [recentYears, setRecentYears] = useState<MatchFilters["recentYears"]>(null);
-  const [careerStages, setCareerStages] = useState<MatchFilters["careerStages"]>([]);
+  const [recentYears, setRecentYears] =
+    useState<MatchFilters["recentYears"]>(null);
+  const [careerStages, setCareerStages] = useState<
+    MatchFilters["careerStages"]
+  >([]);
   const [location, setLocation] = useState("");
 
   //sends the filters to POST /api/collaborators and stores the results
@@ -114,7 +118,7 @@ export default function CollabMatchingModal({
             w="100%"
             wrap="nowrap"
             justify="space-between"
-            style={{ borderBottom: '1px solid var(--mantine-color-gray-3)' }}
+            style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}
             gap="0"
           >
             <Stack gap="2">
@@ -142,7 +146,9 @@ export default function CollabMatchingModal({
             <Grid.Col span={{ base: 12, sm: 6 }}>
               <TagsInput
                 label="Keywords or Titles in Publications"
-                placeholder={publicationKeywords.length === 0 ? "Type and press Enter" : ""}
+                placeholder={
+                  publicationKeywords.length === 0 ? "Type and press Enter" : ""
+                }
                 value={publicationKeywords}
                 onChange={setPublicationKeywords}
                 maxTags={MAX_FILTER_CHIPS}
@@ -160,7 +166,9 @@ export default function CollabMatchingModal({
                   setRecentYears(
                     !value || value === "any"
                       ? null
-                      : (Number(value) as NonNullable<MatchFilters["recentYears"]>),
+                      : (Number(value) as NonNullable<
+                          MatchFilters["recentYears"]
+                        >),
                   )
                 }
                 allowDeselect={false}
@@ -171,7 +179,9 @@ export default function CollabMatchingModal({
             <Grid.Col span={{ base: 12, sm: 6 }}>
               <MultiSelect
                 label="Product Type"
-                placeholder={productTypes.length === 0 ? "Select product types" : ""}
+                placeholder={
+                  productTypes.length === 0 ? "Select product types" : ""
+                }
                 data={PRODUCT_TYPE_OPTIONS}
                 value={productTypes}
                 onChange={(values) =>
@@ -185,7 +195,9 @@ export default function CollabMatchingModal({
             <Grid.Col span={{ base: 12, sm: 6 }}>
               <TagsInput
                 label="Product Keywords"
-                placeholder={productKeywords.length === 0 ? "Type and press Enter" : ""}
+                placeholder={
+                  productKeywords.length === 0 ? "Type and press Enter" : ""
+                }
                 value={productKeywords}
                 onChange={setProductKeywords}
                 maxTags={MAX_FILTER_CHIPS}
@@ -197,7 +209,9 @@ export default function CollabMatchingModal({
             <Grid.Col span={{ base: 12, sm: 6 }}>
               <MultiSelect
                 label="Career Stage"
-                placeholder={careerStages.length === 0 ? "Select career stages" : ""}
+                placeholder={
+                  careerStages.length === 0 ? "Select career stages" : ""
+                }
                 data={CAREER_STAGE_OPTIONS}
                 value={careerStages}
                 onChange={(values) =>
@@ -207,7 +221,7 @@ export default function CollabMatchingModal({
                 radius="md"
               />
             </Grid.Col>
-            
+
             <Grid.Col span={{ base: 12, sm: 6 }}>
               <LocationFilter value={location} onChange={setLocation} />
             </Grid.Col>
@@ -228,7 +242,7 @@ export default function CollabMatchingModal({
             <Text fw="600" fz="md">
               Results
             </Text>
-            
+
             {findCollaborators.isIdle && (
               <Text c="dimmed" fz="sm">
                 Set your filters and click Find my Collaborators to see matches.
@@ -280,7 +294,12 @@ export default function CollabMatchingModal({
                     </Text>
                   </div>
 
-                  <Group gap="0.875rem" wrap="nowrap" align="flex-start" mb="0.75rem">
+                  <Group
+                    gap="0.875rem"
+                    wrap="nowrap"
+                    align="flex-start"
+                    mb="0.75rem"
+                  >
                     <Avatar size="48" radius="xl" bg="gray.2" />
                     <Stack gap="2" miw={0} style={{ flex: 1 }}>
                       <Text fw="600" fz="0.875rem" lh="1.25rem">

@@ -61,7 +61,8 @@ function resolveGroupAvatarUrl(
   if (stored == null || String(stored).trim() === "") return null;
   const s = String(stored).trim();
   if (/^https?:\/\//i.test(s)) return s;
-  return supabase.storage.from(groupAvatarBucket).getPublicUrl(s).data.publicUrl;
+  return supabase.storage.from(groupAvatarBucket).getPublicUrl(s).data
+    .publicUrl;
 }
 
 /**
@@ -601,24 +602,24 @@ export async function joinGroup(
     if (msg.includes("private") || msg.includes("Group is private")) {
       return { success: false, error: privateGroupError };
     }
-    
+
     if (
-       msg.includes("private") ||
-       msg.includes("does not exist") ||
-       msg.includes("Group is private")
-) {
-        const { error: acceptErr } = await supabase.rpc("accept_group_invite", {
-              target_group_id: groupId,
-  });
+      msg.includes("private") ||
+      msg.includes("does not exist") ||
+      msg.includes("Group is private")
+    ) {
+      const { error: acceptErr } = await supabase.rpc("accept_group_invite", {
+        target_group_id: groupId,
+      });
 
-        if (acceptErr) {
-           return { success: false, error: acceptErr.message };
-  }
+      if (acceptErr) {
+        return { success: false, error: acceptErr.message };
+      }
 
-        return { success: true, data: null };
-}
+      return { success: true, data: null };
+    }
 
-      return { success: false, error: rpcError.message };
+    return { success: false, error: rpcError.message };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {
@@ -938,23 +939,29 @@ export async function inviteUsersToGroup(
     }
 
     const { data: groupRow, error: groupLookupError } = await supabase
-          .from("groups")
-          .select("group_id, privacy")
-          .eq("group_id", parsed.groupId)
-          .maybeSingle();
+      .from("groups")
+      .select("group_id, privacy")
+      .eq("group_id", parsed.groupId)
+      .maybeSingle();
 
     if (groupLookupError || !groupRow) {
-       return { success: false, error: groupLookupError?.message ?? "Group not found" };
-}
+      return {
+        success: false,
+        error: groupLookupError?.message ?? "Group not found",
+      };
+    }
 
     const isMember = roleRow != null;
     const isAdmin = roleRow?.role === "Admin";
 
     if (!isMember) {
-       return { success: false, error: "Only group members can send invites" };
+      return { success: false, error: "Only group members can send invites" };
     }
     if (groupRow.privacy === "private" && !isAdmin) {
-       return { success: false, error: "Only group admins can invite to a private group" };
+      return {
+        success: false,
+        error: "Only group admins can invite to a private group",
+      };
     }
 
     const { data: groupExists, error: groupError } = await supabase
@@ -1083,8 +1090,7 @@ export async function respondToGroupInvite(
       return { success: false, error: inviteError.message };
     }
 
-    const isPending =
-      invite?.status === "pending" || invite?.status == null;
+    const isPending = invite?.status === "pending" || invite?.status == null;
     if (!invite || !isPending) {
       return {
         success: false,
@@ -1309,46 +1315,48 @@ export async function getGroupsActivity(
     ).toISOString();
 
     const items = await Promise.all(
-      (memberships ?? []).map(async ({ group_id }): Promise<GroupActivityItem> => {
-        const rawSince = lastSeenByGroup[String(group_id)];
-        const since =
-          rawSince && !Number.isNaN(Date.parse(rawSince))
-            ? rawSince
-            : defaultSince;
+      (memberships ?? []).map(
+        async ({ group_id }): Promise<GroupActivityItem> => {
+          const rawSince = lastSeenByGroup[String(group_id)];
+          const since =
+            rawSince && !Number.isNaN(Date.parse(rawSince))
+              ? rawSince
+              : defaultSince;
 
-        const { data: posts, count } = await supabase
-          .from("posts")
-          .select("post_id, user_id, text, created_at", { count: "exact" })
-          .eq("group_id", group_id)
-          .eq("taken_down", false)
-          .neq("user_id", me)
-          .gt("created_at", since)
-          .order("created_at", { ascending: false })
-          .limit(1);
+          const { data: posts, count } = await supabase
+            .from("posts")
+            .select("post_id, user_id, text, created_at", { count: "exact" })
+            .eq("group_id", group_id)
+            .eq("taken_down", false)
+            .neq("user_id", me)
+            .gt("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(1);
 
-        const latest = posts?.[0];
-        if (!latest) {
-          return { group_id, newPostCount: 0, latestPost: null };
-        }
+          const latest = posts?.[0];
+          if (!latest) {
+            return { group_id, newPostCount: 0, latestPost: null };
+          }
 
-        const { data: author } = await supabase
-          .from("users")
-          .select("first_name, last_name")
-          .eq("user_id", latest.user_id)
-          .maybeSingle();
+          const { data: author } = await supabase
+            .from("users")
+            .select("first_name, last_name")
+            .eq("user_id", latest.user_id)
+            .maybeSingle();
 
-        return {
-          group_id,
-          newPostCount: count ?? 1,
-          latestPost: {
-            text: latest.text ?? "",
-            created_at: latest.created_at,
-            author_name:
-              `${author?.first_name ?? ""} ${author?.last_name ?? ""}`.trim() ||
-              "A member",
-          },
-        };
-      }),
+          return {
+            group_id,
+            newPostCount: count ?? 1,
+            latestPost: {
+              text: latest.text ?? "",
+              created_at: latest.created_at,
+              author_name:
+                `${author?.first_name ?? ""} ${author?.last_name ?? ""}`.trim() ||
+                "A member",
+            },
+          };
+        },
+      ),
     );
 
     return { success: true, data: items };

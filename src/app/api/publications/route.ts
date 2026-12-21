@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/supabase/server";
 import type { ApiResponse } from "@/lib/types/api";
 import type { Publication } from "@/lib/types/data";
-import { InfinitePublications } from "@/lib/types/publication";
+import type { InfinitePublications } from "@/lib/types/publication";
+import { createClient } from "@/supabase/server";
 
 const PAGE_SIZE = 10;
 
@@ -11,7 +11,10 @@ type PubRow = Publication & { user_id: string };
 function decodeCursor(raw: string | null) {
   try {
     return raw
-      ? JSON.parse(atob(raw)) as { date_published: string | null, publication_id: number }
+      ? (JSON.parse(atob(raw)) as {
+          date_published: string | null;
+          publication_id: number;
+        })
       : null;
   } catch {
     return null;
@@ -21,13 +24,13 @@ function decodeCursor(raw: string | null) {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const userId = searchParams.get("userId");
-  const search = searchParams.get('search');
-  const year = searchParams.get('year');
-  const tagId = searchParams.get('tagId');
-  const type = searchParams.get('type');
-  const sort = searchParams.get('sort');
+  const search = searchParams.get("search");
+  const year = searchParams.get("year");
+  const tagId = searchParams.get("tagId");
+  const type = searchParams.get("type");
+  const sort = searchParams.get("sort");
 
-  const cursor = decodeCursor(searchParams.get('cursor'));
+  const cursor = decodeCursor(searchParams.get("cursor"));
 
   if (!userId)
     return NextResponse.json<ApiResponse<Publication[]>>(
@@ -38,7 +41,7 @@ export async function GET(request: Request) {
   const supabase = await createClient();
 
   const hasFilters = !!(search || year || tagId || type);
-  const descending = sort !== 'oldest';
+  const descending = sort !== "oldest";
 
   let tagPubIds: number[] | null = null;
   if (tagId) {
@@ -50,7 +53,9 @@ export async function GET(request: Request) {
 
     if (tagErr) {
       return NextResponse.json<ApiResponse<Publication[]>>(
-        { success: false, error: tagErr.message }, { status: 500 });
+        { success: false, error: tagErr.message },
+        { status: 500 },
+      );
     }
     tagPubIds = (tagRows ?? []).map((r) => r.publication_id);
   }
@@ -66,14 +71,14 @@ export async function GET(request: Request) {
   if (tagPubIds) query = query.in("publication_id", tagPubIds);
   if (year && !Number.isNaN(Number(year))) {
     query = query
-      .gte('date_published', `${year}-01-01`)
-      .lt('date_published', `${Number(year) + 1}-01-01`);
+      .gte("date_published", `${year}-01-01`)
+      .lt("date_published", `${Number(year) + 1}-01-01`);
   }
 
   if (cursor) {
-    const op = descending ? 'lt' : 'gt';
+    const op = descending ? "lt" : "gt";
     query = query.or(
-      `date_published.${op}.${cursor.date_published},and(date_published.eq.${cursor.date_published},publication_id.${op}.${cursor.publication_id})`
+      `date_published.${op}.${cursor.date_published},and(date_published.eq.${cursor.date_published},publication_id.${op}.${cursor.publication_id})`,
     );
   }
 
@@ -85,14 +90,20 @@ export async function GET(request: Request) {
 
   if (error)
     return NextResponse.json<ApiResponse<Publication[]>>(
-      { success: false, error: error.message }, { status: 500 });
+      { success: false, error: error.message },
+      { status: 500 },
+    );
 
   const hasMore = data.length > PAGE_SIZE;
   let page: PubRow[] = hasMore ? data.slice(0, PAGE_SIZE) : data;
   const last = page[page.length - 1];
-  const nextCursor = hasMore && last
-    ? { date_published: last.date_published, publication_id: last.publication_id }
-    : null;
+  const nextCursor =
+    hasMore && last
+      ? {
+          date_published: last.date_published,
+          publication_id: last.publication_id,
+        }
+      : null;
 
   if (!cursor && !hasFilters) {
     const { data: featuredData, error: featuredError } = await supabase
@@ -106,7 +117,9 @@ export async function GET(request: Request) {
 
     if (featuredError)
       return NextResponse.json<ApiResponse<Publication[]>>(
-        { success: false, error: featuredError.message }, { status: 500 });
+        { success: false, error: featuredError.message },
+        { status: 500 },
+      );
 
     page = (featuredData ?? []).concat(page);
   }
@@ -117,11 +130,16 @@ export async function GET(request: Request) {
       .from("effective_publication_tags")
       .select("publication_id, tag_id, name")
       .eq("user_id", userId)
-      .in("publication_id", page.map((p) => p.publication_id));
+      .in(
+        "publication_id",
+        page.map((p) => p.publication_id),
+      );
 
     if (tagsErr)
       return NextResponse.json<ApiResponse<Publication[]>>(
-        { success: false, error: tagsErr.message }, { status: 500 });
+        { success: false, error: tagsErr.message },
+        { status: 500 },
+      );
 
     for (const r of tagRows ?? []) {
       const arr = tagsByPub.get(r.publication_id) ?? [];
@@ -136,11 +154,16 @@ export async function GET(request: Request) {
       .from("saved_publications")
       .select("publication_id")
       .eq("profile_user_id", userId)
-      .in("publication_id", page.map((pub) => pub.publication_id));
+      .in(
+        "publication_id",
+        page.map((pub) => pub.publication_id),
+      );
 
     if (savedError)
       return NextResponse.json<ApiResponse<Publication[]>>(
-        { success: false, error: savedError.message }, { status: 500 });
+        { success: false, error: savedError.message },
+        { status: 500 },
+      );
 
     savedIds = new Set((savedRows ?? []).map((r) => r.publication_id));
   }

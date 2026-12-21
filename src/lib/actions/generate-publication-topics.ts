@@ -12,9 +12,11 @@ const DELAY_MS = Math.ceil(60000 / REQUESTS_PER_MINUTE);
 
 export async function generateTopicsForUnprocessedPublications(
   limit: number = 20,
-  supabaseOverride?: ReturnType<typeof createClient> extends Promise<infer T> ? T : never
+  supabaseOverride?: ReturnType<typeof createClient> extends Promise<infer T>
+    ? T
+    : never,
 ) {
-  const supabase = supabaseOverride ?? await createClient();
+  const supabase = supabaseOverride ?? (await createClient());
 
   const { data: pubs, error } = await supabase
     .from("publications")

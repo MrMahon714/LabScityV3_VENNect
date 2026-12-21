@@ -1,10 +1,21 @@
 "use client";
 
-import { ActionIcon, Anchor, Avatar, Box, Button, Group, Menu, Spoiler, Text, UnstyledButton } from "@mantine/core";
-import Link from "next/link";
+import {
+  ActionIcon,
+  Anchor,
+  Avatar,
+  Box,
+  Button,
+  Group,
+  Menu,
+  Spoiler,
+  Text,
+  UnstyledButton,
+} from "@mantine/core";
 import { IconDots, IconHeart, IconHeartFilled } from "@tabler/icons-react";
-import type { FeedCommentItem } from "@/lib/types/feed";
+import Link from "next/link";
 import { useRef } from "react";
+import type { FeedCommentItem } from "@/lib/types/feed";
 
 /**
  * Props for LSPostCommentCard.
@@ -44,8 +55,8 @@ export function LSPostCommentCard({
       e.stopPropagation();
       fn?.();
     };
-  }
- 
+  };
+
   const spoilerControlRef = useRef<HTMLButtonElement>(null);
 
   const initials = comment.userName
@@ -56,13 +67,27 @@ export function LSPostCommentCard({
     .join("");
 
   const nameNode = comment.userId ? (
-    <Anchor onClick={noPropagate()} component={Link} href={`/profile/${comment.userId}`} underline="hover" c="var(--ls-text-strong)">
-      <Text component="span" fw="bold" c="var(--ls-text-strong)" size="sm" style={{ cursor: "pointer" }}>
+    <Anchor
+      onClick={noPropagate()}
+      component={Link}
+      href={`/profile/${comment.userId}`}
+      underline="hover"
+      c="var(--ls-text-strong)"
+    >
+      <Text
+        component="span"
+        fw="bold"
+        c="var(--ls-text-strong)"
+        size="sm"
+        style={{ cursor: "pointer" }}
+      >
         {comment.userName}
       </Text>
     </Anchor>
   ) : (
-    <Text component="span" fw="bold" c="var(--ls-text-strong)" size="sm">{comment.userName}</Text>
+    <Text component="span" fw="bold" c="var(--ls-text-strong)" size="sm">
+      {comment.userName}
+    </Text>
   );
 
   return (
@@ -86,12 +111,12 @@ export function LSPostCommentCard({
             }
           }}
         >
-          <Spoiler 
+          <Spoiler
             controlRef={spoilerControlRef}
-            fz="sm" 
+            fz="sm"
             maxHeight={92} // Enough for about 4 lines worth of comment
-            showLabel='Show more'
-            hideLabel='Hide'
+            showLabel="Show more"
+            hideLabel="Hide"
             style={{
               overflowWrap: "anywhere",
               wordBreak: "break-word",
@@ -99,18 +124,20 @@ export function LSPostCommentCard({
             }}
             styles={{
               control: {
-                color: 'var(--mantine-color-indigo-7)',
-                fontSize: 'var(--mantine-font-size-sm)',
-                fontWeight: 600
-              }
+                color: "var(--mantine-color-indigo-7)",
+                fontSize: "var(--mantine-font-size-sm)",
+                fontWeight: 600,
+              },
             }}
           >
-            {nameNode}{" "}{comment.content}
+            {nameNode} {comment.content}
           </Spoiler>
         </Box>
 
         <Group justify="flex-start" gap="xs" mt={4}>
-          <Text size="xs" c="navy.5" style={{ whiteSpace: "nowrap" }}>{comment.timeAgo}</Text>
+          <Text size="xs" c="navy.5" style={{ whiteSpace: "nowrap" }}>
+            {comment.timeAgo}
+          </Text>
           {onReplyClick ? (
             <Button
               variant="subtle"
@@ -128,17 +155,28 @@ export function LSPostCommentCard({
               position="bottom-end"
               styles={{
                 dropdown: { padding: "6px" },
-                item: { borderRadius: "var(--mantine-radius-md)", fontWeight: 600, color: "var(--ls-text-strong)" },
+                item: {
+                  borderRadius: "var(--mantine-radius-md)",
+                  fontWeight: 600,
+                  color: "var(--ls-text-strong)",
+                },
               }}
               id={menuId}
             >
               <Menu.Target>
-                <ActionIcon onClick={noPropagate()} variant="subtle" color="navy.6" aria-label="Comment options">
+                <ActionIcon
+                  onClick={noPropagate()}
+                  variant="subtle"
+                  color="navy.6"
+                  aria-label="Comment options"
+                >
                   <IconDots size={16} />
                 </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Item onClick={noPropagate(onReportClick)}>Report</Menu.Item>
+                <Menu.Item onClick={noPropagate(onReportClick)}>
+                  Report
+                </Menu.Item>
               </Menu.Dropdown>
             </Menu>
           ) : null}
@@ -147,13 +185,23 @@ export function LSPostCommentCard({
 
       {showActions ? (
         <UnstyledButton
-          style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "4px", borderRadius: 999, flexShrink: 0 }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "4px",
+            borderRadius: 999,
+            flexShrink: 0,
+          }}
           onClick={noPropagate(onLikeClick)}
         >
           {comment.isLiked ? (
             <IconHeartFilled size={18} style={{ color: "#e03131" }} />
           ) : (
-            <IconHeart size={18} style={{ color: "var(--mantine-color-navy-6)" }} />
+            <IconHeart
+              size={18}
+              style={{ color: "var(--mantine-color-navy-6)" }}
+            />
           )}
         </UnstyledButton>
       ) : null}

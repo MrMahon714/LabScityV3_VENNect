@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { TAGS_SEARCH_SIZE } from "@/lib/constants/profile";
 import type { ApiResponse } from "@/lib/types/api";
+import { buildOpenAlexUrl } from "@/lib/utils/openalex-client";
 import type { Tag } from "@/lib/validations/profile";
 import { createClient } from "@/supabase/server";
 
@@ -57,9 +58,12 @@ export async function GET(request: Request) {
   let openalex: Tag[] = [];
   if (q.length >= 2) {
     try {
-      const url =
-        `https://api.openalex.org/topics?search=${encodeURIComponent(q)}` +
-        `&per_page=${limit}&select=id,display_name`;
+      const url = buildOpenAlexUrl("/topics", {
+        search: q,
+        per_page: limit,
+        select: "id,display_name",
+      });
+
       const res = await fetch(url, { next: { revalidate: 60 * 60 * 24 } });
       if (res.ok) {
         const { results } = (await res.json()) as {

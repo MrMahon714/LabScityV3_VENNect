@@ -1,6 +1,5 @@
 "use client";
 
-import { TagValue } from "@/lib/types/data";
 import {
   Combobox,
   Divider,
@@ -12,6 +11,7 @@ import {
   useCombobox,
 } from "@mantine/core";
 import { useMemo } from "react";
+import type { TagValue } from "@/lib/types/data";
 
 export interface LSTagsInputProps {
   value: TagValue[];
@@ -94,7 +94,9 @@ export function LSTagsInput({
   };
 
   const remove = (target: TagValue) =>
-    onChange(value.filter((t) => !(t.id === target.id && t.name === target.name)));
+    onChange(
+      value.filter((t) => !(t.id === target.id && t.name === target.name)),
+    );
 
   return (
     <Combobox store={combobox} onOptionSubmit={handleSubmit} shadow="md">
@@ -103,8 +105,12 @@ export function LSTagsInput({
           label={label}
           error={error}
           rightSection={
-            isFetching ? <Loader size="xs" /> : (
-              <Text fz="xs" c="dimmed" pr={4}>{value.length}/{max}</Text>
+            isFetching ? (
+              <Loader size="xs" />
+            ) : (
+              <Text fz="xs" c="dimmed" pr={4}>
+                {value.length}/{max}
+              </Text>
             )
           }
           onClick={() => combobox.openDropdown()}

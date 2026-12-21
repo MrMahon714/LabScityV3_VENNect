@@ -23,9 +23,7 @@ export const metadata: Metadata = {
   description: "Update a research opportunity on LabScity.",
 };
 
-export default async function EditJobRoutePage({
-  params,
-}: EditJobRouteProps) {
+export default async function EditJobRoutePage({ params }: EditJobRouteProps) {
   const { job_id } = await params;
   const numericJobId = Number(job_id);
 

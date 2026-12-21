@@ -14,13 +14,13 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/use-auth";
+import { FeedPostCard } from "@/components/feed/home-feed";
+import { useSetSavedPost } from "@/components/feed/use-feed";
 import { usePostDetail } from "@/components/feed/use-post-detail";
 import { LSSpinner } from "@/components/ui/ls-spinner";
 import { searchUserContent } from "@/lib/actions/data";
-import type { searchResult } from "@/lib/types/data";
-import { FeedPostCard } from "@/components/feed/home-feed";
-import { useSetSavedPost } from "@/components/feed/use-feed";
 import { usePostActions } from "@/lib/actions/use-post-actions";
+import type { searchResult } from "@/lib/types/data";
 
 const FULL_RESULTS_LIMIT = 50;
 type SearchFilter = "all" | "users" | "posts" | "groups";
@@ -49,12 +49,12 @@ function SearchPostResult({
 }: {
   postId: string;
   currentUserId: string | null;
-  onRemove: () => void
+  onRemove: () => void;
 }) {
   const router = useRouter();
   const { data, isLoading, isError } = usePostDetail(postId);
   const actions = usePostActions(postId, { onDeleted: onRemove });
-  const setSavedPost = useSetSavedPost(currentUserId ?? '');
+  const setSavedPost = useSetSavedPost(currentUserId ?? "");
 
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(
     null,
@@ -76,12 +76,12 @@ function SearchPostResult({
         <Text c="red">Failed to load post.</Text>
       </Paper>
     );
-  } 
+  }
 
   return (
-    <FeedPostCard 
-      post={data.data} 
-      currentUserId={currentUserId} 
+    <FeedPostCard
+      post={data.data}
+      currentUserId={currentUserId}
       commentOpen={activeCommentPostId === postId}
       onToggleComments={() =>
         setActiveCommentPostId((c) => (c === postId ? null : postId))
@@ -89,7 +89,7 @@ function SearchPostResult({
       onAddComment={async (postId, values) => await actions.addComment(values)}
       onLike={() => actions.toggleLike()}
       onDelete={() => actions.remove()}
-      onSetSaved={(postId, save) => setSavedPost.mutate({ postId, save })} 
+      onSetSaved={(postId, save) => setSavedPost.mutate({ postId, save })}
     />
   );
 }
@@ -246,7 +246,11 @@ export default function SearchPage() {
                       key={`post-${result.id}`}
                       postId={result.id}
                       currentUserId={user?.id ?? null}
-                      onRemove={() => setResults((prev) => prev.filter((r) => r.id !== result.id))}
+                      onRemove={() =>
+                        setResults((prev) =>
+                          prev.filter((r) => r.id !== result.id),
+                        )
+                      }
                     />
                   ))}
                 </SearchSection>

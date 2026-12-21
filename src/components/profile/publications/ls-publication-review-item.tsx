@@ -1,17 +1,11 @@
-import {
-  Anchor,
-  Badge,
-  Checkbox,
-  Group,
-  Stack,
-  Text,
-} from "@mantine/core";
-import {
-  IconLink,
-} from "@tabler/icons-react";
+import { Anchor, Badge, Checkbox, Group, Stack, Text } from "@mantine/core";
+import { IconLink } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { ParsedOpenAlexWork } from "@/lib/types/publication";
-import { OPENALEX_WORK_TYPE_LABELS, PUB_PRODUCT_TYPE_ICONS } from "@/lib/constants/openalex";
+import {
+  OPENALEX_WORK_TYPE_LABELS,
+  PUB_PRODUCT_TYPE_ICONS,
+} from "@/lib/constants/openalex";
+import type { ParsedOpenAlexWork } from "@/lib/types/publication";
 
 const PUB_DATE_FMT = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
@@ -59,7 +53,12 @@ export default function LSPublicationReviewItem({
       }}
     >
       <Group wrap="nowrap" align="flex-start" gap="sm">
-        <Checkbox.Indicator radius='sm' checked={selected} mt={2} color="var(--ls-accent)" />
+        <Checkbox.Indicator
+          radius="sm"
+          checked={selected}
+          mt={2}
+          color="var(--ls-accent)"
+        />
 
         <Stack gap={6} style={{ minWidth: 0, flex: 1 }}>
           {/* Type + title */}
@@ -78,7 +77,13 @@ export default function LSPublicationReviewItem({
             </Badge>
           </Group>
 
-          <Text fz="sm" fw="600" c="var(--ls-text-strong)" lh="1.4rem" lineClamp={2}>
+          <Text
+            fz="sm"
+            fw="600"
+            c="var(--ls-text-strong)"
+            lh="1.4rem"
+            lineClamp={2}
+          >
             {pub.title}
           </Text>
 
@@ -107,7 +112,12 @@ export default function LSPublicationReviewItem({
               c="indigo.8"
               fz="xs"
               onClick={(e) => e.stopPropagation()}
-              style={{ display: "inline-flex", alignItems: "center", gap: 4, width: "fit-content" }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                width: "fit-content",
+              }}
             >
               <IconLink size="0.8rem" color="var(--mantine-color-indigo-8)" />
               doi.org/{pub.doi}

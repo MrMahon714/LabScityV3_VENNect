@@ -129,13 +129,20 @@ export function LSCollaborationIntentModal({
             />
 
             <Group justify="flex-end">
-              <Button variant="default" onClick={onClose} disabled={saveMutation.isPending}>
+              <Button
+                variant="default"
+                onClick={onClose}
+                disabled={saveMutation.isPending}
+              >
                 Cancel
               </Button>
               <Button
                 loading={saveMutation.isPending}
                 onClick={() =>
-                  saveMutation.mutate({ seekingDescription: value, seekingVisible: visible })
+                  saveMutation.mutate({
+                    seekingDescription: value,
+                    seekingVisible: visible,
+                  })
                 }
               >
                 Save

@@ -1,12 +1,21 @@
-//Page for users to send forgot password email 
+//Page for users to send forgot password email
 
 "use client";
 
-import { useState } from "react";
+import {
+  Alert,
+  Anchor,
+  Box,
+  Button,
+  Paper,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import Link from "next/link";
-import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
-import { Paper, Stack, Box, Text, TextInput, Anchor, Button, Alert } from "@mantine/core";
+import { useState } from "react";
 import { useIsMobile } from "@/app/use-is-mobile";
+import { LSAuthLogo } from "@/components/auth/ls-auth-logo";
 import { forgotPasswordAction } from "@/lib/actions/auth";
 
 const inputStyles = {
@@ -63,7 +72,11 @@ export default function ForgotPasswordPage() {
         <Stack gap="md" align="center">
           <Box
             h={100}
-            style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <LSAuthLogo
               width={200}
@@ -73,7 +86,9 @@ export default function ForgotPasswordPage() {
             />
           </Box>
 
-          <Text fz="lg" fw={600} c="var(--ls-text-strong)">Enter your email to reset your password:</Text>
+          <Text fz="lg" fw={600} c="var(--ls-text-strong)">
+            Enter your email to reset your password:
+          </Text>
 
           {errorMessage && (
             <Alert color="red" title="Unable to Send Email" w="100%">
@@ -90,9 +105,16 @@ export default function ForgotPasswordPage() {
           <Box
             w="100%"
             maw="18.5rem"
-            style={{ display: "flex", flexDirection: "column", gap: "0.1rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.1rem",
+              alignItems: "flex-start",
+            }}
           >
-            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>Email</Text>
+            <Text fz="md" fw={600} c="var(--ls-text-strong)" lh={1.5}>
+              Email
+            </Text>
             <TextInput
               value={email}
               onChange={(event) => setEmail(event.currentTarget.value)}

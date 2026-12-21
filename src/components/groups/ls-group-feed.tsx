@@ -2,6 +2,7 @@
 
 import { Divider, Stack, Text } from "@mantine/core";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { LSCommentComposer } from "@/components/feed/ls-comment-composer";
 import { LSPostCard } from "@/components/feed/ls-post-card";
 import { LSPostCommentCard } from "@/components/feed/ls-post-comment-card";
@@ -9,15 +10,14 @@ import { LSPostComposer } from "@/components/feed/ls-post-composer";
 import type { LSGroupFeedProps } from "@/components/groups/ls-group-layout.types";
 import { useGroupFeed } from "@/components/groups/use-group-feed";
 import { ReportOverlay } from "@/components/report/report-overlay";
-import { CreatePostCard, FeedPostCard } from "../feed/home-feed";
-import { useAuth } from "../auth/use-auth";
-import { useUserProfile } from "../profile/use-profile";
 import { usePostActions } from "@/lib/actions/use-post-actions";
-import { useSetSavedPost } from "../feed/use-feed";
-import { useState } from "react";
-import { FeedPostItem } from "@/lib/types/feed";
-import { PostFollowButton } from "../feed/post-follow-button";
 import { groupKeys } from "@/lib/query-keys";
+import type { FeedPostItem } from "@/lib/types/feed";
+import { useAuth } from "../auth/use-auth";
+import { CreatePostCard, FeedPostCard } from "../feed/home-feed";
+import { PostFollowButton } from "../feed/post-follow-button";
+import { useSetSavedPost } from "../feed/use-feed";
+import { useUserProfile } from "../profile/use-profile";
 
 /**
  * Group-scoped feed: identical UI to HomeFeed but backed by useGroupFeed,
@@ -48,13 +48,13 @@ export function LSGroupFeed(props: LSGroupFeedProps) {
     currentUserId,
   } = useGroupFeed(props);
 
-  const profile = useUserProfile(currentUserId ?? '').data;
-  const currentUserName = profile ? `${profile?.first_name} ${profile?.last_name}` : 'Current User'
-  
-  
+  const profile = useUserProfile(currentUserId ?? "").data;
+  const currentUserName = profile
+    ? `${profile?.first_name} ${profile?.last_name}`
+    : "Current User";
 
   return (
-    <Stack gap="lg" maw='700' mx='auto'>
+    <Stack gap="lg" maw="700" mx="auto">
       <ReportOverlay
         open={reportTarget !== null}
         title={reportTarget?.type === "post" ? "Report post" : "Report comment"}
@@ -102,7 +102,7 @@ export function LSGroupFeed(props: LSGroupFeedProps) {
         onToggleComposer={() => setIsComposerOpen(!isComposerOpen)}
         onSubmit={handleSubmitPost}
         isPending={createPostMutation.isPending}
-        type='group'
+        type="group"
       />
 
       {isFeedLoading ? (
@@ -131,7 +131,7 @@ export function LSGroupFeed(props: LSGroupFeedProps) {
 }
 
 // TODO: The actions in this card don't update the correct caches for the group feed, so things like liking
-//  saving, commenting, etc. will not propagate to the group feed until refresh.  
+//  saving, commenting, etc. will not propagate to the group feed until refresh.
 function GroupFeedPostCard({
   post,
   currentUserId,
@@ -142,22 +142,24 @@ function GroupFeedPostCard({
   const actions = usePostActions(post.id, {
     extraInvalidateKeys: [[...groupKeys.all, "feed"]],
   });
-  const setSavedPost = useSetSavedPost(currentUserId ?? '');
+  const setSavedPost = useSetSavedPost(currentUserId ?? "");
 
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(
     null,
   );
 
   return (
-    <FeedPostCard 
+    <FeedPostCard
       post={post}
       currentUserId={currentUserId}
       commentOpen={activeCommentPostId === post.id}
-      onToggleComments={() => setActiveCommentPostId((c) => (c === post.id ? null : post.id))}
+      onToggleComments={() =>
+        setActiveCommentPostId((c) => (c === post.id ? null : post.id))
+      }
       onAddComment={async (postId, values) => await actions.addComment(values)}
       onLike={() => actions.toggleLike()}
       onDelete={() => actions.remove()}
-      onSetSaved={(postId, save) => setSavedPost.mutate({ postId, save })} 
+      onSetSaved={(postId, save) => setSavedPost.mutate({ postId, save })}
     />
-  )
+  );
 }

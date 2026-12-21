@@ -1,57 +1,62 @@
-import { Anchor, Text, Avatar, Group, Stack, Badge, Button, UnstyledButton, Divider } from "@mantine/core";
-import { CollabProfileProps } from "./collab-profile-types";
-import Link from "next/link";
-import PercentMatchBadge from "./percent-match-badge";
+import {
+  Anchor,
+  Avatar,
+  Badge,
+  Button,
+  Divider,
+  Group,
+  Stack,
+  Text,
+  UnstyledButton,
+} from "@mantine/core";
 import { IconMessageCircle, IconUserPlus } from "@tabler/icons-react";
-import classes from './collaborators.module.css'
-
-import { useToggleFollow } from "@/components/profile/use-toggle-follow";
+import Link from "next/link";
 import { useAuthContext } from "@/components/auth/auth-provider";
+import { useToggleFollow } from "@/components/profile/use-toggle-follow";
+import type { CollabProfileProps } from "./collab-profile-types";
+import classes from "./collaborators.module.css";
 import FollowButton from "./follow-button";
+import PercentMatchBadge from "./percent-match-badge";
 
-export default function CollabProfile (
-  {
-    percentMatch, 
-    collabUserId, 
-    firstName, 
-    lastName, 
-    avatarUrl, 
-    occupation,
-    workplace,
-    openToCollab = false,
-    isFollowing,
-    last,
-    closestTopics
-  }
-  : 
-  CollabProfileProps 
-) {
-  const userName = `${firstName} ${lastName}`.trim()
-  const initials = `${firstName[0]}${lastName[0]}`
+export default function CollabProfile({
+  percentMatch,
+  collabUserId,
+  firstName,
+  lastName,
+  avatarUrl,
+  occupation,
+  workplace,
+  openToCollab = false,
+  isFollowing,
+  last,
+  closestTopics,
+}: CollabProfileProps) {
+  const userName = `${firstName} ${lastName}`.trim();
+  const initials = `${firstName[0]}${lastName[0]}`;
   const hasMiddot = occupation && workplace;
 
   return (
     <>
       <Group
-        p='0.75rem 1rem'
-        wrap='nowrap' 
-        mr='1rem'
-        style={{ 
-          overflow: 'hidden' 
+        p="0.75rem 1rem"
+        wrap="nowrap"
+        mr="1rem"
+        style={{
+          overflow: "hidden",
         }}
       >
         <Anchor
           component={Link}
           href={`/profile/${collabUserId}`}
-          underline='never'
-          miw='0'
+          underline="never"
+          miw="0"
           draggable={false}
         >
-          <Group 
-            gap="sm" 
-            align="center" 
-            wrap='nowrap' 
-            style={{ overflow: 'hidden' }}
+          <Group
+            gap="sm"
+            align="center"
+            wrap="nowrap"
+            style={{ overflow: "hidden" }}
           >
             <Avatar
               size="md"
@@ -61,89 +66,66 @@ export default function CollabProfile (
             >
               {initials}
             </Avatar>
-            <Stack 
-              gap='0' 
-              flex='1'
-              style={{ overflow: 'hidden' }}
-            >
-              <Group gap='6' wrap='nowrap'>
-                <Text 
-                  component="span" 
-                  fw='600'
-                  fz='0.875rem'
-                  lh='0.875rem'
-                  style={{ display: 'inline' }}
-                  c='var(--mantine-color-text)'
+            <Stack gap="0" flex="1" style={{ overflow: "hidden" }}>
+              <Group gap="6" wrap="nowrap">
+                <Text
+                  component="span"
+                  fw="600"
+                  fz="0.875rem"
+                  lh="0.875rem"
+                  style={{ display: "inline" }}
+                  c="var(--mantine-color-text)"
                   className={classes.headerName}
                 >
                   {userName}
                 </Text>
-                {
-                  openToCollab &&
+                {openToCollab && (
                   <Badge
-                    color='green.2'
-                    c='green.9'
-                    tt='none'
-                    p='2px 6px'
-                    style={{flexShrink: 0}}
+                    color="green.2"
+                    c="green.9"
+                    tt="none"
+                    p="2px 6px"
+                    style={{ flexShrink: 0 }}
                   >
                     Open
                   </Badge>
-                }
+                )}
               </Group>
-              <Text
-                fz='0.6875rem'
-                fw='400'
-                c='dimmed'
-                truncate='end'
-                mt='2px'
-              >
-                {`${occupation || ''}${hasMiddot ? ' · ': ''}${workplace || ''}`}
+              <Text fz="0.6875rem" fw="400" c="dimmed" truncate="end" mt="2px">
+                {`${occupation || ""}${hasMiddot ? " · " : ""}${workplace || ""}`}
               </Text>
-              <Group 
-                gap='4px' 
-                mt='4px'
-              >
-                {
-                  closestTopics.map((topic, i) => 
-                    <Badge
-                      key={i}
-                      bg='gray.2'
-                      c='var(--mantine-color-text)'
-                      fw='500'
-                      tt='none'
-                      fz='0.625rem'
-                      p='1.5px 8px 2.5px 8px'
-                      style={{ cursor: 'pointer' }}
-                    >
-                      {topic}
-                    </Badge>
-                  )
-                }
+              <Group gap="4px" mt="4px">
+                {closestTopics.map((topic, i) => (
+                  <Badge
+                    key={i}
+                    bg="gray.2"
+                    c="var(--mantine-color-text)"
+                    fw="500"
+                    tt="none"
+                    fz="0.625rem"
+                    p="1.5px 8px 2.5px 8px"
+                    style={{ cursor: "pointer" }}
+                  >
+                    {topic}
+                  </Badge>
+                ))}
               </Group>
-              <PercentMatchBadge percentMatch={percentMatch}/>
+              <PercentMatchBadge percentMatch={percentMatch} />
             </Stack>
           </Group>
         </Anchor>
-        <Stack 
-          flex='1'
-          align='flex-end'
-          gap='6px'
-        >
-          <FollowButton 
-            targetUserId={collabUserId}
-            isFollowing={isFollowing}
-          />
-          <UnstyledButton p='4px'>
-            <IconMessageCircle 
-              size='1.25rem'
-              stroke='1.5'
-              color='var(--mantine-color-dimmed)'
+        <Stack flex="1" align="flex-end" gap="6px">
+          <FollowButton targetUserId={collabUserId} isFollowing={isFollowing} />
+          <UnstyledButton p="4px">
+            <IconMessageCircle
+              size="1.25rem"
+              stroke="1.5"
+              color="var(--mantine-color-dimmed)"
             />
           </UnstyledButton>
         </Stack>
       </Group>
-      { !last && <Divider mr='1rem' color="var(--ls-border)"/> }
+      {!last && <Divider mr="1rem" color="var(--ls-border)" />}
     </>
-  )
-};
+  );
+}

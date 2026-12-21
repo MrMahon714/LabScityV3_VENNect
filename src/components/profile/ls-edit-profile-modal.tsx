@@ -1,36 +1,36 @@
 import {
-  Modal,
-  Stack,
-  Group,
-  TextInput,
-  Textarea,
   Autocomplete,
-  Select,
-  Switch,
   Button,
+  FileButton,
+  Group,
   Loader,
+  Modal,
+  Select,
+  Stack,
+  Switch,
+  Textarea,
+  TextInput,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { IconSparkles } from "@tabler/icons-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { useUserProfile } from "@/components/profile/use-profile";
-import { updateProfileAction } from "@/lib/actions/profile";
 import {
   getOpenToCollaboration,
   setOpenToCollaboration,
 } from "@/lib/actions/collaboration";
-import { CAREER_STAGES, CAREER_STAGE_LABELS } from "@/lib/constants/matching";
+import { updateProfileAction } from "@/lib/actions/profile";
+import { CAREER_STAGE_LABELS, CAREER_STAGES } from "@/lib/constants/matching";
 import { profileKeys } from "@/lib/query-keys";
-import { useEffect, useMemo, useState } from "react";
+import type { User } from "@/lib/types/feed";
 import {
-  updateProfileSchema,
   type UpdateProfileValues,
+  updateProfileSchema,
 } from "@/lib/validations/profile";
-import { useDebouncedValue } from "@mantine/hooks";
 import { useLocationSearch, useSkillSearch } from "./use-profile-search";
-import { User } from "@/lib/types/feed";
-import { IconSparkles } from "@tabler/icons-react";
-import { FileButton } from "@mantine/core";
 
 interface EditProfileFormValues {
   firstName: string;
@@ -90,10 +90,14 @@ export interface LSEditProfileModalProps {
   userId: string;
 }
 
-export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileModalProps) {
+export function LSEditProfileModal({
+  opened,
+  onClose,
+  userId,
+}: LSEditProfileModalProps) {
   const queryClient = useQueryClient();
   const { data: profile } = useUserProfile(userId);
-  
+
   const initialValues = useMemo(() => profileToEditValues(profile), [profile]);
 
   const { data: openToCollaboration = true } = useQuery({
@@ -116,7 +120,8 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
       openToCollaboration?: boolean;
     }) => {
       const res = await updateProfileAction(values);
-      if (!res.success) throw new Error(res.error ?? "Failed to update profile");
+      if (!res.success)
+        throw new Error(res.error ?? "Failed to update profile");
 
       if (nextOpenToCollaboration !== undefined) {
         const collabRes = await setOpenToCollaboration(nextOpenToCollaboration);
@@ -157,7 +162,7 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
     }
   }, [opened, initialValues, openToCollaboration]);
 
-    const handleSubmit = form.onSubmit((values) => {
+  const handleSubmit = form.onSubmit((values) => {
     const { openToCollaboration: wantsOpen, ...profileValues } = values;
 
     const result = updateProfileSchema.safeParse(profileValues);
@@ -231,7 +236,8 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
 
   const [locationSearch, setLocationSearch] = useState("");
   const [debouncedLocation] = useDebouncedValue(locationSearch, 500);
-  const { data: locationResults, isFetching: isLocationFetching } = useLocationSearch(debouncedLocation);
+  const { data: locationResults, isFetching: isLocationFetching } =
+    useLocationSearch(debouncedLocation);
 
   const locationOptions = useMemo(
     () => (locationResults ?? []).map((r) => r.display_name),
@@ -265,7 +271,7 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
             />
           </Group>
 
-                      <Stack gap="4">
+          <Stack gap="4">
             <Textarea
               label="About"
               placeholder="Tell others about yourself..."
@@ -274,7 +280,9 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
               {...form.getInputProps("about")}
             />
             <FileButton
-              onChange={(file) => console.log("Resume uploaded for About Me:", file)}
+              onChange={(file) =>
+                console.log("Resume uploaded for About Me:", file)
+              }
               accept=".pdf,.doc,.docx,.txt"
             >
               {(props: any) => (
@@ -297,7 +305,7 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
             key={form.key("workplace")}
             {...form.getInputProps("workplace")}
           />
-          
+
           <TextInput
             label="Occupation"
             placeholder="Select or type..."
@@ -335,7 +343,7 @@ export function LSEditProfileModal({ opened, onClose, userId }: LSEditProfileMod
             label="Time Zone"
             placeholder="Select your time zone"
             data={timezones}
-            comboboxProps={{ shadow: 'md' }}
+            comboboxProps={{ shadow: "md" }}
             searchable
             clearable
             nothingFoundMessage="No matching time zone"

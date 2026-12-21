@@ -1,6 +1,6 @@
 .navItems:hover {
-    background: rgb(255, 255, 255, 0.3);
+  background: rgb(255, 255, 255, 0.3);
 }
 .navItems * {
-    overflow: visible !important;
+  overflow: visible !important;
 }

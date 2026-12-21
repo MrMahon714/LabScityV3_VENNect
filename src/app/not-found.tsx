@@ -1,21 +1,30 @@
-import { Text, Flex } from "@mantine/core";
+import { Flex, Text } from "@mantine/core";
 import { IconMoodSad } from "@tabler/icons-react";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <Flex align="center" justify="center" direction="column" w="100vw" h="100vh" c="var(--ls-text-strong)">
+    <Flex
+      align="center"
+      justify="center"
+      direction="column"
+      w="100vw"
+      h="100vh"
+      c="var(--ls-text-strong)"
+    >
       <Text ta="center">Oh no! That's a</Text>
-      <Text fz="h1" fw="bolder">404</Text>
+      <Text fz="h1" fw="bolder">
+        404
+      </Text>
 
       <Flex align="center" justify="center" direction="row" gap="xs">
         <Text>This page does not exist...</Text>
         <IconMoodSad />
       </Flex>
 
-      <Link href='/home'>
+      <Link href="/home">
         <Text>Return Home</Text>
       </Link>
-    </Flex >
+    </Flex>
   );
 }

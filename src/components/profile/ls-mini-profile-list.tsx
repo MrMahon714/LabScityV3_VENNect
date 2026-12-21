@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Box,
   Button,
@@ -10,9 +9,10 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
+import { useState } from "react";
 import LSMiniProfile from "@/components/profile/ls-mini-profile";
-import { PROFILE_SIDEBAR_LIST_MAX_HEIGHT } from "@/components/profile/profile-sidebar-constants";
 import LSProfileListModal from "@/components/profile/ls-profile-list-modal";
+import { PROFILE_SIDEBAR_LIST_MAX_HEIGHT } from "@/components/profile/profile-sidebar-constants";
 import type { User } from "@/lib/types/feed";
 
 const DEFAULT_INLINE_LIMIT = 6;
@@ -98,7 +98,11 @@ export default function LSMiniProfileList({
             )}
           </>
         ) : (
-          <Center><Text size="sm" c="navy.6">Nothing to see here!</Text></Center>
+          <Center>
+            <Text size="sm" c="navy.6">
+              Nothing to see here!
+            </Text>
+          </Center>
         )}
       </Stack>
       {profiles && hasOverflow && (

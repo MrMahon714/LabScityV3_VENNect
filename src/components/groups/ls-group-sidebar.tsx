@@ -152,7 +152,8 @@ export function LSGroupSidebar({
             </Text>
           ) : (
             groups.map((group) => {
-              const active = view === "mine" && group.group_id === activeGroupId;
+              const active =
+                view === "mine" && group.group_id === activeGroupId;
               return (
                 <UnstyledButton
                   key={group.group_id}
@@ -179,7 +180,12 @@ export function LSGroupSidebar({
                       {initials(group.name)}
                     </Avatar>
                     <Box style={{ flex: 1, minWidth: 0 }}>
-                      <Text fw={600} size="sm" c="var(--ls-text-strong)" truncate>
+                      <Text
+                        fw={600}
+                        size="sm"
+                        c="var(--ls-text-strong)"
+                        truncate
+                      >
                         {group.name}
                       </Text>
                       <Text size="xs" c="var(--ls-text-muted)">

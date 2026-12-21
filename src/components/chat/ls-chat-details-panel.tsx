@@ -6,14 +6,18 @@ import {
   Button,
   Divider,
   Group,
-  ScrollArea,
   Loader,
+  ScrollArea,
   Stack,
   Text,
   Title,
   UnstyledButton,
 } from "@mantine/core";
-import { IconExternalLink, IconLogout, IconUsersGroup } from "@tabler/icons-react";
+import {
+  IconExternalLink,
+  IconLogout,
+  IconUsersGroup,
+} from "@tabler/icons-react";
 import Link from "next/link";
 
 export interface ChatParticipant {
@@ -41,7 +45,9 @@ export interface LSChatDetailsPanelProps {
 
 export function participantName(p: ChatParticipant) {
   return (
-    `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim() || p.email || "Researcher"
+    `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim() ||
+    p.email ||
+    "Researcher"
   );
 }
 
@@ -110,7 +116,13 @@ export function LSChatDetailsPanel({
 
             {other.about ? (
               <Box>
-                <Text size="xs" fw={700} tt="uppercase" c="var(--ls-text-muted)" mb={4}>
+                <Text
+                  size="xs"
+                  fw={700}
+                  tt="uppercase"
+                  c="var(--ls-text-muted)"
+                  mb={4}
+                >
                   About
                 </Text>
                 <Text size="sm" c="var(--ls-text-body)" lh={1.6} lineClamp={8}>
@@ -139,7 +151,8 @@ export function LSChatDetailsPanel({
                 {title}
               </Title>
               <Text size="sm" c="var(--ls-text-muted)">
-                {participants.length} member{participants.length === 1 ? "" : "s"}
+                {participants.length} member
+                {participants.length === 1 ? "" : "s"}
               </Text>
             </Stack>
 
@@ -157,7 +170,13 @@ export function LSChatDetailsPanel({
             ) : null}
 
             <Box>
-              <Text size="xs" fw={700} tt="uppercase" c="var(--ls-text-muted)" mb={6}>
+              <Text
+                size="xs"
+                fw={700}
+                tt="uppercase"
+                c="var(--ls-text-muted)"
+                mb={6}
+              >
                 Members
               </Text>
               <Stack gap={2}>
@@ -181,7 +200,12 @@ export function LSChatDetailsPanel({
                           {initials(name)}
                         </Avatar>
                         <Box style={{ flex: 1, minWidth: 0 }}>
-                          <Text size="sm" fw={600} c="var(--ls-text-strong)" truncate>
+                          <Text
+                            size="sm"
+                            fw={600}
+                            c="var(--ls-text-strong)"
+                            truncate
+                          >
                             {name}
                             {p.user_id === currentUserId ? " (you)" : ""}
                           </Text>
@@ -201,8 +225,7 @@ export function LSChatDetailsPanel({
             <Divider color="var(--ls-border)" />
 
             <Text size="xs" c="var(--ls-text-muted)" ta="center">
-              This chat belongs to the group. Leave the group to leave the
-              chat.
+              This chat belongs to the group. Leave the group to leave the chat.
             </Text>
           </>
         )}

@@ -2,16 +2,25 @@
 
 import {
   Box,
-  Button, Combobox, Divider, Group, Modal, Pill, PillsInput,
-  ScrollArea, Stack, Text, useCombobox,
+  Button,
+  Combobox,
+  Divider,
+  Group,
+  Modal,
+  Pill,
+  PillsInput,
+  ScrollArea,
+  Stack,
+  Text,
+  useCombobox,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useMemo, useState } from "react";
-import { useTagSearch } from "./use-profile-search";
-import { useUserProfile, useUpdateDeclaredTags } from "./use-profile";
-import type { DeclaredTagValue } from "@/lib/validations/profile";
 import { IconSparklesFilled, IconTags } from "@tabler/icons-react";
+import { useEffect, useMemo, useState } from "react";
 import { MAX_PROFILE_TAGS } from "@/lib/constants/profile";
+import type { DeclaredTagValue } from "@/lib/validations/profile";
+import { useUpdateDeclaredTags, useUserProfile } from "./use-profile";
+import { useTagSearch } from "./use-profile-search";
 
 export interface LSAddTagsModalProps {
   opened: boolean;
@@ -19,7 +28,11 @@ export interface LSAddTagsModalProps {
   userId: string;
 }
 
-export function LSAddTagsModal({ opened, onClose, userId }: LSAddTagsModalProps) {
+export function LSAddTagsModal({
+  opened,
+  onClose,
+  userId,
+}: LSAddTagsModalProps) {
   const { data: profile } = useUserProfile(userId);
   const [tags, setTags] = useState<DeclaredTagValue[]>([]);
   const updateTags = useUpdateDeclaredTags(userId, onClose);
@@ -36,7 +49,12 @@ export function LSAddTagsModal({ opened, onClose, userId }: LSAddTagsModalProps)
           <Group align="flex-start" justify="space-between" w="100%">
             <Modal.Title>
               <Group>
-                <Box bg="var(--ls-icon-badge-bg)" c="var(--ls-icon-badge-color)" bdrs="md" p="8">
+                <Box
+                  bg="var(--ls-icon-badge-bg)"
+                  c="var(--ls-icon-badge-color)"
+                  bdrs="md"
+                  p="8"
+                >
                   <IconTags />
                 </Box>
                 <Stack gap="0">
@@ -55,7 +73,9 @@ export function LSAddTagsModal({ opened, onClose, userId }: LSAddTagsModalProps)
           <Stack gap="lg">
             <LSDeclaredTagsInput value={tags} onChange={setTags} />
             <Group justify="flex-end">
-              <Button variant="default" onClick={onClose}>Cancel</Button>
+              <Button variant="default" onClick={onClose}>
+                Cancel
+              </Button>
               <Button
                 onClick={() => updateTags.mutate({ tags })}
                 loading={updateTags.isPending}
@@ -105,7 +125,8 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
     takenNames.has(trimmed.toLowerCase()) ||
     results.some((r) => r.name.toLowerCase() === trimmed.toLowerCase());
 
-  const canCreate = trimmed.length >= 2 && isSettled && !hasExactMatch && !atMax;
+  const canCreate =
+    trimmed.length >= 2 && isSettled && !hasExactMatch && !atMax;
 
   const handleSubmit = (optionValue: string) => {
     if (optionValue === "$create") {
@@ -123,7 +144,9 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
   };
 
   const remove = (target: DeclaredTagValue) =>
-    onChange(value.filter((t) => !(t.id === target.id && t.name === target.name)));
+    onChange(
+      value.filter((t) => !(t.id === target.id && t.name === target.name)),
+    );
 
   return (
     <Stack gap="xs">
@@ -131,7 +154,11 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
         <Combobox.DropdownTarget>
           <PillsInput
             label="Research Areas"
-            rightSection={<Text fz="xs" c="dimmed" pr={4}>{value.length}/{MAX_PROFILE_TAGS}</Text>}
+            rightSection={
+              <Text fz="xs" c="dimmed" pr={4}>
+                {value.length}/{MAX_PROFILE_TAGS}
+              </Text>
+            }
             onClick={() => combobox.openDropdown()}
           >
             <Pill.Group>
@@ -144,7 +171,9 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
                   c={tag.id === null ? "var(--ls-text-strong)" : "indigo.9"}
                 >
                   <Group gap={4} wrap="nowrap">
-                    {tag.id === null && <IconSparklesFilled size='1rem' opacity={0.6} />}
+                    {tag.id === null && (
+                      <IconSparklesFilled size="1rem" opacity={0.6} />
+                    )}
                     <span>{tag.name}</span>
                   </Group>
                 </Pill>
@@ -155,7 +184,11 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
                   value={search}
                   disabled={atMax}
                   placeholder={
-                    atMax ? "Limit reached" : value.length ? "" : "e.g. Structural Biology"
+                    atMax
+                      ? "Limit reached"
+                      : value.length
+                        ? ""
+                        : "e.g. Structural Biology"
                   }
                   onFocus={() => combobox.openDropdown()}
                   onBlur={() => combobox.closeDropdown()}
@@ -178,7 +211,7 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
 
         <Combobox.Dropdown>
           <Combobox.Options>
-            <Stack gap='4'>
+            <Stack gap="4">
               <ScrollArea.Autosize mah={220} type="scroll">
                 {options}
                 {!options.length && (
@@ -194,9 +227,11 @@ function LSDeclaredTagsInput({ value, onChange }: LSDeclaredTagsInputProps) {
 
               {canCreate && (
                 <>
-                  <Divider/>
+                  <Divider />
                   <Combobox.Option value="$create">
-                    <Text fz="sm">+ Add <b>“{trimmed}”</b> as a custom area</Text>
+                    <Text fz="sm">
+                      + Add <b>“{trimmed}”</b> as a custom area
+                    </Text>
                   </Combobox.Option>
                 </>
               )}

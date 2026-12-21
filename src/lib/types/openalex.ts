@@ -1,9 +1,15 @@
-import { OPENALEX_WORK_TYPE_LABELS } from "../constants/openalex";
+import type { OPENALEX_WORK_TYPE_LABELS } from "../constants/openalex";
 
-export type OpenAlexTypeDesignation = "publication" | "product" | "publication_product";
+export type OpenAlexTypeDesignation =
+  | "publication"
+  | "product"
+  | "publication_product";
 export type OpenAlexWorkType = keyof typeof OPENALEX_WORK_TYPE_LABELS;
 
-export const OPENALEX_TYPE_DESIGNATIONS: Record<OpenAlexWorkType, OpenAlexTypeDesignation> = {
+export const OPENALEX_TYPE_DESIGNATIONS: Record<
+  OpenAlexWorkType,
+  OpenAlexTypeDesignation
+> = {
   journal_article: "publication",
   book: "publication",
   book_chapter: "publication",

@@ -105,9 +105,9 @@ export function parsePostContent(
   }
 
   try {
-    const parsed = JSON.parse(raw.slice(POST_CONTENT_PREFIX.length)) as Partial<
-      StructuredPostPayload
-    >;
+    const parsed = JSON.parse(
+      raw.slice(POST_CONTENT_PREFIX.length),
+    ) as Partial<StructuredPostPayload>;
 
     const bodyText = normalizeText(parsed.bodyText ?? "");
     const title =

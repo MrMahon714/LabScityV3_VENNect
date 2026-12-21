@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
 import { MantineProvider, type MantineProviderProps } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import {
-	QueryClient,
-	QueryClientProvider,
-	type DefaultOptions,
+  type DefaultOptions,
+  QueryClient,
+  QueryClientProvider,
 } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { theme } from "@/lib/constants/theme";
 
 /**
@@ -16,30 +16,30 @@ import { theme } from "@/lib/constants/theme";
  * @returns A new QueryClient instance.
  */
 export function createTestQueryClient(
-	defaultOptions?: DefaultOptions,
+  defaultOptions?: DefaultOptions,
 ): QueryClient {
-	return new QueryClient({
-		defaultOptions: {
-			queries: {
-				retry: false,
-				refetchOnWindowFocus: false,
-				...defaultOptions?.queries,
-			},
-			mutations: {
-				...defaultOptions?.mutations,
-			},
-		},
-	});
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        refetchOnWindowFocus: false,
+        ...defaultOptions?.queries,
+      },
+      mutations: {
+        ...defaultOptions?.mutations,
+      },
+    },
+  });
 }
 
 /** Props for the TestProviders wrapper. */
 interface TestProvidersProps {
-	/** React tree to wrap with Mantine + QueryClient + Notifications. */
-	children: ReactNode;
-	/** Optional QueryClient; a new one is created if not provided. */
-	queryClient?: QueryClient;
-	/** Optional MantineProvider props (e.g. theme overrides). */
-	mantineProps?: Partial<MantineProviderProps>;
+  /** React tree to wrap with Mantine + QueryClient + Notifications. */
+  children: ReactNode;
+  /** Optional QueryClient; a new one is created if not provided. */
+  queryClient?: QueryClient;
+  /** Optional MantineProvider props (e.g. theme overrides). */
+  mantineProps?: Partial<MantineProviderProps>;
 }
 
 /**
@@ -49,19 +49,22 @@ interface TestProvidersProps {
  * @param props - children, optional queryClient, optional mantineProps.
  */
 export function TestProviders({
-	children,
-	queryClient,
-	mantineProps,
+  children,
+  queryClient,
+  mantineProps,
 }: TestProvidersProps) {
-	const client = queryClient ?? createTestQueryClient();
+  const client = queryClient ?? createTestQueryClient();
 
-	return (
-		<QueryClientProvider client={client}>
-			<MantineProvider theme={theme} defaultColorScheme="light" {...mantineProps}>
-				<Notifications />
-				{children}
-			</MantineProvider>
-		</QueryClientProvider>
-	);
+  return (
+    <QueryClientProvider client={client}>
+      <MantineProvider
+        theme={theme}
+        defaultColorScheme="light"
+        {...mantineProps}
+      >
+        <Notifications />
+        {children}
+      </MantineProvider>
+    </QueryClientProvider>
+  );
 }
-

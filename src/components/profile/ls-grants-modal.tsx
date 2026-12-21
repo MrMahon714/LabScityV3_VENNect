@@ -10,8 +10,8 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { IconReceipt } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
+import { IconReceipt } from "@tabler/icons-react";
 import { useState } from "react";
 import { useSaveGrants } from "./use-grants";
 
@@ -72,7 +72,10 @@ export function LSGrantsModal({ opened, onClose }: LSGrantsModalProps) {
       ]);
       notifications.show({
         color: res.inserted > 0 ? "green" : "yellow",
-        message: res.inserted > 0 ? "Grant added!" : "This grant is already on your profile",
+        message:
+          res.inserted > 0
+            ? "Grant added!"
+            : "This grant is already on your profile",
       });
       setGrant(emptyGrant());
       onClose();
@@ -87,7 +90,12 @@ export function LSGrantsModal({ opened, onClose }: LSGrantsModalProps) {
           <Group align="flex-start" justify="space-between" w="100%">
             <Modal.Title>
               <Group>
-                <Box bg="var(--ls-icon-badge-bg)" c="var(--ls-icon-badge-color)" bdrs="md" p="8">
+                <Box
+                  bg="var(--ls-icon-badge-bg)"
+                  c="var(--ls-icon-badge-color)"
+                  bdrs="md"
+                  p="8"
+                >
                   <IconReceipt />
                 </Box>
                 <Stack gap="0">
@@ -108,26 +116,34 @@ export function LSGrantsModal({ opened, onClose }: LSGrantsModalProps) {
               label="Grant Name"
               required
               value={grant.grantName}
-              onChange={(e) => setGrant({ ...grant, grantName: e.currentTarget.value })}
+              onChange={(e) =>
+                setGrant({ ...grant, grantName: e.currentTarget.value })
+              }
             />
             <TextInput
               label="Funding Agency"
               required
               value={grant.agency}
-              onChange={(e) => setGrant({ ...grant, agency: e.currentTarget.value })}
+              onChange={(e) =>
+                setGrant({ ...grant, agency: e.currentTarget.value })
+              }
             />
             <Group grow>
               <TextInput
                 label="Program"
                 placeholder="e.g. CAREER"
                 value={grant.program}
-                onChange={(e) => setGrant({ ...grant, program: e.currentTarget.value })}
+                onChange={(e) =>
+                  setGrant({ ...grant, program: e.currentTarget.value })
+                }
               />
               <TextInput
                 label="Role"
                 placeholder="e.g. PI, Co-PI"
                 value={grant.role}
-                onChange={(e) => setGrant({ ...grant, role: e.currentTarget.value })}
+                onChange={(e) =>
+                  setGrant({ ...grant, role: e.currentTarget.value })
+                }
               />
             </Group>
             <Group grow>
@@ -144,10 +160,18 @@ export function LSGrantsModal({ opened, onClose }: LSGrantsModalProps) {
             </Group>
 
             <Group justify="flex-end" mt="sm">
-              <Button variant="default" onClick={handleClose} disabled={saveGrants.isPending}>
+              <Button
+                variant="default"
+                onClick={handleClose}
+                disabled={saveGrants.isPending}
+              >
                 Cancel
               </Button>
-              <Button onClick={handleAdd} disabled={!canSubmit} loading={saveGrants.isPending}>
+              <Button
+                onClick={handleAdd}
+                disabled={!canSubmit}
+                loading={saveGrants.isPending}
+              >
                 Add Grant
               </Button>
             </Group>

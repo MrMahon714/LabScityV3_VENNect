@@ -1,28 +1,26 @@
 "use client";
 
-import { 
-  ActionIcon, 
-  Anchor, 
-  Avatar, 
-  Box, 
-  Button, 
-  Card, 
-  Flex, 
-  Group, 
-  SimpleGrid, 
-  Image, 
-  Menu, 
-  Stack, 
-  Text, 
-  UnstyledButton, 
+import {
+  ActionIcon,
+  Anchor,
   AspectRatio,
+  Avatar,
+  Box,
+  Button,
+  Card,
+  Flex,
+  Group,
+  Image,
+  Menu,
   Modal,
+  SimpleGrid,
+  Spoiler,
+  Stack,
+  Text,
   Textarea,
-  Spoiler
- } from "@mantine/core";
+  UnstyledButton,
+} from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import Link from "next/link";
-import NextImage from 'next/image';
 import { notifications } from "@mantine/notifications";
 import {
   IconDots,
@@ -34,6 +32,8 @@ import {
   IconShare3,
   IconTrash,
 } from "@tabler/icons-react";
+import NextImage from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -89,8 +89,8 @@ interface LSPostCardProps {
 }
 
 // Helper to prevent clicks on things like the like button or profile name from
-// bubbling up to handling onPostClick, since post card overlaps with each 
-// part 
+// bubbling up to handling onPostClick, since post card overlaps with each
+// part
 function noPropagate(fn?: () => void) {
   return (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -204,7 +204,13 @@ export function LSPostCard({
               >
                 {userName}
                 {audienceLabel ? (
-                  <Text component="span" ml="xs" size="xs" fw={600} c="var(--ls-text-strong)">
+                  <Text
+                    component="span"
+                    ml="xs"
+                    size="xs"
+                    fw={600}
+                    c="var(--ls-text-strong)"
+                  >
                     {audienceLabel}
                   </Text>
                 ) : null}
@@ -214,7 +220,13 @@ export function LSPostCard({
             <Text fw={600} c="var(--ls-text-strong)" lh={1.1}>
               {userName}
               {audienceLabel ? (
-                <Text component="span" ml="xs" size="xs" fw={600} c="var(--ls-text-strong)">
+                <Text
+                  component="span"
+                  ml="xs"
+                  size="xs"
+                  fw={600}
+                  c="var(--ls-text-strong)"
+                >
                   {audienceLabel}
                 </Text>
               ) : null}
@@ -248,12 +260,10 @@ export function LSPostCard({
             </Button>
             <Button
               color="red"
-              onClick={
-                noPropagate(() => {
-                  closeConfirmDelete();
-                  onDeleteClick?.();
-                })
-              }
+              onClick={noPropagate(() => {
+                closeConfirmDelete();
+                onDeleteClick?.();
+              })}
             >
               Delete
             </Button>
@@ -294,9 +304,9 @@ export function LSPostCard({
         radius="md"
         shadow="sm"
         onClick={onPostClick}
-        style={{ 
-          cursor: onPostClick ? 'pointer' : undefined, 
-          overflow: "hidden", 
+        style={{
+          cursor: onPostClick ? "pointer" : undefined,
+          overflow: "hidden",
         }}
       >
         <Stack gap="lg">
@@ -322,7 +332,12 @@ export function LSPostCard({
                     id={menuId}
                   >
                     <Menu.Target>
-                      <ActionIcon onClick={noPropagate()} variant="subtle" color="navy.6" aria-label="Post options">
+                      <ActionIcon
+                        onClick={noPropagate()}
+                        variant="subtle"
+                        color="navy.6"
+                        aria-label="Post options"
+                      >
                         <IconDots size={18} />
                       </ActionIcon>
                     </Menu.Target>
@@ -349,7 +364,9 @@ export function LSPostCard({
                         </>
                       ) : null}
                       {onReportClick ? (
-                        <Menu.Item onClick={noPropagate(onReportClick)}>Report</Menu.Item>
+                        <Menu.Item onClick={noPropagate(onReportClick)}>
+                          Report
+                        </Menu.Item>
                       ) : null}
                     </Menu.Dropdown>
                   </Menu>
@@ -357,7 +374,7 @@ export function LSPostCard({
               </Group>
             </Group>
           </Box>
-        
+
           <Box
             onClick={(e) => {
               if (spoilerControlRef.current?.contains(e.target as Node)) {
@@ -370,15 +387,15 @@ export function LSPostCard({
               fz="sm"
               c="var(--ls-text-strong)"
               maxHeight={176} // Enough for about 8 lines worth of content
-              showLabel='Show more'
-              hideLabel='Hide'
-              style={{ wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}
+              showLabel="Show more"
+              hideLabel="Hide"
+              style={{ wordBreak: "break-word", whiteSpace: "pre-wrap" }}
               styles={{
                 control: {
-                  color: 'var(--mantine-color-indigo-7)',
-                  fontSize: 'var(--mantine-font-size-sm)',
-                  fontWeight: 600
-                }
+                  color: "var(--mantine-color-indigo-7)",
+                  fontSize: "var(--mantine-font-size-sm)",
+                  fontWeight: 600,
+                },
               }}
             >
               {content}
@@ -389,7 +406,7 @@ export function LSPostCard({
             <Box
               pos="relative"
               mah={600}
-              maw='100%'
+              maw="100%"
               fw={600}
               style={{
                 aspectRatio: `${(mediaWidth ?? 1) / (mediaHeight ?? 1)}`,
@@ -408,7 +425,6 @@ export function LSPostCard({
                 style={{ objectFit: "contain" }}
               />
             </Box>
-
           ) : mediaLabel ? (
             <Flex
               bg="navy.7"
@@ -428,86 +444,85 @@ export function LSPostCard({
 
           {showActions ? (
             <SimpleGrid cols={3}>
-
               {/* like button */}
               <Flex justify="center">
-              <Button
-                size="compact-md"
-                variant="transparent"
-                color="navy.6"
-                // like icon
-                leftSection={
-                  isLiked ? (
-                    <IconHeartFilled size={18} style={{ color: "#e03131" }} />
-                  ) : (
-                    <IconHeart size={18} />
-                  )
-                }
-                onClick={noPropagate(onLikeClick)}
-              >
-                <Text span fz="sm" c={isLiked ? "#e03131" : "navy.6"}>
-                  {typeof likeCount === "number" ? likeCount : ""}
-                </Text>
-              </Button>
+                <Button
+                  size="compact-md"
+                  variant="transparent"
+                  color="navy.6"
+                  // like icon
+                  leftSection={
+                    isLiked ? (
+                      <IconHeartFilled size={18} style={{ color: "#e03131" }} />
+                    ) : (
+                      <IconHeart size={18} />
+                    )
+                  }
+                  onClick={noPropagate(onLikeClick)}
+                >
+                  <Text span fz="sm" c={isLiked ? "#e03131" : "navy.6"}>
+                    {typeof likeCount === "number" ? likeCount : ""}
+                  </Text>
+                </Button>
               </Flex>
 
               {/* comment button */}
               <Flex justify="center">
-              <Button
-                size="compact-md"
-                variant="transparent"
-                color="navy.6"
-                leftSection={<IconMessageCircle size={18} />}
-                onClick={noPropagate(onCommentClick)}
-              >
-                <Text span fz="sm" c="navy.6">
-                  {typeof commentCount === "number" ? commentCount : ""}
-                </Text>
-              </Button>
+                <Button
+                  size="compact-md"
+                  variant="transparent"
+                  color="navy.6"
+                  leftSection={<IconMessageCircle size={18} />}
+                  onClick={noPropagate(onCommentClick)}
+                >
+                  <Text span fz="sm" c="navy.6">
+                    {typeof commentCount === "number" ? commentCount : ""}
+                  </Text>
+                </Button>
               </Flex>
 
               {/* share button */}
               <Flex justify="center">
-              <Menu
-                withinPortal
-                position="top"
-                styles={{
-                  dropdown: { padding: "6px" },
-                  item: {
-                    borderRadius: "var(--mantine-radius-md)",
-                    fontWeight: 600,
-                    color: "var(--ls-text-strong)",
-                  },
-                }}
-              >
-                <Menu.Target>
-                  <Button
-                    size="compact-xs"
-                    variant="transparent"
-                    color="navy.6"
-                    leftSection={<IconShare3 size={18} />}
-                    onClick={noPropagate()}
-                  />
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item
-                    leftSection={<IconLink size={14} />}
-                    onClick={noPropagate(() => {
-                      const url = shareUrl
-                        ? window.location.origin + shareUrl
-                        : window.location.href;
-                      navigator.clipboard.writeText(url);
-                    })}
-                  >
-                    Copy link
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
+                <Menu
+                  withinPortal
+                  position="top"
+                  styles={{
+                    dropdown: { padding: "6px" },
+                    item: {
+                      borderRadius: "var(--mantine-radius-md)",
+                      fontWeight: 600,
+                      color: "var(--ls-text-strong)",
+                    },
+                  }}
+                >
+                  <Menu.Target>
+                    <Button
+                      size="compact-xs"
+                      variant="transparent"
+                      color="navy.6"
+                      leftSection={<IconShare3 size={18} />}
+                      onClick={noPropagate()}
+                    />
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      leftSection={<IconLink size={14} />}
+                      onClick={noPropagate(() => {
+                        const url = shareUrl
+                          ? window.location.origin + shareUrl
+                          : window.location.href;
+                        navigator.clipboard.writeText(url);
+                      })}
+                    >
+                      Copy link
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               </Flex>
             </SimpleGrid>
-          ) : null }
+          ) : null}
         </Stack>
-          {children}
+        {children}
       </Card>
     </>
   );

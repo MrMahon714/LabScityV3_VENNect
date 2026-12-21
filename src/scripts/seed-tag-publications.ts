@@ -18,7 +18,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createScriptClient } from "./script-supabase-client";
 
-const MANIFEST_PATH = path.join(process.cwd(), "seed-data", "seed-manifest.json");
+const MANIFEST_PATH = path.join(
+  process.cwd(),
+  "seed-data",
+  "seed-manifest.json",
+);
 const MAX_FAILS_IN_A_ROW = 10;
 const REQUESTS_PER_MINUTE = Number(process.env.GEMINI_RATE_LIMIT_RPM ?? 15);
 const DELAY_MS = Math.ceil(60000 / REQUESTS_PER_MINUTE);
@@ -43,17 +47,24 @@ function sleep(ms: number) {
 }
 
 async function main() {
-  if (!process.env.GEMINI_API_KEY) throw new Error("Missing GEMINI_API_KEY in .env.local");
+  if (!process.env.GEMINI_API_KEY)
+    throw new Error("Missing GEMINI_API_KEY in .env.local");
 
-  const { extractTopicsFromAbstract } = await import("@/lib/actions/topic-extraction");
-  const { generateProfileEmbeddings } = await import("@/lib/actions/generate-embeddings");
+  const { extractTopicsFromAbstract } = await import(
+    "@/lib/actions/topic-extraction"
+  );
+  const { generateProfileEmbeddings } = await import(
+    "@/lib/actions/generate-embeddings"
+  );
 
   const perUser = Number(getArg("per-user") ?? "5");
   const maxUsers = Number(getArg("users") ?? "Infinity");
   const skipEmbeddings = process.argv.includes("--skip-embeddings");
 
   const supabase = createScriptClient();
-  const manifest: ManifestEntry[] = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+  const manifest: ManifestEntry[] = JSON.parse(
+    fs.readFileSync(MANIFEST_PATH, "utf8"),
+  );
   const users = manifest.slice(0, maxUsers);
 
   let tagged = 0;
@@ -63,7 +74,9 @@ async function main() {
   for (const user of users) {
     const { data: rows, error } = await supabase
       .from("user_publications")
-      .select("publications(publication_id, title, abstract, doi, date_published, ai_topics)")
+      .select(
+        "publications(publication_id, title, abstract, doi, date_published, ai_topics)",
+      )
       .eq("user_id", user.user_id);
     if (error) {
       console.error(`✗ ${user.email}: ${error.message}`);
@@ -73,7 +86,9 @@ async function main() {
     const pubs = (rows ?? [])
       .map((r) => r.publications as unknown as Pub | null)
       .filter((p): p is Pub => Boolean(p?.doi?.startsWith("scholar:")))
-      .sort((a, b) => (b.date_published ?? "").localeCompare(a.date_published ?? ""))
+      .sort((a, b) =>
+        (b.date_published ?? "").localeCompare(a.date_published ?? ""),
+      )
       .slice(0, perUser);
     const untagged = pubs.filter((p) => !p.ai_topics);
 
@@ -84,7 +99,10 @@ async function main() {
 
     let userTagged = 0;
     for (const pub of untagged) {
-      const topics: string[] = await extractTopicsFromAbstract(pub.abstract, pub.title);
+      const topics: string[] = await extractTopicsFromAbstract(
+        pub.abstract,
+        pub.title,
+      );
 
       if (topics.length === 0) {
         failed++;
@@ -94,7 +112,9 @@ async function main() {
             `\nStopping: Gemini returned no topics ${MAX_FAILS_IN_A_ROW} times in a row ` +
               "(check GEMINI_API_KEY, quota, or whether titles alone are enough).",
           );
-          console.log(`Tagged ${tagged}, failed ${failed}. Re-run to continue where it stopped.`);
+          console.log(
+            `Tagged ${tagged}, failed ${failed}. Re-run to continue where it stopped.`,
+          );
           return;
         }
       } else {
@@ -104,7 +124,9 @@ async function main() {
           .eq("publication_id", pub.publication_id);
         if (updateError) {
           failed++;
-          console.error(`  ✗ publication ${pub.publication_id}: ${updateError.message}`);
+          console.error(
+            `  ✗ publication ${pub.publication_id}: ${updateError.message}`,
+          );
         } else {
           tagged++;
           userTagged++;
@@ -118,10 +140,14 @@ async function main() {
     if (!skipEmbeddings && userTagged > 0) {
       const result = await generateProfileEmbeddings(user.user_id, supabase);
       embeddingNote = result.success
-        ? result.hasOffers ? "  embedding ✓" : "  embedding empty"
+        ? result.hasOffers
+          ? "  embedding ✓"
+          : "  embedding empty"
         : `  embedding ✗ ${result.error}`;
     }
-    console.log(`✓ ${user.email}  ${user.name}  tagged ${userTagged}/${untagged.length}${embeddingNote}`);
+    console.log(
+      `✓ ${user.email}  ${user.name}  tagged ${userTagged}/${untagged.length}${embeddingNote}`,
+    );
   }
 
   console.log(`\nDone. Tagged ${tagged} publication(s), ${failed} failed.`);

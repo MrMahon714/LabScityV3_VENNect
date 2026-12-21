@@ -1,12 +1,12 @@
 "use client";
 
+import { notifications } from "@mantine/notifications";
 import {
-  useMutation,
-  useQueryClient,
   type QueryClient,
   type QueryKey,
+  useMutation,
+  useQueryClient,
 } from "@tanstack/react-query";
-import { notifications } from "@mantine/notifications";
 import {
   createComment,
   createReport,
@@ -62,7 +62,6 @@ function invalidatePost(
 
 const detailKeyFor = (postId: string): QueryKey => postKeys.detail(postId);
 
-
 export function useLikePost(postId: string, options: PostMutationOptions = {}) {
   const queryClient = useQueryClient();
   const detailKey = detailKeyFor(postId);
@@ -71,7 +70,8 @@ export function useLikePost(postId: string, options: PostMutationOptions = {}) {
   return useMutation({
     mutationFn: async () => {
       const result = await likePost(postId);
-      if (!result.success) throw new Error(result.error ?? "Failed to update like");
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to update like");
       return result;
     },
     onMutate: async () => {
@@ -92,14 +92,18 @@ export function useLikePost(postId: string, options: PostMutationOptions = {}) {
       return { snapshot };
     },
     onError: (error, _vars, context) => {
-      if (context?.snapshot) queryClient.setQueryData(detailKey, context.snapshot);
+      if (context?.snapshot)
+        queryClient.setQueryData(detailKey, context.snapshot);
       notifyError("Could not update like")(error);
     },
     onSettled: () => invalidatePost(queryClient, detailKey, extraKeys),
   });
 }
 
-export function useLikeComment(postId: string, options: PostMutationOptions = {}) {
+export function useLikeComment(
+  postId: string,
+  options: PostMutationOptions = {},
+) {
   const queryClient = useQueryClient();
   const detailKey = detailKeyFor(postId);
   const extraKeys = options.extraInvalidateKeys ?? [];
@@ -107,7 +111,8 @@ export function useLikeComment(postId: string, options: PostMutationOptions = {}
   return useMutation({
     mutationFn: async (commentId: string) => {
       const result = await likeComment(commentId);
-      if (!result.success) throw new Error(result.error ?? "Failed to update like");
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to update like");
       return result;
     },
     onMutate: async (commentId) => {
@@ -128,14 +133,18 @@ export function useLikeComment(postId: string, options: PostMutationOptions = {}
       return { snapshot };
     },
     onError: (error, _commentId, context) => {
-      if (context?.snapshot) queryClient.setQueryData(detailKey, context.snapshot);
+      if (context?.snapshot)
+        queryClient.setQueryData(detailKey, context.snapshot);
       notifyError("Could not update like")(error);
     },
     onSettled: () => invalidatePost(queryClient, detailKey, extraKeys),
   });
 }
 
-export function useAddComment(postId: string, options: PostMutationOptions = {}) {
+export function useAddComment(
+  postId: string,
+  options: PostMutationOptions = {},
+) {
   const queryClient = useQueryClient();
   const detailKey = detailKeyFor(postId);
   const extraKeys = options.extraInvalidateKeys ?? [];
@@ -143,7 +152,8 @@ export function useAddComment(postId: string, options: PostMutationOptions = {})
   return useMutation({
     mutationFn: async (values: CreateCommentValues) => {
       const result = await createComment(postId, values);
-      if (!result.success) throw new Error(result.error ?? "Failed to create comment");
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to create comment");
       return result;
     },
     onError: notifyError("Could not add comment"),
@@ -158,7 +168,8 @@ export function useDeletePost(postId: string, options: DeletePostOptions = {}) {
   return useMutation({
     mutationFn: async () => {
       const result = await deletePost(postId);
-      if (!result.success) throw new Error(result.error ?? "Failed to delete post");
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to delete post");
       return result;
     },
     onSuccess: () => options.onDeleted?.(),
@@ -171,7 +182,10 @@ export function useDeletePost(postId: string, options: DeletePostOptions = {}) {
   });
 }
 
-export function useUpdatePost(postId: string, options: PostMutationOptions = {}) {
+export function useUpdatePost(
+  postId: string,
+  options: PostMutationOptions = {},
+) {
   const queryClient = useQueryClient();
   const detailKey = detailKeyFor(postId);
   const extraKeys = options.extraInvalidateKeys ?? [];
@@ -179,7 +193,8 @@ export function useUpdatePost(postId: string, options: PostMutationOptions = {})
   return useMutation({
     mutationFn: async (values: UpdatePostValues) => {
       const result = await updatePost(postId, values);
-      if (!result.success) throw new Error(result.error ?? "Failed to update post");
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to update post");
       return result;
     },
     onSuccess: () =>
@@ -199,15 +214,23 @@ export function useCreateReport(postId: string) {
       commentId: string | null;
       values: CreateReportValues;
     }) => {
-      const result = await createReport(postId, params.commentId, params.values);
-      if (!result.success) throw new Error(result.error ?? "Failed to submit report");
+      const result = await createReport(
+        postId,
+        params.commentId,
+        params.values,
+      );
+      if (!result.success)
+        throw new Error(result.error ?? "Failed to submit report");
       return result;
     },
     onError: notifyError("Could not submit report"),
   });
 }
 
-export function usePostActions(postId: string, options: DeletePostOptions = {}) {
+export function usePostActions(
+  postId: string,
+  options: DeletePostOptions = {},
+) {
   const likePostMutation = useLikePost(postId, options);
   const likeCommentMutation = useLikeComment(postId, options);
   const addCommentMutation = useAddComment(postId, options);
@@ -217,8 +240,10 @@ export function usePostActions(postId: string, options: DeletePostOptions = {}) 
 
   return {
     toggleLike: () => likePostMutation.mutate(),
-    toggleCommentLike: (commentId: string) => likeCommentMutation.mutate(commentId),
-    addComment: (values: CreateCommentValues) => addCommentMutation.mutate(values),
+    toggleCommentLike: (commentId: string) =>
+      likeCommentMutation.mutate(commentId),
+    addComment: (values: CreateCommentValues) =>
+      addCommentMutation.mutate(values),
     remove: () => deletePostMutation.mutate(),
     edit: (values: UpdatePostValues) => updatePostMutation.mutate(values),
     report: (commentId: string | null, values: CreateReportValues) =>

@@ -1,29 +1,41 @@
 import {
-  Group,
-  Badge,
-  Button,
-  Text,
-  Image,
   Avatar,
-  Card,
+  Badge,
   Box,
-  Stack,
+  Button,
+  Card,
   FileButton,
+  Group,
+  Image,
   Loader,
+  Stack,
+  Text,
   UnstyledButton,
 } from "@mantine/core";
-import { IconBuildings, IconCamera, IconClock, IconEyeOff, IconFileText, IconMapPin, IconMessageCircle, IconPencil, IconPlus, IconSchool, IconUserPlus } from "@tabler/icons-react";
-import { useRef, useState } from "react";
-import { LSEditProfileModal } from "./ls-edit-profile-modal";
 import { useDisclosure } from "@mantine/hooks";
+import {
+  IconBuildings,
+  IconCamera,
+  IconClock,
+  IconEyeOff,
+  IconFileText,
+  IconMapPin,
+  IconMessageCircle,
+  IconPencil,
+  IconPlus,
+  IconSchool,
+  IconUserPlus,
+} from "@tabler/icons-react";
+import { useRef, useState } from "react";
 import type { User } from "@/lib/types/feed";
-import LSExtractResumeModal from "./ls-extract-resume-modal";
-import LSProfileListModal from "./ls-profile-list-modal";
-import { useUserFollowers, useUserFollowing } from "./use-profile";
-import classes from './ls-profile-hero.module.css'
 import { LSAddSkillsModal } from "./ls-add-skills-modal";
 import { LSAddTagsModal } from "./ls-add-tags-modal";
 import { LSCollaborationIntentModal } from "./ls-collab-modal";
+import { LSEditProfileModal } from "./ls-edit-profile-modal";
+import LSExtractResumeModal from "./ls-extract-resume-modal";
+import classes from "./ls-profile-hero.module.css";
+import LSProfileListModal from "./ls-profile-list-modal";
+import { useUserFollowers, useUserFollowing } from "./use-profile";
 
 const PROFILE_BANNER_HEIGHT = 150;
 
@@ -104,22 +116,37 @@ export default function LSProfileHero({
   const [isAvatarHovered, setIsAvatarHovered] = useState(false);
   const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
-  const [editModalOpened, { open: openEditModal, close: closeEditModal }] = useDisclosure(false);
-  const [listModal, setListModal] = useState<"followers" | "following" | null>(null);
+  const [editModalOpened, { open: openEditModal, close: closeEditModal }] =
+    useDisclosure(false);
+  const [listModal, setListModal] = useState<"followers" | "following" | null>(
+    null,
+  );
 
-  const [skillsModalOpened, { open: openSkillsModal, close: closeSkillsModal }] = useDisclosure(false);
-  const [researchAreasModalOpened, { open: openResearchAreasModal, close: closeResearchAreasModal }] = useDisclosure(false);
+  const [
+    skillsModalOpened,
+    { open: openSkillsModal, close: closeSkillsModal },
+  ] = useDisclosure(false);
+  const [
+    researchAreasModalOpened,
+    { open: openResearchAreasModal, close: closeResearchAreasModal },
+  ] = useDisclosure(false);
 
-  const [resumeModalOpened, { open: openResumeModal, close: closeResumeModal }] = useDisclosure(false);
+  const [
+    resumeModalOpened,
+    { open: openResumeModal, close: closeResumeModal },
+  ] = useDisclosure(false);
 
-  const [collabModalOpened, { open: openCollabModal, close: closeCollabModal }] = useDisclosure(false);
+  const [
+    collabModalOpened,
+    { open: openCollabModal, close: closeCollabModal },
+  ] = useDisclosure(false);
 
   const lastList = useRef<"followers" | "following">("followers");
   if (listModal) lastList.current = listModal;
 
   const activeList = listModal ?? lastList.current;
-  const { data: followers = []} = useUserFollowers(profile.user_id);
-  const { data: following = []} = useUserFollowing(profile.user_id);
+  const { data: followers = [] } = useUserFollowers(profile.user_id);
+  const { data: following = [] } = useUserFollowing(profile.user_id);
 
   const profileName = `${profile.first_name} ${profile.last_name}`;
   const profileAbout = profile.about ?? undefined;
@@ -173,19 +200,17 @@ export default function LSProfileHero({
       src={profileHeaderImageURL}
     />
   ) : (
-    <Box
-      w="100%"
-      h={PROFILE_BANNER_HEIGHT}
-      bg='navy.7'
-    />
+    <Box w="100%" h={PROFILE_BANNER_HEIGHT} bg="navy.7" />
   );
 
   return (
-    <Card shadow="xs" radius="md" bd='1px solid gray.3' padding='none'>
-
+    <Card shadow="xs" radius="md" bd="1px solid gray.3" padding="none">
       {/* Profile Banner */}
       {isOwnProfile && onProfileHeaderSelect ? (
-        <FileButton onChange={onProfileHeaderSelect} accept="image/jpeg,image/png,image/webp,image/gif">
+        <FileButton
+          onChange={onProfileHeaderSelect}
+          accept="image/jpeg,image/png,image/webp,image/gif"
+        >
           {(props) => (
             <button
               type="button"
@@ -205,7 +230,7 @@ export default function LSProfileHero({
               }}
             >
               {profileBanner}
-              {(isHeaderHovered || isUploadingProfileHeader) ? (
+              {isHeaderHovered || isUploadingProfileHeader ? (
                 <Box
                   style={{
                     position: "absolute",
@@ -238,12 +263,15 @@ export default function LSProfileHero({
         profileBanner
       )}
 
-      <Stack pos="relative" px='lg' pb='lg' pt='md' gap='12'>
-        <Group justify='space-between' align='flex-start' wrap='nowrap'>
-          <Box mt={-56} pos='relative' style={{ zIndex: 2 }}>
+      <Stack pos="relative" px="lg" pb="lg" pt="md" gap="12">
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Box mt={-56} pos="relative" style={{ zIndex: 2 }}>
             {/* Avatar shows profile image or initials when missing; z-index keeps it atop header */}
             {isOwnProfile && onProfilePicSelect ? (
-              <FileButton onChange={onProfilePicSelect} accept="image/jpeg,image/png,image/webp,image/gif">
+              <FileButton
+                onChange={onProfilePicSelect}
+                accept="image/jpeg,image/png,image/webp,image/gif"
+              >
                 {(props) => (
                   <button
                     type="button"
@@ -265,7 +293,7 @@ export default function LSProfileHero({
                   >
                     {avatar}
                     {/* Overlay z-index 130 so it sits above the avatar/button and remains visible. */}
-                    {(isAvatarHovered || isUploadingProfilePic) ? (
+                    {isAvatarHovered || isUploadingProfilePic ? (
                       <Box
                         style={{
                           position: "absolute",
@@ -302,18 +330,18 @@ export default function LSProfileHero({
           </Box>
           {isOwnProfile ? (
             <>
-            <Stack gap="xs" align="stretch">
-              <Button
-                variant="outline"
-                onClick={openEditModal}
-                leftSection={<IconPencil size='1rem'/>}
-              >
-                Edit Profile
+              <Stack gap="xs" align="stretch">
+                <Button
+                  variant="outline"
+                  onClick={openEditModal}
+                  leftSection={<IconPencil size="1rem" />}
+                >
+                  Edit Profile
                 </Button>
                 <Button
                   variant="outline"
                   onClick={openResumeModal}
-                  leftSection={<IconFileText size='1rem'/>}
+                  leftSection={<IconFileText size="1rem" />}
                 >
                   Extract CV
                 </Button>
@@ -328,45 +356,43 @@ export default function LSProfileHero({
                 onClose={closeResumeModal}
               />
             </>
-            ) : (
-              // Follow, Report, and Message Buttons
-              <Group gap="sm">
-                {onToggleFollow && (
-                  <Button
-                    variant={isFollowing ? "outline" : "filled"}
-                    leftSection={<IconUserPlus size='1rem'/>}
-                    onClick={onToggleFollow}
-                    loading={isTogglePending}
-                  >
-                    {isFollowing ? "Unfollow" : "Follow"}
-                  </Button>
-                )}
-                {onMessageClick && (
-                  <Button
-                    variant='outline'
-                    leftSection={<IconMessageCircle size='1rem'/>}
-                    onClick={onMessageClick}
-                    loading={isMessagePending}
-                  >
-                    Message
-                  </Button>
-                )}
-                {onReportClick && (
-                  <Button
-                    variant="outline"
-                    color="red"
-                    onClick={onReportClick}
-                  >
-                    Report
-                  </Button>
-                )}
-              </Group>
-            )}
+          ) : (
+            // Follow, Report, and Message Buttons
+            <Group gap="sm">
+              {onToggleFollow && (
+                <Button
+                  variant={isFollowing ? "outline" : "filled"}
+                  leftSection={<IconUserPlus size="1rem" />}
+                  onClick={onToggleFollow}
+                  loading={isTogglePending}
+                >
+                  {isFollowing ? "Unfollow" : "Follow"}
+                </Button>
+              )}
+              {onMessageClick && (
+                <Button
+                  variant="outline"
+                  leftSection={<IconMessageCircle size="1rem" />}
+                  onClick={onMessageClick}
+                  loading={isMessagePending}
+                >
+                  Message
+                </Button>
+              )}
+              {onReportClick && (
+                <Button variant="outline" color="red" onClick={onReportClick}>
+                  Report
+                </Button>
+              )}
+            </Group>
+          )}
         </Group>
 
         {/* Profile Name + Workplace/Occupation */}
         <Stack gap="4" mt={-15}>
-          <Text c="var(--ls-text-strong)" fz={30} fw={700} lh='1'>{profileName}</Text>
+          <Text c="var(--ls-text-strong)" fz={30} fw={700} lh="1">
+            {profileName}
+          </Text>
           {(occupation ?? workplace) ? (
             <Text c="navy.6" size="sm">
               {[occupation, workplace].filter(Boolean).join(", ")}
@@ -375,12 +401,18 @@ export default function LSProfileHero({
         </Stack>
 
         <Group gap="xs">
-          <UnstyledButton onClick={() => setListModal("followers")} className={classes.followCounts}>
+          <UnstyledButton
+            onClick={() => setListModal("followers")}
+            className={classes.followCounts}
+          >
             <Text c="var(--ls-text-strong)" size="sm">
               <b>{followers.length}</b> Followers
             </Text>
           </UnstyledButton>
-          <UnstyledButton onClick={() => setListModal("following")} className={classes.followCounts}>
+          <UnstyledButton
+            onClick={() => setListModal("following")}
+            className={classes.followCounts}
+          >
             <Text c="var(--ls-text-strong)" size="sm">
               <b>{following.length}</b> Following
             </Text>
@@ -394,201 +426,256 @@ export default function LSProfileHero({
         </Group>
 
         <Stack>
-          <Stack fz='sm' gap='6'>
+          <Stack fz="sm" gap="6">
             {/* TODO: Update the profile table and updates so that the user can input these fields */}
             {/* Institution */}
-            {
-              workplace &&
-              <Group gap='4'>
-                <IconBuildings size='1.25rem' stroke={1.5} color="var(--mantine-color-dimmed)"/>
-                <Text fz='sm' c='dimmed'>{workplace}</Text>
+            {workplace && (
+              <Group gap="4">
+                <IconBuildings
+                  size="1.25rem"
+                  stroke={1.5}
+                  color="var(--mantine-color-dimmed)"
+                />
+                <Text fz="sm" c="dimmed">
+                  {workplace}
+                </Text>
               </Group>
-            }
+            )}
             {/* Department/Lab */}
-            {
-              labDepartment &&
-              <Group gap='4'>
-                <IconSchool size='1.25rem' stroke={1.5} color="var(--mantine-color-dimmed)"/>
-                <Text fz='sm' c='dimmed'>{labDepartment}</Text>
+            {labDepartment && (
+              <Group gap="4">
+                <IconSchool
+                  size="1.25rem"
+                  stroke={1.5}
+                  color="var(--mantine-color-dimmed)"
+                />
+                <Text fz="sm" c="dimmed">
+                  {labDepartment}
+                </Text>
               </Group>
-            }
+            )}
             {/* Location + Time Zone */}
-            {
-              (location || timezone) &&
-              <Group gap='xs'>
-                {
-                  location &&
-                  <Group gap='4'>
-                    <IconMapPin size='1rem' stroke={1.5} color="var(--mantine-color-dimmed)"/>
-                    <Text fz='xs' c='dimmed'>{location}</Text>
+            {(location || timezone) && (
+              <Group gap="xs">
+                {location && (
+                  <Group gap="4">
+                    <IconMapPin
+                      size="1rem"
+                      stroke={1.5}
+                      color="var(--mantine-color-dimmed)"
+                    />
+                    <Text fz="xs" c="dimmed">
+                      {location}
+                    </Text>
                   </Group>
-                }
-                {
-                  timezone &&
-                  <Group gap='4'>
-                    <IconClock size='1rem' stroke={1.5} color="var(--mantine-color-dimmed)"/>
-                    <Text fz='xs' c='dimmed'>Local Time {formatLocalTime(timezone)}</Text>
+                )}
+                {timezone && (
+                  <Group gap="4">
+                    <IconClock
+                      size="1rem"
+                      stroke={1.5}
+                      color="var(--mantine-color-dimmed)"
+                    />
+                    <Text fz="xs" c="dimmed">
+                      Local Time {formatLocalTime(timezone)}
+                    </Text>
                   </Group>
-                }
+                )}
               </Group>
-            }
+            )}
           </Stack>
         </Stack>
 
-        {profileAbout &&
-          <Text c="var(--ls-text-strong)" fw='400' fz='sm' maw='800' my='6'>{profileAbout}</Text>
-        }
+        {profileAbout && (
+          <Text c="var(--ls-text-strong)" fw="400" fz="sm" maw="800" my="6">
+            {profileAbout}
+          </Text>
+        )}
 
-        {
-          (profileTags && profileTags.length > 0)
-          ?
-          <Stack gap='xs'>
-            <Text fz='xs' c='dimmed' fw='bold'>RESEARCH AREAS</Text>
-            <Group gap='xs'>
-            {
-              profileTags.map((tag, i) =>
+        {profileTags && profileTags.length > 0 ? (
+          <Stack gap="xs">
+            <Text fz="xs" c="dimmed" fw="bold">
+              RESEARCH AREAS
+            </Text>
+            <Group gap="xs">
+              {profileTags.map((tag, i) => (
                 <Badge
                   key={tag.id || `${tag.name}${i}`}
-                  bg='blue.0'
-                  bd='1px solid blue.3'
-                  c='indigo.9'
-                  size='md'
-                  fw='600'
-                  p='sm'
-                  tt='none'
+                  bg="blue.0"
+                  bd="1px solid blue.3"
+                  c="indigo.9"
+                  size="md"
+                  fw="600"
+                  p="sm"
+                  tt="none"
                 >
                   {tag.name}
                 </Badge>
-              )
-            }
+              ))}
             </Group>
-            {
-              isOwnProfile &&
+            {isOwnProfile && (
               <>
                 <Button
-                  variant='outline'
-                  rightSection={<IconPencil size='1rem'/>}
+                  variant="outline"
+                  rightSection={<IconPencil size="1rem" />}
                   onClick={openResearchAreasModal}
-                  c='dimmed'
-                  bd='1px dashed dimmed'
-                  bdrs='100'
-                  size='xs'
-                  w='fit-content'
+                  c="dimmed"
+                  bd="1px dashed dimmed"
+                  bdrs="100"
+                  size="xs"
+                  w="fit-content"
                 >
                   Edit Research Areas
                 </Button>
-                <LSAddTagsModal userId={profile.user_id} opened={researchAreasModalOpened} onClose={closeResearchAreasModal}/>
+                <LSAddTagsModal
+                  userId={profile.user_id}
+                  opened={researchAreasModalOpened}
+                  onClose={closeResearchAreasModal}
+                />
               </>
-            }
+            )}
           </Stack>
-          :
-          isOwnProfile &&
-          <Stack gap='xs'>
-            <Text fz='xs' c='dimmed' fw='bold'>RESEARCH AREAS</Text>
-            <Stack gap='4'>
-              <Text size='xs' c='dimmed'>Add your research areas to your profile to get collaboration recommendations</Text>
-              <Button
-                variant='outline'
-                rightSection={<IconPlus size='1rem'/>}
-                onClick={openResearchAreasModal}
-                c='dimmed'
-                bd='1px dashed dimmed'
-                bdrs='100'
-                size='xs'
-                w='fit-content'
-              >
-                Add Research Areas
-              </Button>
-              <LSAddTagsModal userId={profile.user_id} opened={researchAreasModalOpened} onClose={closeResearchAreasModal}/>
+        ) : (
+          isOwnProfile && (
+            <Stack gap="xs">
+              <Text fz="xs" c="dimmed" fw="bold">
+                RESEARCH AREAS
+              </Text>
+              <Stack gap="4">
+                <Text size="xs" c="dimmed">
+                  Add your research areas to your profile to get collaboration
+                  recommendations
+                </Text>
+                <Button
+                  variant="outline"
+                  rightSection={<IconPlus size="1rem" />}
+                  onClick={openResearchAreasModal}
+                  c="dimmed"
+                  bd="1px dashed dimmed"
+                  bdrs="100"
+                  size="xs"
+                  w="fit-content"
+                >
+                  Add Research Areas
+                </Button>
+                <LSAddTagsModal
+                  userId={profile.user_id}
+                  opened={researchAreasModalOpened}
+                  onClose={closeResearchAreasModal}
+                />
+              </Stack>
             </Stack>
-          </Stack>
-        }
+          )
+        )}
 
-        {
-          (profileSkills && profileSkills.length > 0)
-          ?
-          <Stack gap='xs'>
-            <Text c="dimmed" fw='bold' fz='xs'>SKILLS</Text>
+        {profileSkills && profileSkills.length > 0 ? (
+          <Stack gap="xs">
+            <Text c="dimmed" fw="bold" fz="xs">
+              SKILLS
+            </Text>
             <Group gap={8}>
-              {
-                profileSkills.map((skill, i) =>
-                  <Badge
-                    key={skill.id ?? `${skill.name}${i}`}
-                    bg='gray.2'
-                    bd='1px solid gray.4'
-                    c="var(--ls-text-strong)"
-                    tt='none'
-                    size='md'
-                    fw='600'
-                    p='sm'
-                    bdrs='md'
-                  >
-                    {skill.name}
-                  </Badge>
-                )
-              }
+              {profileSkills.map((skill, i) => (
+                <Badge
+                  key={skill.id ?? `${skill.name}${i}`}
+                  bg="gray.2"
+                  bd="1px solid gray.4"
+                  c="var(--ls-text-strong)"
+                  tt="none"
+                  size="md"
+                  fw="600"
+                  p="sm"
+                  bdrs="md"
+                >
+                  {skill.name}
+                </Badge>
+              ))}
             </Group>
-            {
-              isOwnProfile &&
+            {isOwnProfile && (
               <>
-              <Button
-                variant='outline'
-                rightSection={<IconPencil size='1rem'/>}
-                onClick={openSkillsModal}
-                c='dimmed'
-                bd='1px dashed dimmed'
-                bdrs='100'
-                size='xs'
-                w='fit-content'
-              >
-                Edit Skills
-              </Button>
-              <LSAddSkillsModal opened={skillsModalOpened} onClose={closeSkillsModal} userId={profile.user_id} />
+                <Button
+                  variant="outline"
+                  rightSection={<IconPencil size="1rem" />}
+                  onClick={openSkillsModal}
+                  c="dimmed"
+                  bd="1px dashed dimmed"
+                  bdrs="100"
+                  size="xs"
+                  w="fit-content"
+                >
+                  Edit Skills
+                </Button>
+                <LSAddSkillsModal
+                  opened={skillsModalOpened}
+                  onClose={closeSkillsModal}
+                  userId={profile.user_id}
+                />
               </>
-            }
+            )}
           </Stack>
-          :
-          isOwnProfile &&
-          <Stack gap='xs'>
-            <Text c="dimmed" fw='bold' fz='xs'>SKILLS</Text>
-            <Stack gap='4'>
-              <Text size='xs' c='dimmed'>Add skills to your profile to get collaboration recommendations</Text>
-              <Button
-                variant='outline'
-                rightSection={<IconPlus size='1rem'/>}
-                onClick={openSkillsModal}
-                c='dimmed'
-                bd='1px dashed dimmed'
-                bdrs='100'
-                size='xs'
-                w='fit-content'
-              >
-                Add Skills
-              </Button>
-              <LSAddSkillsModal opened={skillsModalOpened} onClose={closeSkillsModal} userId={profile.user_id} />
+        ) : (
+          isOwnProfile && (
+            <Stack gap="xs">
+              <Text c="dimmed" fw="bold" fz="xs">
+                SKILLS
+              </Text>
+              <Stack gap="4">
+                <Text size="xs" c="dimmed">
+                  Add skills to your profile to get collaboration
+                  recommendations
+                </Text>
+                <Button
+                  variant="outline"
+                  rightSection={<IconPlus size="1rem" />}
+                  onClick={openSkillsModal}
+                  c="dimmed"
+                  bd="1px dashed dimmed"
+                  bdrs="100"
+                  size="xs"
+                  w="fit-content"
+                >
+                  Add Skills
+                </Button>
+                <LSAddSkillsModal
+                  opened={skillsModalOpened}
+                  onClose={closeSkillsModal}
+                  userId={profile.user_id}
+                />
+              </Stack>
             </Stack>
-          </Stack>
-        }
+          )
+        )}
 
         {/* Collaboration Intent */}
         {(isOwnProfile || seekingDescription) && (
-          <Stack gap='xs'>
-            <Group gap='xs'>
-              <Text fz='xs' c='dimmed' fw='bold'>COLLABORATION INTENT</Text>
+          <Stack gap="xs">
+            <Group gap="xs">
+              <Text fz="xs" c="dimmed" fw="bold">
+                COLLABORATION INTENT
+              </Text>
               {isOwnProfile && seekingDescription && !seekingVisible && (
-                <Badge size='xs' variant='light' color='gray' leftSection={<IconEyeOff size={10} />}>
+                <Badge
+                  size="xs"
+                  variant="light"
+                  color="gray"
+                  leftSection={<IconEyeOff size={10} />}
+                >
                   Only visible to you
                 </Badge>
               )}
             </Group>
-            <Stack gap='4'>
+            <Stack gap="4">
               {seekingDescription ? (
-                <Text c="var(--ls-text-strong)" fz='sm' maw='800' style={{ whiteSpace: "pre-wrap" }}>
+                <Text
+                  c="var(--ls-text-strong)"
+                  fz="sm"
+                  maw="800"
+                  style={{ whiteSpace: "pre-wrap" }}
+                >
                   {seekingDescription}
                 </Text>
               ) : (
                 isOwnProfile && (
-                  <Text size='xs' c='dimmed'>
+                  <Text size="xs" c="dimmed">
                     Describe what kind of collaborator you are looking for.
                   </Text>
                 )
@@ -596,16 +683,24 @@ export default function LSProfileHero({
               {isOwnProfile && (
                 <>
                   <Button
-                    variant='outline'
-                    rightSection={seekingDescription ? <IconPencil size='1rem'/> : <IconPlus size='1rem'/>}
+                    variant="outline"
+                    rightSection={
+                      seekingDescription ? (
+                        <IconPencil size="1rem" />
+                      ) : (
+                        <IconPlus size="1rem" />
+                      )
+                    }
                     onClick={openCollabModal}
-                    c='dimmed'
-                    bd='1px dashed dimmed'
-                    bdrs='100'
-                    size='xs'
-                    w='fit-content'
+                    c="dimmed"
+                    bd="1px dashed dimmed"
+                    bdrs="100"
+                    size="xs"
+                    w="fit-content"
                   >
-                    {seekingDescription ? "Edit Collaboration Intent" : "Add Collaboration Intent"}
+                    {seekingDescription
+                      ? "Edit Collaboration Intent"
+                      : "Add Collaboration Intent"}
                   </Button>
                   <LSCollaborationIntentModal
                     opened={collabModalOpened}
@@ -620,6 +715,6 @@ export default function LSProfileHero({
           </Stack>
         )}
       </Stack>
-    </Card >
+    </Card>
   );
-};
+}

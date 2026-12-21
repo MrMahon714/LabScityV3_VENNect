@@ -1,33 +1,37 @@
 .viewBtn:hover {
-    background: var(--ls-accent) !important;
+  background: var(--ls-accent) !important;
 }
 .featuredViewBtn:hover {
-    background: var(--mantine-color-blue-6) !important;
+  background: var(--mantine-color-blue-6) !important;
 }
 
 .authorOverflow {
-    text-decoration: none;
-    cursor: pointer;
+  text-decoration: none;
+  cursor: pointer;
 }
 .authorOverflow:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .indicator {
-    width: 8px;
-    height: 8px;
-    transition: width 250ms ease;
+  width: 8px;
+  height: 8px;
+  transition: width 250ms ease;
 
-    &[data-active] {
-        width: 30px;
-        background: var(--ls-accent);
-    }
+  &[data-active] {
+    width: 30px;
+    background: var(--ls-accent);
+  }
 }
 
 .slide {
-    background: none;
+  background: none;
 }
 
 .root {
-    background: linear-gradient(90deg, var(--mantine-color-navy-3) 0%, var(--mantine-color-navy-4) 100%)
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-navy-3) 0%,
+    var(--mantine-color-navy-4) 100%
+  );
 }

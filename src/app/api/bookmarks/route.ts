@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/supabase/server";
+import { PRODUCT_IMAGE_BUCKET } from "@/lib/constants/product";
 import type { ApiResponse } from "@/lib/types/api";
-import type { FeedPostItem } from "@/lib/types/feed";
 import type {
-  SavedItemsData, SavedJob,
+  SavedItemsData,
+  SavedJob,
   SavedProduct,
   SavedPublication,
 } from "@/lib/types/bookmarks";
+import type { Job, Product, Publication } from "@/lib/types/data";
+import type { FeedPostItem } from "@/lib/types/feed";
 import { formatFeedPost } from "@/lib/utils/feed";
-import { Job, Product, Publication } from "@/lib/types/data";
-import { PRODUCT_IMAGE_BUCKET } from "@/lib/constants/product";
+import { createClient } from "@/supabase/server";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -28,26 +29,50 @@ export async function GET(request: Request) {
   const [pubRows, productRows, postRows, jobRows] = await Promise.all([
     supabase
       .from("saved_publications")
-      .select("publication_id, created_at, publications(*, publication_tags(tag_id, name, tags(id, name)))")
+      .select(
+        "publication_id, created_at, publications(*, publication_tags(tag_id, name, tags(id, name)))",
+      )
       .eq("profile_user_id", userId)
       .order("created_at", { ascending: false })
-      .returns<{ 
-        publication_id: number; 
-        created_at: string; 
-        publications: Publication & { publication_tags: { tag_id: number, name: string, tags: { id: number, name: string } }[] }
-      }[]>(),
+      .returns<
+        {
+          publication_id: number;
+          created_at: string;
+          publications: Publication & {
+            publication_tags: {
+              tag_id: number;
+              name: string;
+              tags: { id: number; name: string };
+            }[];
+          };
+        }[]
+      >(),
     supabase
       .from("saved_products")
-      .select("product_id, created_at, products(*, product_tags(tag_id, name, tags(id, name)), product_images(image_path, width, height))")
+      .select(
+        "product_id, created_at, products(*, product_tags(tag_id, name, tags(id, name)), product_images(image_path, width, height))",
+      )
       .eq("profile_user_id", userId)
       .order("created_at", { ascending: false })
-      .returns<{ 
-        product_id: number; 
-        created_at: string; 
-        products: Product & 
-          { product_tags: { tag_id: number | null; name: string | null; tags: { id: number; name: string } | null }[] } & 
-          { product_images: { image_path: string; width: number; height: number }[] }
-      }[]>(),
+      .returns<
+        {
+          product_id: number;
+          created_at: string;
+          products: Product & {
+            product_tags: {
+              tag_id: number | null;
+              name: string | null;
+              tags: { id: number; name: string } | null;
+            }[];
+          } & {
+            product_images: {
+              image_path: string;
+              width: number;
+              height: number;
+            }[];
+          };
+        }[]
+      >(),
     supabase
       .from("saved_posts")
       .select(
@@ -71,17 +96,21 @@ export async function GET(request: Request) {
       .select("job_id, created_at, jobs(*)")
       .eq("profile_user_id", userId)
       .order("created_at", { ascending: false })
-      .returns<{
-        job_id: number;
-        created_at: string;
-        // jobs: Job
-        jobs: Job & 
-          { jobs_tags: { tags: { name: string } } } &
-          { jobs_skills: { skills: { name: string } } }
-      }[]>(),
+      .returns<
+        {
+          job_id: number;
+          created_at: string;
+          // jobs: Job
+          jobs: Job & { jobs_tags: { tags: { name: string } } } & {
+            jobs_skills: { skills: { name: string } };
+          };
+        }[]
+      >(),
   ]);
 
-  const err = [pubRows, productRows, postRows, jobRows].find((r) => r.error)?.error;
+  const err = [pubRows, productRows, postRows, jobRows].find(
+    (r) => r.error,
+  )?.error;
   if (err) {
     return NextResponse.json<ApiResponse<null>>(
       { success: false, error: err.message },
@@ -106,7 +135,7 @@ export async function GET(request: Request) {
         isSaved: true,
       },
     };
-  })
+  });
 
   const products: SavedProduct[] = (productRows.data ?? []).map((row) => {
     const { product_tags, product_images, ...product } = row.products;
@@ -119,15 +148,18 @@ export async function GET(request: Request) {
           name: pt.name ?? pt.tags?.name ?? "",
         })),
         isSaved: true,
-        images: product_images?.map((pi) => ({
-          image_path: pi.image_path,
-          url: supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(pi.image_path).data.publicUrl,
-          width: pi.width,
-          height: pi.height
-        })) ?? []
+        images:
+          product_images?.map((pi) => ({
+            image_path: pi.image_path,
+            url: supabase.storage
+              .from(PRODUCT_IMAGE_BUCKET)
+              .getPublicUrl(pi.image_path).data.publicUrl,
+            width: pi.width,
+            height: pi.height,
+          })) ?? [],
       },
     };
-  })
+  });
 
   // TODO: Add topics to jobs once those are wired up properly
   const jobs: SavedJob[] = (jobRows.data ?? []).map((row) => {
@@ -141,7 +173,7 @@ export async function GET(request: Request) {
         isSaved: true,
       },
     };
-  })
+  });
 
   return NextResponse.json<ApiResponse<SavedItemsData>>({
     success: true,

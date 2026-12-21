@@ -91,7 +91,8 @@ export function LSInviteUserModal({
     inviteUsersMutation.mutate(
       { groupId, userIds: [userId] },
       {
-        onSuccess: () => setInvitedIds((current) => new Set(current).add(userId)),
+        onSuccess: () =>
+          setInvitedIds((current) => new Set(current).add(userId)),
         onSettled: () => setPendingId(null),
       },
     );

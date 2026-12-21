@@ -13,6 +13,7 @@ import {
   Text,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconUsersGroup } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,7 +25,6 @@ import type {
 } from "@/lib/actions/groups";
 import { groupKeys } from "@/lib/query-keys";
 import { groupsPath } from "@/lib/utils/groups-url";
-import { IconUsersGroup } from "@tabler/icons-react";
 
 /** Max groups in this strip; API returns the top N by `last_activity_at` (see `searchPublicGroups`). */
 const POPULAR_LIMIT = 6;
@@ -144,7 +144,7 @@ export function LSPopularGroupsHomeStrip({
               justifyContent: "center",
             }}
           >
-            <IconUsersGroup size='1rem' color="var(--ls-icon-badge-color)" />
+            <IconUsersGroup size="1rem" color="var(--ls-icon-badge-color)" />
           </Box>
           <Text c="var(--ls-text-strong)" fw={700} size="sm">
             Popular Groups
@@ -176,7 +176,12 @@ export function LSPopularGroupsHomeStrip({
                 {stripInitials(g.name)}
               </Avatar>
               <Box style={{ flex: 1, minWidth: 0 }}>
-                <Text fw={600} c="var(--ls-text-strong)" size="sm" lineClamp={1}>
+                <Text
+                  fw={600}
+                  c="var(--ls-text-strong)"
+                  size="sm"
+                  lineClamp={1}
+                >
                   {g.name}
                 </Text>
                 {g.topics.length > 0 ? (

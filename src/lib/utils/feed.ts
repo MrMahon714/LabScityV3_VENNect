@@ -1,6 +1,7 @@
 // lib/feed/format-feed-post.ts
+
+import type { QueryClient } from "@tanstack/react-query";
 import type { FeedPostItem } from "@/lib/types/feed";
-import { QueryClient } from "@tanstack/react-query";
 import { bookmarkKeys, feedKeys, postKeys, profileKeys } from "../query-keys";
 
 const POST_MEDIA_BUCKET = "post_images";
@@ -30,7 +31,9 @@ function publicUrl(
   bucket: string,
   path: string | null | undefined,
 ): string | null {
-  return path ? supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl : null;
+  return path
+    ? supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+    : null;
 }
 
 export function formatFeedPost(
@@ -53,23 +56,36 @@ export function formatFeedPost(
     comments: (comments ?? []).map((comment) => ({
       id: comment.comment_id,
       userId: comment.user_id,
-      userName: `${comment.users?.first_name} ${comment.users?.last_name}`.trim(),
-      avatarUrl: publicUrl(supabase, AVATAR_BUCKET, comment.users?.profile_pic_path),
+      userName:
+        `${comment.users?.first_name} ${comment.users?.last_name}`.trim(),
+      avatarUrl: publicUrl(
+        supabase,
+        AVATAR_BUCKET,
+        comment.users?.profile_pic_path,
+      ),
       content: comment.text,
       createdAt: comment.created_at,
       timeAgo: getTimeAgo(comment.created_at),
       isLiked: currentUserId
-        ? (comment.comment_likes?.some((like: any) => like.user_id === currentUserId) ?? false)
+        ? (comment.comment_likes?.some(
+            (like: any) => like.user_id === currentUserId,
+          ) ?? false)
         : false,
-      parentCommentId: comment.parent_comment_id != null ? String(comment.parent_comment_id) : null,
+      parentCommentId:
+        comment.parent_comment_id != null
+          ? String(comment.parent_comment_id)
+          : null,
     })),
     isLiked: currentUserId
-      ? (post.likes?.some((like: any) => like.user_id === currentUserId) ?? false)
+      ? (post.likes?.some((like: any) => like.user_id === currentUserId) ??
+        false)
       : false,
     likeCount: post.like_amount ?? 0,
-    isSaved: currentUserId 
-      ? (post.saved_posts?.some((save: any) => save.profile_user_id === currentUserId) ?? false)
-      : false
+    isSaved: currentUserId
+      ? (post.saved_posts?.some(
+          (save: any) => save.profile_user_id === currentUserId,
+        ) ?? false)
+      : false,
   };
 }
 
@@ -81,15 +97,24 @@ function mapInfinitePosts(
   if (!data?.pages) return old;
   return {
     ...data,
-    pages: data.pages.map((page) => ({ ...page, posts: page.posts.map(update) })),
+    pages: data.pages.map((page) => ({
+      ...page,
+      posts: page.posts.map(update),
+    })),
   };
 }
 
-export function syncSavedState(queryClient: QueryClient, postId: string, isSaved: boolean): void {
+export function syncSavedState(
+  queryClient: QueryClient,
+  postId: string,
+  isSaved: boolean,
+): void {
   const update = (post: FeedPostItem): FeedPostItem =>
     String(post.id) === String(postId) ? { ...post, isSaved } : post;
 
-  queryClient.setQueriesData({ queryKey: feedKeys.all }, (old) => mapInfinitePosts(old, update));
+  queryClient.setQueriesData({ queryKey: feedKeys.all }, (old) =>
+    mapInfinitePosts(old, update),
+  );
 
   queryClient.setQueriesData({ queryKey: postKeys.all }, (old) => {
     const data = old as { data?: FeedPostItem | null } | undefined;
@@ -105,9 +130,10 @@ export function syncSavedState(queryClient: QueryClient, postId: string, isSaved
 
   queryClient.setQueriesData(
     { queryKey: [...profileKeys.all, "posts"] },
-    (old: any) => mapInfinitePosts(old, (post: any) =>
-      String(post.post_id) === String(postId) ? { ...post, isSaved } : post,
-    ),
+    (old: any) =>
+      mapInfinitePosts(old, (post: any) =>
+        String(post.post_id) === String(postId) ? { ...post, isSaved } : post,
+      ),
   );
 }
 

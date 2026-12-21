@@ -1,6 +1,6 @@
-import { FeedCommentItem } from '@/lib/types/feed'
-import { PublicationType } from './publication';
-import { ProductType } from '../constants/product';
+import type { FeedCommentItem } from "@/lib/types/feed";
+import type { ProductType } from "../constants/product";
+import type { PublicationType } from "./publication";
 
 /** Core post type aligned with database schema */
 export interface Post {

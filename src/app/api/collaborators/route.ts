@@ -84,9 +84,9 @@ export async function POST(request: NextRequest) {
   const searchText = buildFilterSearchText(filters);
   let filterEmbedding: number[] | null = null;
   if (searchText) {
-      filterEmbedding = await generateEmbedding(searchText, "RETRIEVAL_QUERY");
-      if (!filterEmbedding) {
-        console.warn("Filter embedding failed; ranking without it");
+    filterEmbedding = await generateEmbedding(searchText, "RETRIEVAL_QUERY");
+    if (!filterEmbedding) {
+      console.warn("Filter embedding failed; ranking without it");
     }
   }
 

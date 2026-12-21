@@ -53,7 +53,6 @@ export function SearchableChipSelect({
   options: rawOptions,
   loading,
 }: SearchableChipSelectProps) {
-
   const options = rawOptions.filter(
     (option): option is SearchResult => option.id !== null,
   );

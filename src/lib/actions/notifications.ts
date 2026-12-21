@@ -1,6 +1,6 @@
 "use server";
 
- // TODO: remove the console.logs (MOVE THEM TO CONSOLE.ERRORS PRO)
+// TODO: remove the console.logs (MOVE THEM TO CONSOLE.ERRORS PRO)
 
 import { createClient } from "@/supabase/server";
 

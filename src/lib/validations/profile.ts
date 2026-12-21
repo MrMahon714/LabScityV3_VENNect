@@ -23,10 +23,8 @@ export const updateProfileSchema = z.object({
   timezone: z
     .string()
     .refine(
-      (value) =>
-        !value ||
-        Intl.supportedValuesOf("timeZone").includes(value),
-        { message : "Invalid timezone" }
+      (value) => !value || Intl.supportedValuesOf("timeZone").includes(value),
+      { message: "Invalid timezone" },
     )
     .optional(),
   workplace: z
@@ -75,42 +73,50 @@ export type ToggleFollowValues = z.infer<typeof toggleFollowSchema>;
  * Validates report type (impersonation, inappropriate name, inappropriate banner/picture, harassment, etc.)
  * and optional additional context.
  */
-export const createUserReportSchema = z.object({
-  type: z
-    .enum([
-      "Impersonation",
-      "Inappropriate Name",
-      "Inappropriate Profile Picture",
-      "Inappropriate Banner",
-      "Harassment/Hate",
-      "Spam/Scam",
-      "Sexual Content",
-      "Other",
-    ])
-    .or(z.literal("")),
-  reason: z
-    .string()
-    .min(1, { message: "Reason is required" })
-    .max(2000, { message: "Reason must be less than 2000 characters" }),
-}).refine((values) => values.type !== "", {
-  message: "Report type is required",
-  path: ["type"],
-});
+export const createUserReportSchema = z
+  .object({
+    type: z
+      .enum([
+        "Impersonation",
+        "Inappropriate Name",
+        "Inappropriate Profile Picture",
+        "Inappropriate Banner",
+        "Harassment/Hate",
+        "Spam/Scam",
+        "Sexual Content",
+        "Other",
+      ])
+      .or(z.literal("")),
+    reason: z
+      .string()
+      .min(1, { message: "Reason is required" })
+      .max(2000, { message: "Reason must be less than 2000 characters" }),
+  })
+  .refine((values) => values.type !== "", {
+    message: "Report type is required",
+    path: ["type"],
+  });
 
 /** Inferred type from createUserReportSchema. Use for user report form values. */
 export type CreateUserReportValues = z.infer<typeof createUserReportSchema>;
 
-
 export const skillValueSchema = z.union([
   z.object({
-      id: z.number().int().positive().nullable(),
-      name: z.string().trim().min(1).max(60),
+    id: z.number().int().positive().nullable(),
+    name: z.string().trim().min(1).max(60),
   }),
-  z.string().trim().min(1).max(60).transform((name) => ({ id: null, name })),
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(60)
+    .transform((name) => ({ id: null, name })),
 ]);
 
 export const updateSkillsSchema = z.object({
-  skills: z.array(skillValueSchema).max(MAX_PROFILE_SKILLS, `Up to ${MAX_PROFILE_SKILLS} skills`),
+  skills: z
+    .array(skillValueSchema)
+    .max(MAX_PROFILE_SKILLS, `Up to ${MAX_PROFILE_SKILLS} skills`),
 });
 
 export type Skill = z.infer<typeof skillValueSchema>;
@@ -118,7 +124,7 @@ export type UpdateSkillsValues = z.infer<typeof updateSkillsSchema>;
 
 export const tagValueSchema = z.object({
   id: z.number().int().positive(),
-  name: z.string().trim()
+  name: z.string().trim(),
 });
 
 export type Tag = z.infer<typeof tagValueSchema>;
@@ -126,11 +132,13 @@ export type Tag = z.infer<typeof tagValueSchema>;
 export const declaredTagSchema = z.object({
   // null means custom declared tag
   id: z.number().int().positive().nullable(),
-  name: z.string().trim().min(1)
+  name: z.string().trim().min(1),
 });
 
 export const updateDeclaredTagsSchema = z.object({
-  tags: z.array(declaredTagSchema).max(MAX_PROFILE_TAGS, `Up to ${MAX_PROFILE_TAGS} research areas`),
+  tags: z
+    .array(declaredTagSchema)
+    .max(MAX_PROFILE_TAGS, `Up to ${MAX_PROFILE_TAGS} research areas`),
 });
 
 export type DeclaredTagValue = z.infer<typeof declaredTagSchema>;
@@ -148,4 +156,6 @@ export const updateCollaborationIntentSchema = z.object({
   seekingVisible: z.boolean(),
 });
 
-export type UpdateCollaborationIntentValues = z.infer<typeof updateCollaborationIntentSchema>;
+export type UpdateCollaborationIntentValues = z.infer<
+  typeof updateCollaborationIntentSchema
+>;

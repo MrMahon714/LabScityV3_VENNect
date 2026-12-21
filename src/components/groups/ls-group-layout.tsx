@@ -20,11 +20,11 @@ import { useAuth } from "@/components/auth/use-auth";
 import { LSSpinner } from "@/components/ui/ls-spinner";
 import { LSCreateGroupModal } from "./ls-create-group-modal";
 import { LSEditGroupModal } from "./ls-edit-group-modal";
-import { LSGroupPage } from "./ls-group-page";
-import { LSInviteUserModal } from "./ls-invite-user-modal";
 import type { LSGroupLayoutProps } from "./ls-group-layout.types";
+import { LSGroupPage } from "./ls-group-page";
 import { LSGroupSidebar } from "./ls-group-sidebar";
 import { LSGroupsOverview } from "./ls-groups-overview";
+import { LSInviteUserModal } from "./ls-invite-user-modal";
 import { LSManageMembersModal } from "./ls-manage-members-modal";
 import { useGroupActivity } from "./use-group-activity";
 import { useGroupLayout } from "./use-group-layout";
@@ -99,8 +99,11 @@ export function LSGroupLayout(props: LSGroupLayoutProps) {
     updateGroupAction,
   });
 
-  const { activityByGroup, markSeen, isLoading: isActivityLoading } =
-    useGroupActivity(groups);
+  const {
+    activityByGroup,
+    markSeen,
+    isLoading: isActivityLoading,
+  } = useGroupActivity(groups);
 
   const currentMember = groupDetails?.members.find(
     (m) => m.user_id === user?.id,

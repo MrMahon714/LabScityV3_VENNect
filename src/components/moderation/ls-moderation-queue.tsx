@@ -1,19 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import {
-  Tabs,
+  Badge,
+  Button,
+  Divider,
+  Group,
+  Loader,
   Stack,
+  Tabs,
   Text,
   TextInput,
-  Badge,
-  Group,
-  Button,
-  Loader,
-  Divider,
 } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import type { ModerationReportItem, UserModerationReportItem } from "@/lib/actions/moderation";
+import { useState } from "react";
+import type {
+  ModerationReportItem,
+  UserModerationReportItem,
+} from "@/lib/actions/moderation";
 import {
   getResolvedFeedReportsAction,
   getResolvedUserReportsAction,
@@ -83,13 +86,18 @@ function ResolvedSection<T extends FilterableReport>({
 }: ResolvedSectionProps<T>) {
   const filtered = resolvedReports
     ? resolvedReports.filter((r) => {
-      const nameMatch =
-        !committedSearch ||
-        r.reporterName?.toLowerCase().includes(committedSearch.toLowerCase()) ||
-        r.reportedUserName?.toLowerCase().includes(committedSearch.toLowerCase());
-      const typeMatch = selectedTypes.length === 0 || selectedTypes.includes(r.type ?? "");
-      return nameMatch && typeMatch;
-    })
+        const nameMatch =
+          !committedSearch ||
+          r.reporterName
+            ?.toLowerCase()
+            .includes(committedSearch.toLowerCase()) ||
+          r.reportedUserName
+            ?.toLowerCase()
+            .includes(committedSearch.toLowerCase());
+        const typeMatch =
+          selectedTypes.length === 0 || selectedTypes.includes(r.type ?? "");
+        return nameMatch && typeMatch;
+      })
     : [];
 
   return (
@@ -108,9 +116,17 @@ function ResolvedSection<T extends FilterableReport>({
         placeholder="Search by reporter or reported user name..."
         value={searchName}
         onChange={(e) => onSearchName(e.currentTarget.value)}
-        onKeyDown={(e) => { if (e.key === "Enter") onCommitSearch(); }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") onCommitSearch();
+        }}
         rightSection={
-          <Button size="compact-sm" variant="subtle" color="gray" onClick={onCommitSearch} fz="md">
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            color="gray"
+            onClick={onCommitSearch}
+            fz="md"
+          >
             Search
           </Button>
         }
@@ -133,22 +149,29 @@ function ResolvedSection<T extends FilterableReport>({
               style={{ cursor: "pointer" }}
               onClick={() => onToggleType(type)}
             >
-              <Text style={{ whiteSpace: "normal", wordBreak: "break-word" }}>{type}</Text>
+              <Text style={{ whiteSpace: "normal", wordBreak: "break-word" }}>
+                {type}
+              </Text>
             </Badge>
           ))}
         </Group>
       )}
 
       {resolvedReports === null ? (
-        <Button variant="subtle" color="gray" size="sm" onClick={onLoad} loading={isLoading} fz="md">
+        <Button
+          variant="subtle"
+          color="gray"
+          size="sm"
+          onClick={onLoad}
+          loading={isLoading}
+          fz="md"
+        >
           Load resolved reports
         </Button>
       ) : isLoading ? (
         <Loader size="sm" />
       ) : filtered.length === 0 ? (
-        <Text c="gray.5">
-          No resolved reports match your search.
-        </Text>
+        <Text c="gray.5">No resolved reports match your search.</Text>
       ) : (
         <Stack>{filtered.map((report) => renderCard(report))}</Stack>
       )}
@@ -156,18 +179,25 @@ function ResolvedSection<T extends FilterableReport>({
   );
 }
 
-export function LSModerationQueue({ feedReports, userReports }: LSModerationQueueProps) {
+export function LSModerationQueue({
+  feedReports,
+  userReports,
+}: LSModerationQueueProps) {
   const [activeTab, setActiveTab] = useState<string | null>("feed");
 
   // Feed resolved state
-  const [resolvedFeed, setResolvedFeed] = useState<ModerationReportItem[] | null>(null);
+  const [resolvedFeed, setResolvedFeed] = useState<
+    ModerationReportItem[] | null
+  >(null);
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedSearchName, setFeedSearchName] = useState("");
   const [feedCommittedSearch, setFeedCommittedSearch] = useState("");
   const [feedSelectedTypes, setFeedSelectedTypes] = useState<string[]>([]);
 
   // User resolved state
-  const [resolvedUsers, setResolvedUsers] = useState<UserModerationReportItem[] | null>(null);
+  const [resolvedUsers, setResolvedUsers] = useState<
+    UserModerationReportItem[] | null
+  >(null);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [usersSearchName, setUsersSearchName] = useState("");
   const [usersCommittedSearch, setUsersCommittedSearch] = useState("");
@@ -202,7 +232,7 @@ export function LSModerationQueue({ feedReports, userReports }: LSModerationQueu
     new Set([
       ...FEED_REPORT_TYPES,
       ...(feedReports.map((r) => r.type).filter(Boolean) as string[]),
-      ...(resolvedFeed?.map((r) => r.type).filter(Boolean) as string[] ?? []),
+      ...((resolvedFeed?.map((r) => r.type).filter(Boolean) as string[]) ?? []),
     ]),
   );
 
@@ -210,7 +240,8 @@ export function LSModerationQueue({ feedReports, userReports }: LSModerationQueu
     new Set([
       ...USER_REPORT_TYPES,
       ...(userReports.map((r) => r.type).filter(Boolean) as string[]),
-      ...(resolvedUsers?.map((r) => r.type).filter(Boolean) as string[] ?? []),
+      ...((resolvedUsers?.map((r) => r.type).filter(Boolean) as string[]) ??
+        []),
     ]),
   );
 
@@ -227,7 +258,9 @@ export function LSModerationQueue({ feedReports, userReports }: LSModerationQueu
 
       <Tabs.Panel value="feed" pt="md">
         {feedReports.length === 0 ? (
-          <Text c="gray.5" fz="sm">No open feed reports.</Text>
+          <Text c="gray.5" fz="sm">
+            No open feed reports.
+          </Text>
         ) : (
           <Stack>
             {feedReports.map((report) => (
@@ -248,18 +281,27 @@ export function LSModerationQueue({ feedReports, userReports }: LSModerationQueu
           onToggleType={toggleFeedType}
           allTypes={feedTypes}
           renderCard={(report) => (
-            <LSModerationReportCard key={report.reportId} report={report} resolved />
+            <LSModerationReportCard
+              key={report.reportId}
+              report={report}
+              resolved
+            />
           )}
         />
       </Tabs.Panel>
 
       <Tabs.Panel value="users" pt="md">
         {userReports.length === 0 ? (
-          <Text c="gray.5" fz="sm">No open user reports.</Text>
+          <Text c="gray.5" fz="sm">
+            No open user reports.
+          </Text>
         ) : (
           <Stack>
             {userReports.map((report) => (
-              <LSUserModerationReportCard key={report.reportId} report={report} />
+              <LSUserModerationReportCard
+                key={report.reportId}
+                report={report}
+              />
             ))}
           </Stack>
         )}
@@ -276,7 +318,11 @@ export function LSModerationQueue({ feedReports, userReports }: LSModerationQueu
           onToggleType={toggleUserType}
           allTypes={userTypes}
           renderCard={(report) => (
-            <LSUserModerationReportCard key={report.reportId} report={report} resolved />
+            <LSUserModerationReportCard
+              key={report.reportId}
+              report={report}
+              resolved
+            />
           )}
         />
       </Tabs.Panel>

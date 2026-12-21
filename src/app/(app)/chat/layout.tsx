@@ -19,17 +19,17 @@ import {
 import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconMenu2 } from "@tabler/icons-react";
-import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useIsMobile } from "@/app/use-is-mobile";
 import { useAuth } from "@/components/auth/use-auth";
 import { LSChatSidebar } from "@/components/chat/ls-chat-sidebar";
 import { useFindOrCreateDirectChat } from "@/components/chat/use-chat";
-import { chatKeys } from "@/lib/query-keys";
-import { createClient } from "@/supabase/client";
 import { searchForUsers } from "@/lib/actions/data";
+import { chatKeys } from "@/lib/query-keys";
 import type { User } from "@/lib/types/feed";
+import { createClient } from "@/supabase/client";
 
 export default function ChatLayout({
   children,

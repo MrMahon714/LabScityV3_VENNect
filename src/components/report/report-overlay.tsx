@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
-import { Button, Group, Select, Stack, Text, Textarea } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Group, Select, Stack, Text, Textarea } from "@mantine/core";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { createReportSchema, type CreateReportValues } from "@/lib/validations/post";
+import {
+  type CreateReportValues,
+  createReportSchema,
+} from "@/lib/validations/post";
 import classes from "./report-overlay.module.css";
 
 interface ReportOverlayProps {
@@ -25,7 +28,13 @@ const REPORT_OPTIONS = [
   "Other",
 ] as const;
 
-export function ReportOverlay({ open, title, preview, onClose, onSubmit }: ReportOverlayProps) {
+export function ReportOverlay({
+  open,
+  title,
+  preview,
+  onClose,
+  onSubmit,
+}: ReportOverlayProps) {
   const {
     handleSubmit,
     register,
@@ -91,7 +100,11 @@ export function ReportOverlay({ open, title, preview, onClose, onSubmit }: Repor
               <Button variant="default" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!isValid || isSubmitting} loading={isSubmitting}>
+              <Button
+                type="submit"
+                disabled={!isValid || isSubmitting}
+                loading={isSubmitting}
+              >
                 Submit
               </Button>
             </Group>

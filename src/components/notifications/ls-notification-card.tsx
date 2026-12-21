@@ -20,9 +20,9 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { initials } from "../feed/post-detail-card.utils";
 import { parsePostContent } from "@/lib/utils/post-content";
-import { useNotificationStore } from "@/store/notificationStore";
+import type { useNotificationStore } from "@/store/notificationStore";
+import { initials } from "../feed/post-detail-card.utils";
 
 const NOTIFICATION_TEMPLATES: Record<string, (actor: ReactNode) => ReactNode> =
   {

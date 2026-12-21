@@ -1,7 +1,15 @@
-import { Box, Center, Group, Modal, ScrollArea, Stack, Text } from "@mantine/core";
-import type { User } from "@/lib/types/feed";
-import LSMiniProfile from "@/components/profile/ls-mini-profile";
+import {
+  Box,
+  Center,
+  Group,
+  Modal,
+  ScrollArea,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { IconUsers } from "@tabler/icons-react";
+import LSMiniProfile from "@/components/profile/ls-mini-profile";
+import type { User } from "@/lib/types/feed";
 
 /**
  * Props for LSProfileListModal.
@@ -36,15 +44,23 @@ export default function LSProfileListModal({
       size="md"
       title={
         <Group gap="xs" align="baseline">
-          <Text fw={700} c="var(--ls-text-strong)">{title}</Text>
-          <Text c="dimmed" size="sm">{profiles.length}</Text>
+          <Text fw={700} c="var(--ls-text-strong)">
+            {title}
+          </Text>
+          <Text c="dimmed" size="sm">
+            {profiles.length}
+          </Text>
         </Group>
       }
     >
       {profiles.length === 0 ? (
         <Center py="xl">
           <Stack align="center" gap={6}>
-            <IconUsers size={32} stroke={1.5} color="var(--mantine-color-navy-2)" />
+            <IconUsers
+              size={32}
+              stroke={1.5}
+              color="var(--mantine-color-navy-2)"
+            />
             <Text c="dimmed" size="sm">
               No {title.toLowerCase()} yet
             </Text>

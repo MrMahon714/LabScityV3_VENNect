@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Avatar,
   Badge,
@@ -13,13 +12,14 @@ import {
   Text,
   UnstyledButton,
 } from "@mantine/core";
+import { IconUsersGroup } from "@tabler/icons-react";
 import Link from "next/link";
+import { useState } from "react";
 import { useAuth } from "@/components/auth/use-auth";
 import { useProfileGroups } from "@/components/profile/use-profile";
 import { LSSpinner } from "@/components/ui/ls-spinner";
 import { groupsPath } from "@/lib/utils/groups-url";
-import { IconUsersGroup } from "@tabler/icons-react";
-import classes from './ls-profile-groups-widget.module.css'
+import classes from "./ls-profile-groups-widget.module.css";
 
 function groupInitials(name: string) {
   return (name || "?")
@@ -41,7 +41,8 @@ export function LSProfileGroupsWidget({
   isOwnProfile: boolean;
 }) {
   const { user } = useAuth();
-  const { data, isPending, isError, error, isFetching } = useProfileGroups(userId);
+  const { data, isPending, isError, error, isFetching } =
+    useProfileGroups(userId);
   const [expanded, setExpanded] = useState(false);
 
   if (!user?.id) return null;
@@ -90,7 +91,7 @@ export function LSProfileGroupsWidget({
           <Text c="var(--ls-text-strong)" fw={900} size="sm">
             Groups
           </Text>
-        </Group>        
+        </Group>
         {groups.length > 0 && (
           <Text c="dimmed" size="xs">
             {groups.length}
@@ -120,7 +121,12 @@ export function LSProfileGroupsWidget({
                 </Avatar>
                 <Box style={{ flex: 1, minWidth: 0 }}>
                   <Group wrap="nowrap" gap={6} align="center">
-                    <Text fw={600} c="var(--ls-text-strong)" size="sm" lineClamp={1}>
+                    <Text
+                      fw={600}
+                      c="var(--ls-text-strong)"
+                      size="sm"
+                      lineClamp={1}
+                    >
                       {g.name}
                     </Text>
                     {isOwnProfile && g.privacy === "private" && (
@@ -140,7 +146,9 @@ export function LSProfileGroupsWidget({
           {hasOverflow && (
             <UnstyledButton onClick={() => setExpanded((v) => !v)}>
               <Text c="navy.6" size="xs" fw={600} ta="center">
-                {expanded ? "Show less" : `+${groups.length - COLLAPSED_COUNT} more`}
+                {expanded
+                  ? "Show less"
+                  : `+${groups.length - COLLAPSED_COUNT} more`}
               </Text>
             </UnstyledButton>
           )}

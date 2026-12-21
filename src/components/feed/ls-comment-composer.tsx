@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, Group, Stack, Textarea } from "@mantine/core";
-import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Group, Stack, Textarea } from "@mantine/core";
+import { Controller, useForm } from "react-hook-form";
 import {
-  createCommentSchema,
   type CreateCommentValues,
+  createCommentSchema,
 } from "@/lib/validations/post";
 
 /**
@@ -17,7 +17,10 @@ import {
  */
 export interface LSCommentComposerProps {
   postId: string;
-  onAddComment: (postId: string, values: CreateCommentValues) => void | Promise<void>;
+  onAddComment: (
+    postId: string,
+    values: CreateCommentValues,
+  ) => void | Promise<void>;
   isSubmitting?: boolean;
   parentCommentId?: string;
   placeholder?: string;
@@ -77,8 +80,8 @@ export function LSCommentComposer({
   return (
     <form onSubmit={onCommentSubmit}>
       <Stack gap="sm">
-        <Controller 
-          name='content'
+        <Controller
+          name="content"
           control={control}
           render={({ field }) => (
             <Textarea
